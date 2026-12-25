@@ -1,7 +1,7 @@
 /** The menus in Filipino. Whole phrases first, then patterns for phrases with numbers or names in them. Anything unknown stays in English. */
 const WORDS: Readonly<Record<string, string>> = {
   // main menu
-  'Continue': 'Ituloy', 'New game': 'Bagong laro', 'Heroes': 'Mga bayani', 'Motts': 'Mga Mott', 'Weapons': 'Mga sandata', 'Maps': 'Mga mapa', 'Collections': 'Mga koleksiyon', 'Settings': 'Mga setting', 'Credits': 'Mga gumawa', 'Exit': 'Lumabas', 'New': 'Bago', 'Done': 'Tapos', 'Back': 'Bumalik', 'Change': 'Palitan',
+  'Continue': 'Ituloy', 'New game': 'Bagong laro', 'Heroes': 'Mga bayani', 'Lamplighters': 'Mga tagasindi', 'Motts': 'Mga Mott', 'Weapons': 'Mga sandata', 'Maps': 'Mga mapa', 'Collections': 'Mga koleksiyon', 'Settings': 'Mga setting', 'Credits': 'Mga gumawa', 'Exit': 'Lumabas', 'New': 'Bago', 'Done': 'Tapos', 'Back': 'Bumalik', 'Change': 'Palitan',
   'Move with WASD, the arrow keys, or by dragging.': 'Gumalaw gamit ang WASD, mga arrow, o sa paghila.', 'Every lamp has gone out but yours.': 'Patay na ang lahat ng ilaw maliban sa iyo.',
   // setting out
   'Tonight': 'Ngayong gabi', 'Lamplighter': 'Tagasindi', 'Place': 'Lugar', 'Mott': 'Mott', 'Relic': 'Relikya', 'Nobody yet': 'Wala pa', 'Empty pocket': 'Walang laman ang bulsa', 'Light the lantern': 'Sindihan ang parol', 'Difficulty': 'Antas ng hirap', 'Gentle': 'Magaan', 'Normal': 'Karaniwan', 'Grim': 'Mabagsik', 'Go out': 'Lumabas na', 'Set out': 'Umalis na', 'Go here': 'Dito pumunta',
