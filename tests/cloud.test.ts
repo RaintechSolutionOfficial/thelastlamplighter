@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { mergeSaves, readSave } from '../src/services/save.ts';
-import { FIREBASE_CONFIG, cloudPullMerge, cloudPush, cloudUser } from '../src/services/cloud.ts';
+import { FIREBASE_CONFIG, cloudHint, cloudPullMerge, cloudPush, cloudSignOut, cloudUser } from '../src/services/cloud.ts';
 
 describe('cloud saves', () => {
   test('the web config carries every field a project fills in', () => {
@@ -10,8 +10,11 @@ describe('cloud saves', () => {
   test('signed out, the local save is left alone', async () => {
     const s = readSave('{"coins":50}');
     expect(cloudUser()).toBe(null);
+    expect(cloudHint()).toBe(null);
     expect(await cloudPullMerge(s)).toBe(s);
     cloudPush(s); // must be a harmless no-op
+    await cloudSignOut(); // signing out from signed-out must not throw or leave a hint
+    expect(cloudHint()).toBe(null);
   });
   test('a cloud copy merges without losing earned progress', () => {
     const local = readSave('{"coins":50,"own":["wren","bram"],"forge":{"ember":2}}');

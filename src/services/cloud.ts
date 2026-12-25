@@ -29,6 +29,12 @@ let pushTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null =
 const FLAG = 'lamplighter-cloud-on';
 const flag = (): boolean => { try { return !!localStorage.getItem(FLAG); } catch { return false; } };
 const setFlag = (on: boolean): void => { try { on ? localStorage.setItem(FLAG, '1') : localStorage.removeItem(FLAG); } catch { /* private mode */ } };
+/** Who was signed in last time, kept only so the buttons can say so at once. Never trusted for data: sync always needs the live session. */
+const HINT = 'lamplighter-cloud-user';
+export function cloudHint(): CloudUser | null {
+  try { const h = JSON.parse(localStorage.getItem(HINT) || 'null'); return h && typeof h.uid === 'string' ? { uid: h.uid, name: String(h.name || ''), email: String(h.email || '') } : null; } catch { return null; }
+}
+const setHint = (u: CloudUser | null): void => { try { u ? localStorage.setItem(HINT, JSON.stringify(u)) : localStorage.removeItem(HINT); } catch { /* private mode */ } };
 
 const loadScript = (src: string): Promise<void> => new Promise((resolve, reject) => {
   const s = document.createElement('script');
@@ -37,7 +43,8 @@ const loadScript = (src: string): Promise<void> => new Promise((resolve, reject)
 });
 const emu = (): boolean => new URLSearchParams(location.search).has('emu');
 function ensureSdk(): Promise<void> {
-  sdkReady ??= (async () => {
+  if (sdkReady) return sdkReady;
+  sdkReady = (async () => {
     const fb: any = (window as any).firebase;
     if (!fb) {
       const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
@@ -50,9 +57,11 @@ function ensureSdk(): Promise<void> {
     if (!(f.apps?.length)) {
       f.initializeApp(FIREBASE_CONFIG);
       auth = f.auth(); db = f.firestore();
+      try { await auth.setPersistence(f.auth.Auth.Persistence.LOCAL); } catch { /* already chosen, or storage unavailable */ }
       if (emu()) { try { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 8080); } catch { /* already connected */ } }
     } else { auth ??= f.auth(); db ??= f.firestore(); }
   })();
+  sdkReady.catch(() => { sdkReady = null; }); // a failed download must not poison every later attempt
   return sdkReady;
 }
 const who = (u: any): CloudUser => ({ uid: u.uid, name: u.displayName || '', email: u.email || '' });
@@ -66,7 +75,11 @@ export function cloudInit(): Promise<{ db: any; uid: string } | null> {
       await ensureSdk();
       return await new Promise<{ db: any; uid: string } | null>(resolve => {
         try { auth.getRedirectResult?.().catch(() => {}); } catch { /* no redirect pending */ }
-        const un = auth.onAuthStateChanged((u: any) => { try { un(); } catch { /* gone */ } user = u ? who(u) : null; if (u) setFlag(true); resolve(u ? { db, uid: u.uid } : null); }, () => resolve(null));
+        let done = false;
+        const finish = (u: any): void => { if (done) return; done = true; try { un(); } catch { /* gone */ } user = u ? who(u) : null; if (u) { setFlag(true); setHint(user); } else { setFlag(false); setHint(null); } clearTimeout(timer); resolve(u ? { db, uid: u.uid } : null); };
+        // The first emission can be a premature null while persisted storage is still loading: give a real user a moment to arrive.
+        const timer = setTimeout(() => finish(null), 2500);
+        const un = auth.onAuthStateChanged((u: any) => { if (u) finish(u); }, () => finish(null));
       });
     } catch { return null; }
   })();
@@ -82,7 +95,7 @@ export async function cloudSignIn(): Promise<CloudUser | null> {
   try {
     const cred = await auth.signInWithPopup(new f.auth.GoogleAuthProvider());
     user = cred?.user ? who(cred.user) : null;
-    if (user) setFlag(true);
+    if (user) { setFlag(true); setHint(user); }
     initReady = Promise.resolve(user ? { db, uid: user.uid } : null);
     return user;
   } catch (e: any) {
@@ -105,7 +118,7 @@ export function cloudErrorText(e: any): string {
 }
 export async function cloudSignOut(): Promise<void> {
   try { await auth?.signOut(); } catch { /* already out */ }
-  user = null; setFlag(false); initReady = Promise.resolve(null);
+  user = null; setFlag(false); setHint(null); initReady = Promise.resolve(null);
 }
 
 /** Queues an upload of the latest save. Debounced; a no-op unless signed in. Failures stay queued for the next store(). */
@@ -129,9 +142,13 @@ export async function cloudPullMerge(local: Save): Promise<Save> {
   try {
     const ref = db.doc('users/' + user.uid), snap = await ref.get();
     if (!snap.exists) { await ref.set({ save: local, at: local.at }); return local; }
-    const data = snap.data() || {}, remote = readSave(JSON.stringify(data.save || {}));
+    const data = snap.data() || {};
+    if (JSON.stringify(data.save || {}).length > 900_000) return local; // not a save of this game; keep the local one
+    const remote = readSave(JSON.stringify(data.save || {}));
     const merged = mergeSaves(local, remote);
     await ref.set({ save: merged, at: merged.at });
     return merged;
   } catch { return local; }
 }
+// A save earned in the last second before the tab closes still gets its upload.
+try { addEventListener('pagehide', () => { if (dirty) void upload(); }); } catch { /* not a browser */ }
