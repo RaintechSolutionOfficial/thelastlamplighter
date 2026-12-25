@@ -12,7 +12,7 @@ for(const t of['click','keydown'])addEventListener(t,()=>{if(save.set.fullscreen
 let setBack=null;
 function settings(tab='audio',back=leave){setBack=back;const a={back,...Object.fromEntries(Object.keys(SETTINGS).map(k=>[k,()=>settings(k,back)]))},G0=SETTINGS[tab];
   a.reset=()=>{for(const[k,s]of Object.entries(G0.items))if(k!=='fullscreen')setTo(k,s.def);settings(tab,back)};
-  a.gsign=async()=>{if(await signInGoogle()){settings(tab,back);dial()}else{const n=$('#accNote');if(n)n.textContent='Sign-in did not work. Try again in a moment.'}};
+  a.gsign=()=>accountModal(()=>settings(tab,back),()=>settings(tab,back));
   a.esign=async()=>{if(await signInEmail(false)){settings(tab,back);dial()}};
   a.ecreate=async()=>{if(await signInEmail(true)){settings(tab,back);dial()}};
   a.ereset=()=>resetEmail();

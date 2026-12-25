@@ -106,6 +106,14 @@ export async function cloudSignIn(): Promise<CloudUser | null> {
     throw e;
   }
 }
+/** Full-page redirect sign-in (the fallback when no popup or new tab is allowed). Lands back on the game signed in. */
+export async function cloudSignInRedirect(): Promise<void> {
+  if (!cloudConfigured() && !emu()) return;
+  await ensureSdk();
+  const f: any = (window as any).firebase;
+  try { localStorage.setItem('lamplighter-cloud-redirect', '1'); } catch { /* private mode */ }
+  await auth.signInWithRedirect(new f.auth.GoogleAuthProvider());
+}
 /** What a sign-in failure means, in words a player can act on. */
 export function cloudErrorText(e: any): string {
   const code = typeof e?.code === 'string' ? e.code : '';
