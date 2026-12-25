@@ -7,7 +7,9 @@ self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.
 const letters = async () => { const c = await caches.open(FONTS); for (const u of LETTERS) { if (await c.match(u, { ignoreVary: true })) continue; const css = await fetch(u); if (!css.ok) continue; const files = [...(await css.clone().text()).matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m => m[1]); await Promise.all(files.map(async f => { const r = await fetch(f); if (r.ok) await c.put(f, r); })); await c.put(u, css); } };
 self.addEventListener('activate', e => e.waitUntil(letters().catch(() => {})));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('lamplighter-') && k !== NAME && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-const keep = (cache, req, res) => { if (res.ok) { const copy = res.clone(); caches.open(cache).then(c => c.put(req, copy)).catch(() => {}); } return res; };
+// Guardrail: the cache never grows past a fixed budget of entries, and oversized responses are never stored.
+const MAXENTRIES = 80, MAXBYTES = 2_000_000;
+const keep = (cache, req, res) => { const len = +(res.headers.get('content-length') || 0); if (res.ok && (!len || len <= MAXBYTES)) { const copy = res.clone(); caches.open(cache).then(async c => { await c.put(req, copy); const keys = await c.keys(); for (let i = 0; i < keys.length - MAXENTRIES; i++) await c.delete(keys[i]); }).catch(() => {}); } return res; };
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;

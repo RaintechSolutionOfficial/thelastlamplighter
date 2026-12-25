@@ -13,7 +13,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['save', 'at'])
         && request.resource.data.save is map
         && request.resource.data.at is int
-        && request.resource.data.at >= 0;
+        && request.resource.data.at >= 0
+        && request.resource.data.at <= request.time.toMillis();
     }
 
     // The shared board: anybody can read it, each player writes only their own row.

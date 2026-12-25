@@ -24,7 +24,17 @@ export const cloudConfigured = (): boolean => !!(FIREBASE_CONFIG.apiKey && FIREB
 
 let user: CloudUser | null = null;
 let auth: any = null, db: any = null, sdkReady: Promise<void> | null = null, initReady: Promise<{ db: any; uid: string } | null> | null = null;
-let pushTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null = null, pushing = false;
+let pushTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null = null, pushing = false, lastSent = '', retried = false;
+// Email sign-in attempts back off locally (Firebase also rate-limits server-side; this keeps the button honest):
+// after 4 failures the wait doubles from 1s up to 5 minutes. Persisted so a reload does not reset it.
+const THROTTLE = 'lamplighter-cloud-throttle';
+type Tries = { n: number; until: number };
+const loadTries = (): Tries => { try { const t = JSON.parse(localStorage.getItem(THROTTLE) || 'null'); return t && typeof t.n === 'number' ? { n: t.n, until: +t.until || 0 } : { n: 0, until: 0 }; } catch { return { n: 0, until: 0 }; } };
+const saveTries = (t: Tries): void => { try { localStorage.setItem(THROTTLE, JSON.stringify(t)); } catch { /* private mode */ } };
+let tries: Tries | null = null;
+const throttled = (): boolean => { tries ??= loadTries(); return Date.now() < tries.until; };
+const failTry = (): void => { tries ??= loadTries(); tries.n++; if (tries.n >= 4) tries.until = Date.now() + Math.min(300_000, 1000 * 2 ** (tries.n - 3)); saveTries(tries); };
+const okTry = (): void => { tries = { n: 0, until: 0 }; saveTries(tries); };
 /** Set once a player has signed in here, so later visits restore the session. Without it the SDK is never downloaded. */
 const FLAG = 'lamplighter-cloud-on';
 const flag = (): boolean => { try { return !!localStorage.getItem(FLAG); } catch { return false; } };
@@ -140,16 +150,21 @@ function signedIn(cred: any): CloudUser | null {
 /** Email + password sign-in. Throws the Firebase error on failure. */
 export async function cloudSignInEmail(email: string, password: string): Promise<CloudUser | null> {
   if (!cloudConfigured() && !emu()) return null;
+  if (throttled()) throw { code: 'auth/too-many-requests' };
   await ensureSdk();
-  return signedIn(await auth.signInWithEmailAndPassword(email, password));
+  try { const u = signedIn(await auth.signInWithEmailAndPassword(email, password)); okTry(); return u; }
+  catch (e) { failTry(); throw e; }
 }
 /** Creates an email account (and signs into it). Throws the Firebase error on failure. */
 export async function cloudCreateEmail(email: string, password: string): Promise<CloudUser | null> {
   if (!cloudConfigured() && !emu()) return null;
+  if (throttled()) throw { code: 'auth/too-many-requests' };
   await ensureSdk();
-  const cred = await auth.createUserWithEmailAndPassword(email, password);
-  try { await cred.user.updateProfile({ displayName: email.split('@')[0] }); } catch { /* name is cosmetic */ }
-  return signedIn(cred);
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, password);
+    try { await cred.user.updateProfile({ displayName: email.split('@')[0] }); } catch { /* name is cosmetic */ }
+    const u = signedIn(cred); okTry(); return u;
+  } catch (e) { failTry(); throw e; }
 }
 /** Sends a password-reset email. Throws the Firebase error on failure. */
 export async function cloudResetEmail(email: string): Promise<void> {
@@ -173,9 +188,14 @@ async function upload(): Promise<void> {
   if (pushing || !user || !db || !dirty) return;
   pushing = true;
   const s = dirty; dirty = null;
-  try { await db.doc('users/' + user.uid).set({ save: s, at: s.at }); }
-  catch { dirty = s; }
-  finally { pushing = false; if (dirty) void upload(); }
+  const body = JSON.stringify(s);
+  if (body === lastSent) { pushing = false; return; } // unchanged since the last successful upload: spend no writes
+  try { await db.doc('users/' + user.uid).set({ save: s, at: s.at }); lastSent = body; retried = false; }
+  catch {
+    dirty = s;
+    if (!retried) { retried = true; setTimeout(() => { void upload(); }, 5000); } // one automatic retry, then wait for the next store()
+  }
+  finally { pushing = false; if (dirty && !pushTimer) void upload(); }
 }
 /** Downloads the cloud copy, merges it with the local save (nothing earned is lost), uploads the merge and returns it. */
 export async function cloudPullMerge(local: Save): Promise<Save> {
