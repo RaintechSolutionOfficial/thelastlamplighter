@@ -1,0 +1,28 @@
+import { describe, expect, test } from 'bun:test';
+import { HEROES } from '../src/game/characters/heroes.ts';
+import { MAPS } from '../src/game/maps/maps.ts';
+import { appIcon, LOGO, rows } from '../src/web/logo.ts';
+import { frontPage, HEAD, placeNotes } from '../src/web/site.ts';
+
+describe('the front page', () => {
+  test('tells the places by the names they have in the game', async () => {
+    const drawn = await Bun.file('src/engine/08-places.js').text();
+    expect(Object.keys(placeNotes).sort()).toEqual(Object.keys(MAPS).sort());
+    for (const [k, [name, note]] of Object.entries(placeNotes)) { const said = new RegExp(`  ${k}:\\{name:'([^']+)',at:[^']+'[^']+',note:'([^']+)'`).exec(drawn); expect([k, said?.[1], said?.[2]]).toEqual([k, name, note]); }
+  });
+  test('says everything that a hero takes, and keeps secrets as hints', async () => {
+    const page = await frontPage();
+    for (const h of Object.values(HEROES)) for (const g of h.unlock) { expect(page).toContain(g.hint ?? g.text); if (g.hint) expect(page).not.toContain(g.text); }
+  });
+  test('has every part filled in, and no picture missing', async () => {
+    const page = await frontPage();
+    expect(page).not.toMatch(/<!--\w+-->|\/\*(css|js)\*\/|undefined|src=""/);
+    for (const [, f] of page.matchAll(/(?:src|href)="\/((?:img\/)[^"]+)"/g)) expect(await Bun.file('src/web/' + f).exists()).toBe(true);
+    expect(HEAD.play).toContain('manifest');
+  });
+  test('the app can be installed: every icon in the manifest is there', async () => {
+    const m = await Bun.file('src/web/manifest.webmanifest').json() as { icons: { src: string }[]; screenshots: { src: string }[] };
+    for (const i of [...m.icons, ...m.screenshots]) expect(await Bun.file('src/web' + i.src).exists()).toBe(true);
+  });
+});
+test('the logo is a clean grid of 24 by 24', () => { expect(rows.length).toBe(24); for (const r of rows) expect(r).toMatch(/^[.kmMhgrow]{24}$/); expect(LOGO.startsWith('<svg')).toBe(true); expect(appIcon(8)).toContain('viewBox="0 0 40 40"'); });

@@ -1,0 +1,56 @@
+/** The twelve keepers of the light: numbers for the engine, words for the collection, and how each one is earned. */
+import type { HeroId, WeaponId } from '../types/index.ts';
+import type { Goal } from '../types/index.ts';
+
+export interface Hero {
+  readonly id: HeroId; readonly name: string; readonly title: string; readonly speciality: string; readonly col: string; readonly dark: string;
+  readonly wep: WeaponId; readonly also?: WeaponId; readonly note: string;
+  readonly hp: number; readonly spd: number; readonly xp?: number; readonly mag?: number; readonly area?: number; readonly regen?: number; readonly heal?: number;
+  readonly dodge?: number; readonly cdr?: number; readonly coins?: number; readonly luck?: number; readonly lives?: number; readonly crit?: number; readonly leech?: number; readonly might?: number;
+  readonly plus?: Partial<Record<WeaponId, number>>;
+  readonly passive: { readonly name: string; readonly text: string };
+  readonly ultimate: { readonly name: string; readonly text: string };
+  readonly strengths: string; readonly weaknesses: string;
+  readonly lore: string; readonly unlock: readonly Goal[];
+}
+const g = (stat: string, goal: number, text: string, hint?: string): Goal => hint ? { stat, goal, text, hint } : { stat, goal, text };
+
+export const HEROES: Readonly<Record<HeroId, Hero>> = {
+  wren: { id: 'wren', name: 'Wren', title: 'The last apprentice', speciality: 'Quick learner', col: '#ee5a50', dark: '#a8303d', wep: 'ember', note: 'Learns 10% faster', hp: 0, spd: 1, xp: 1.1,
+    passive: { name: 'Always asking', text: 'Gains levels 10% faster' }, ultimate: { name: 'First light', text: 'Three rings of embers roll out from the lantern and set everything alight' },
+    strengths: 'Levels fast and grows into any set of tools', weaknesses: 'No special protection', lore: 'The guild’s youngest, and now its only, lamplighter. Found in the reeds as a baby. Hates the coat, loves the lantern, has never once been afraid of the fog.', unlock: [] },
+  bram: { id: 'bram', name: 'Bram', title: 'The last ferryman', speciality: 'Holds the road', col: '#e9a23b', dark: '#a8632a', wep: 'pole', note: '30 more health, a little slower', hp: 30, spd: .96,
+    passive: { name: 'Built like a landing stage', text: '30 more health' }, ultimate: { name: 'The long haul', text: 'Whirls the pole for three seconds, throwing back everything that comes near' },
+    strengths: 'Hard to put down, and hits a whole crowd', weaknesses: 'Slow, and has to stand close', lore: 'Ferryman, until there was nothing left to ferry across. Swings a lighting pole the way other people swing an oar. Is out here looking for somebody.', unlock: [g('lamps', 20, 'Light 20 street lamps'), g('best.marsh', 180, 'Last 3:00 on the causeway')] },
+  hollis: { id: 'hollis', name: 'Hollis', title: 'Keeper of fireflies', speciality: 'Never alone', col: '#86b84e', dark: '#4a7030', wep: 'ring', note: 'One extra firefly, gathers sparks from further away', hp: 0, spd: 1, mag: .25, plus: { ring: 1 },
+    passive: { name: 'They come because they want to', text: 'One extra firefly, and sparks fly to you from 25% further' }, ultimate: { name: 'All of them at once', text: 'Twenty fireflies pour out of the jar and hunt for creatures' },
+    strengths: 'Steady damage on every side', weaknesses: 'Weak against things that shoot from far away', lore: 'Hollis Reed keeps fireflies and knows them all by name. Says they come along because they want to, and has a list to prove it.', unlock: [g('best.marsh', 300, 'Last 5:00 on the causeway'), g('kill.moth', 400, 'Put down 400 marsh moths')] },
+  ines: { id: 'ines', name: 'Ines', title: 'The oil mixer', speciality: 'Burns the ground', col: '#a273dc', dark: '#5f3d94', wep: 'flask', note: 'Everything reaches 15% further', hp: 0, spd: 1, area: .15,
+    passive: { name: 'A generous pour', text: 'Everything reaches 15% further' }, ultimate: { name: 'My sincere apologies', text: 'Throws a ring of flasks, and the whole road burns' },
+    strengths: 'Owns whatever ground she stands on', weaknesses: 'Fast creatures run past the fires', lore: 'Ines Marrow mixes the lamp oil, in a shed that has been rebuilt four times. Her fires are wider than anybody else’s. So are her apologies.', unlock: [g('barrels', 30, 'Break 30 barrels, crates or urns'), g('best.town', 300, 'Last 5:00 in Tallowmere')] },
+  odile: { id: 'odile', name: 'Odile', title: 'Catcher of storms', speciality: 'Strikes anywhere', col: '#58b7d8', dark: '#2f6f9c', wep: 'storm', note: '12% faster on foot, 20 less health', hp: -20, spd: 1.12,
+    passive: { name: 'Ahead of the weather', text: 'Moves 12% faster, with 20 less health' }, ultimate: { name: 'I told you so', text: 'Opens every jar: two dozen bolts in two seconds' },
+    strengths: 'Fast, and hits what others cannot reach', weaknesses: 'Falls to a few hits', lore: 'Catches storms in jars. Was thrown out of the guild for saying the lamps were not going out by themselves. Would like it noted that this was correct.', unlock: [g('boss.queen', 1, 'Defeat Mother Moth'), g('boss.king', 1, 'Defeat the Toad King'), g('combos', 10, 'Learn 10 combinations')] },
+  posy: { id: 'posy', name: 'Posy', title: 'The supper keeper', speciality: 'Heals and poisons', col: '#f08fb0', dark: '#a9527a', wep: 'broth', note: 'Heals steadily, and small lanterns heal half again as much', hp: 0, spd: 1, regen: .5, heal: 1.5,
+    passive: { name: 'Eat something', text: 'Heals half a point a second, and small lanterns heal 50% more' }, ultimate: { name: 'Second helpings', text: 'Heals you for 40% and covers the road in boiling broth' },
+    strengths: 'Outlasts almost anything', weaknesses: 'Slow to kill single tough creatures', lore: 'Posy Thatch ran the guild’s supper room. Went out with a ladle, a lantern and enough salve for forty people.', unlock: [g('lights', 30, 'Pick up 30 small lanterns'), g('level', 20, 'Reach level 20 in one night')] },
+  fenn: { id: 'fenn', name: 'Fenn', title: 'The old post cutter', speciality: 'Hard to hit', col: '#b4bfc8', dark: '#6b7884', wep: 'moon', note: 'Slips past one hit in eight, 10 less health', hp: -10, spd: 1, dodge: .125,
+    passive: { name: 'Slightly to one side', text: 'One hit in eight misses' }, ultimate: { name: 'Elsewhere', text: 'Cannot be touched for four seconds, and leaves blades wherever he was' },
+    strengths: 'Lives through what should have hit', weaknesses: 'Luck runs out', lore: 'Nobody is sure how old Fenn is, least of all Fenn. Has been in every disaster in Tallowmere for sixty years, and was standing slightly to one side of all of them.', unlock: [g('unhurt', 150, 'Go 2:30 without being hit'), g('best.wood', 300, 'Last 5:00 in the drowned wood')] },
+  tock: { id: 'tock', name: 'Tock', title: 'The clock mender', speciality: 'Bends time', col: '#45a898', dark: '#24615c', wep: 'hand', note: 'Tools work 14% faster, 15 less health', hp: -15, spd: 1, cdr: .86,
+    passive: { name: 'Well wound', text: 'Tools work 14% faster, with 15 less health' }, ultimate: { name: 'The stopped clock', text: 'Time stands still for four seconds. You do not' },
+    strengths: 'Every tool works faster', weaknesses: 'Thin, and always in a hurry', lore: 'Mends the town clock. Took the minute hand along, since nobody was using it. Is never early and has never, ever been late.', unlock: [g('solo', 240, 'Last 4:00 carrying a single tool'), g('secret.clock', 1, 'Find the clock room in Tallowmere', 'Something in Tallowmere is still ticking')] },
+  sable: { id: 'sable', name: 'Sable', title: 'The box runner', speciality: 'Critical hits and coins', col: '#747ac0', dark: '#3e4278', wep: 'spark', note: '30% more coins and luckier chests', hp: 0, spd: 1.04, coins: .3, luck: 1, crit: .05,
+    passive: { name: 'Loaded dice', text: '30% more coins, luckier chests, and 5% more critical hits' }, ultimate: { name: 'All in', text: 'Empties the pistol in every direction. Each roll does single, double or triple damage' },
+    strengths: 'Rich, lucky, and deadly up close', weaknesses: 'Has to stop and reload', lore: 'Sable Quill runs cards and closed boxes over the causeway at night. Has not met a lock, a wheel or a wager that did not like the look of Sable.', unlock: [g('chests', 40, 'Open 40 chests'), g('secrets', 2, 'Find 2 hidden places')] },
+  alder: { id: 'alder', name: 'Alder', title: 'The one who remembered', speciality: 'Freezes the road', col: '#e6ecdf', dark: '#a9bdb8', wep: 'thorn', also: 'glow', note: 'Starts with two tools and gets back up once a night, 40 less health', hp: -40, spd: 1, lives: 1,
+    passive: { name: 'You remember the way back', text: 'Gets back up once a night. Starts with two tools and 40 less health' }, ultimate: { name: 'A hundred oaks', text: 'Rings of frozen roots break out of the ground, wider and wider' },
+    strengths: 'Two tools from the start, and a second life', weaknesses: 'Very little health', lore: 'A hollow who walked up to a lamp one night, read the name on the post, and remembered whose it was.', unlock: [g('kill.hollow', 1000, 'Put down 1,000 hollows'), g('lamps', 100, 'Light 100 street lamps'), g('pages', 8, 'Find 8 pages of the marsh book')] },
+  morrow: { id: 'morrow', name: 'Morrow', title: 'The Blood Reaper', speciality: 'Finishes the weak', col: '#c23048', dark: '#5c1f2c', wep: 'scythe', note: 'Heals for 1% of the damage done, but starves when the road is empty', hp: 15, spd: .98, leech: .01, might: .06,
+    passive: { name: 'Paid by the grave', text: 'Heals for 1% of all damage done, and does 6% more' }, ultimate: { name: 'Harvest home', text: 'One great stroke. Every creature in sight under a third of its health falls, and each one heals you' },
+    strengths: 'The more there are, the longer Morrow lives', weaknesses: 'Starves when the road is empty', lore: 'Morrow dug every grave in the cemetery, and knew that every coffin was empty. The families paid for the box and the stone and the hour of quiet, and Morrow gave them those. Then one night the empty coffins began to knock from the inside.', unlock: [g('won.yard', 1, 'Complete the Forgotten Cemetery'), g('boss.warden', 1, 'Defeat the Cemetery Guardian'), g('kills', 5000, 'Eliminate 5,000 enemies')] },
+  corin: { id: 'corin', name: 'Corin Pell', title: 'The first lamplighter', speciality: 'Commands the dark', col: '#7d62a8', dark: '#2c1d42', wep: 'snuff', note: 'Ultimates fill a quarter faster, and the light reaches less far', hp: 0, spd: 1, regen: .2, area: .06,
+    passive: { name: 'Forty years of practice', text: 'The ultimate fills 25% faster' }, ultimate: { name: 'Lights out', text: 'Every lamp dips, everything is drawn to one point, and then it is morning there' },
+    strengths: 'Gathers a crowd and ends it', weaknesses: 'Weak against creatures that keep their distance', lore: 'Cut the first post. Lit a hundred lamps every night for forty years, and blew out every one. The snuffer is still in Corin’s hand. It turns out that it was a tool all along.', unlock: [g('boss.snuffer', 3, 'Defeat the Snuffer 3 times'), g('relics', 5, 'Bring home 5 relics', 'Something is missing from five different places'), g('ritual.snuffer', 1, 'Light the ritual circle and call the Snuffer by name', 'Call someone by the right name')] },
+};
+export const HERO_IDS = Object.keys(HEROES) as HeroId[];

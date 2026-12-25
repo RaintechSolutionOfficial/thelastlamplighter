@@ -1,0 +1,4 @@
+// Full simulated nights; also samples how many tricks are working as the night goes on.
+window.nights=(list,k=.6,max=800)=>{window.res=[];const go=()=>{let h=list.shift();if(Array.isArray(h)){save.map=h[1];h=h[0]}if(!h){res.push('DONE');home();return}const mark={};const s0=retrick;const t0=performance.now();const b=bot(h,max,k);
+  res.push([G.map,b.slice(0,30),Math.round(G.pts/1000)+'k',G.kills+' kills',G.hits+' hits',Object.keys(G.tr).length+' tricks',Math.round(100*(G.by.tricks||0)/Object.values(G.by).reduce((a,b)=>a+b,0))+'% trick dmg',((performance.now()-t0)/G.t/60).toFixed(2)+'ms/tick',b.match(/ ([\d.]+)ms/)?.[1]+' worst',Object.entries(G.td).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>k+Math.round(v/1000)).join(',')].join(' | '));
+  if(mode!=='over')finish();setTimeout(go,20)};go()};

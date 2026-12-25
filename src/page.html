@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title><!--title--></title>
+<meta name="claude:search" content="A dark-fantasy survivors-style action roguelike, also called a bullet heaven or auto-shooter, in the vein of Vampire Survivors. You steer a lamplighter through the night while weapons fire by themselves, collect sparks to level up, pick upgrades, evolve weapons and face three bosses in ten minutes. Up to five weapons at once, thirty-three weapons in all, seventeen more made by joining two of them, and more than seven thousand combinations of weapons, charms, elements and heroes. Twelve heroes with their own ultimates are earned through goals, never bought, and twenty-four small companions called Motts come along. Seven places on a map, each with its own terrain, creatures, tasks, hidden places and a summoning circle: a log causeway, a town, a drowned wood, a frozen lake, a ruined abbey shore, a cemetery and a drowned observatory. Chests open with beams of light and up to five prizes. Has a workshop, relics, medals, a shared leaderboard, a story book and codex, settings for sound, graphics and accessibility, menus in English and Filipino, and a night that can be continued later. Retro pixel art with a giant moon and a red-eyed boss on the title screen. Plays with keyboard, mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@700&display=swap">
+<style>/*styles*/</style>
+</head>
+<body>
+<canvas id="game" aria-label="Game field"></canvas>
+
+<div id="hud" hidden>
+  <div id="xp"><i></i><b id="lvl"></b></div>
+  <div id="top">
+    <div id="left">
+      <div id="life"><img id="mug" alt=""><div><div class="bar2"><u></u><i></i><b id="hpn"></b></div><div id="buffs"></div></div></div>
+      <div id="slots"></div>
+      <div id="goal"><span id="task"></span><span id="glass" hidden></span></div>
+    </div>
+    <div id="mid"><div class="time" id="clock">0:00</div><div id="pts">0</div><div id="mul"></div></div>
+    <div id="right">
+      <div class="n"><span class="k" id="kills"></span><span class="c" id="coins"></span></div>
+      <div class="btns">
+        <button id="account" aria-label="Sign in with Google" title="Sign in with Google"><svg viewBox="0 0 20 20"><circle cx="10" cy="6.4" r="3.1"/><path d="M2.8 18c.9-3.9 3.8-5.6 7.2-5.6s6.3 1.7 7.2 5.6z"/></svg></button>
+        <button id="mute" aria-label="Sound"></button>
+        <button id="pause" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+      </div>
+      <canvas id="chart" width="64" height="64" aria-hidden="true"></canvas>
+      <small id="place"></small>
+    </div>
+  </div>
+  <div id="near" role="status"></div>
+  <div id="boss" hidden><img alt=""><div><b></b><div class="hpb"><i></i></div></div></div>
+</div>
+<button id="ult" aria-label="Ultimate"><i></i><b></b></button>
+<div id="toast" role="status"></div>
+<div id="shout" aria-hidden="true"></div>
+<div id="intro" aria-hidden="true"></div>
+<div id="say" role="status"></div>
+<div id="travel" role="status" hidden></div>
+
+<main id="title">
+  <h1><!--logo--><span>The last lamplighter</span></h1>
+  <p>Every lamp has gone out but yours.</p>
+  <nav id="menu" aria-label="Main menu"></nav>
+  <small id="record"></small>
+</main>
+
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
+<div id="arrive" role="dialog" aria-modal="true" aria-label="Somebody has found you" hidden></div>
+
+<div id="badge" role="status"></div>
+
+<script>/*script*/</script>
+</body>
+</html>

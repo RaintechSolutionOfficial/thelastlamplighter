@@ -1,0 +1,20 @@
+// The nine fixes from the first review, plus the workshop guard, one check each.
+window.checkFixes=async()=>{const out=[],ok=(n,p,d='')=>out.push([p?'ok':'FAIL',n,d]),keep=JSON.stringify(save),old=readMove;readMove=()=>[0,0];
+  const fresh=h=>{save.map='marsh';newRun(h);mode='play';G.elite=G.swarm=G.ringAt=1e9;G.bossN=99;G.spawn=-1e9;G.weps=[];G.said=99};const wait=t=>new Promise(r=>setTimeout(r,t));
+  home();you();const ev=new KeyboardEvent('keydown',{key:'Enter',code:'Enter',repeat:true,bubbles:true,cancelable:true});document.activeElement.dispatchEvent(ev);ok('held Enter does nothing in menus',ev.defaultPrevented);leave();
+  fresh('wren');G.weps=[{id:'ring',lv:3,cd:0}];const a=wstat(G.weps[0]).spd;G.pas.bellows=5;stats();const b=wstat(G.weps[0]).spd;ok('bellows make fireflies faster',b>a*1.3,a.toFixed(2)+' to '+b.toFixed(2));
+  fresh('posy');G.hp=10;grant({t:'h',n:60});ok('Posy heals more from chest lanterns',Math.abs(G.hp-100)<.01,G.hp);
+  fresh('wren');G.weps=[{id:'ember',lv:6,cd:0}];badges.length=0;badgeOn=true;grant({t:'p',id:'wick'});const had=badges.some(b=>b.sub==='Ready to evolve');grant({t:'e',id:'ember'});ok('the ready notice goes once the tool evolves',had&&!badges.some(b=>b.sub==='Ready to evolve'));badges.length=0;badgeOn=false;
+  fresh('wren');const t=foe('toad',200,0);t.cd=0;t.stun=2;for(let i=0;i<60;i++){t.hp=1e9;step(1/60)}ok('stunned toads do not spit',G.bad.length===0);
+  const w=foe('bat',250,200,{vx:-175,vy:0});w.stun=1;const x=w.x;for(let i=0;i<30;i++){w.hp=1e9;step(1/60)}ok('stunned swarm bats stop',Math.abs(w.x-x)<3,(w.x-x).toFixed(1));
+  fresh('wren');G.weps=[{id:'storm',lv:6,cd:99}];const e1=foe('beetle',120,0),e2=foe('beetle',220,0);for(const e of[e1,e2]){e.hp=e.max=1e9}regrid();const rr=Math.random;FIRE.storm(G.weps[0],wstat(G.weps[0]));for(let i=0;i<20;i++)step(1/60);ok('leaping bolts stun too',e1.stun>0&&e2.stun>0,[e1.stun,e2.stun].map(v=>v?.toFixed(2)).join());
+  fresh('wren');G.weps=[{id:'flask',lv:5,cd:0}];G.pas.twin=2;stats();retrick(true);const q=foe('beetle',150,0);q.hp=q.max=1e9;for(let i=0;i<60&&!G.zones.some(z=>z.src==='x:split');i++)step(1/60);ok('split fires still burn at level 5',G.zones.some(z=>z.src==='x:split'&&z.burn),G.zones.map(z=>z.src+z.burn).join());
+  fresh('wren');for(let i=0;i<2;i++)lantern(300+i*40,300,true);for(let i=0;i<8;i++)lantern(-300-i*40,300,false);ok('big lanterns are kept when there are too many',G.drops.filter(p=>p.big&&!p.got).length===2&&G.drops.filter(p=>!p.got).length<=7);
+  home();you();const c0=save.coins=500;acts.might();acts.might();ok('a double click buys once',save.up.might===1&&save.coins===c0-30,save.coins);await wait(280);acts.might();ok('and again after a moment',save.up.might===2);leave();
+  readMove=old;const k2=JSON.parse(keep);for(const k in save)delete save[k];Object.assign(save,k2);store();home();return out};
+window.checkSecond=()=>{const out=[],ok=(n,p,d='')=>out.push([p?'ok':'FAIL',n,d]),keep=JSON.stringify(save),old=readMove;readMove=()=>[0,0];
+  save.map='marsh';newRun('wren');mode='play';G.elite=G.swarm=G.ringAt=1e9;G.bossN=99;G.spawn=-1e9;G.weps=[];const e=foe('candle',60,0,{elite:true});e.hp=e.max=1e9;for(let i=0;i<200&&!e.dead;i++){G.inv=1;step(1/60)}ok('an elite candle leaves its chest',e.dead&&G.drops.some(p=>p.k==='chest')||G.chests>0);
+  home();for(const k of['runs'])save[k]=[];save.best=0;delete save.met;atlas();acts.go();ok('the map also tells the story first',mode==='title'&&/last lantern/.test($('#panel').textContent));leave();
+  let s=null;for(let i=-4;i<4&&!s;i++)for(let j=-4;j<4&&!s;j++)s=(P=PLACES.marsh,square(i,j).solid.find(q=>q.a==='hut'));newRun('wren',{hero:'wren',t:9,x:0,y:0,drops:[{k:'chest',x:s.x,y:s.y,t:1}]});const p=G.drops[0];ok('restored drops are moved out of buildings',!within(p.x,p.y,8));
+  save.map='ice';newRun('wren');G.won=true;finish();ok('results name the place',/mere is lit/.test($('#panel h2').textContent));home();
+  readMove=old;const k2=JSON.parse(keep);for(const k in save)delete save[k];Object.assign(save,k2);store();titleUI();return out};

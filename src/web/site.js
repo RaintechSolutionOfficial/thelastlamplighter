@@ -1,0 +1,24 @@
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],box=$('#window'),now=$('#now'),choice={hero:'wren',map:'marsh'};
+document.documentElement.classList.add('js');
+// The window: the game itself, in a frame that cannot be clicked or focused. It rests while nobody can see it.
+let frame=null,ready=false,seen=true;
+const tell=m=>{if(ready)frame.contentWindow.postMessage(m,location.origin)},rest=()=>tell(seen&&!document.hidden?'go':'hold');
+function watch(){$('#run').hidden=true;now.textContent='This is the real game, playing itself. Pick who walks, and where.';frame=document.createElement('iframe');frame.title='The game playing itself';frame.inert=true;frame.tabIndex=-1;frame.src='/play?watch&'+new URLSearchParams(choice);
+  frame.addEventListener('load',()=>{ready=true;frame.classList.add('on');rest()});box.append(frame)}
+const name=(k,v)=>$(`.pick [data-${k}="${v}"]`).title;
+const whoName=$('#whoName'),whereName=$('#whereName'),label=()=>{whoName.textContent=name('hero',choice.hero);whereName.textContent=name('map',choice.map)};label();
+function choose(k,v){choice[k]=v;if(!frame)watch();else if(ready)tell(new URLSearchParams(choice).toString());else frame.src='/play?watch&'+new URLSearchParams(choice);for(const b of all(`.pick [data-${k}]`))b.setAttribute('aria-pressed',b.dataset[k]===v);const place=name('map',choice.map).replace(/^The /,'the ');now.textContent=`${name('hero',choice.hero)} in ${place}. The game is playing itself.`;label()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hero],[data-map]');if(!b)return;const k=b.dataset.hero?'hero':'map';choose(k,b.dataset[k]);if(!b.closest('.pick'))box.scrollIntoView({block:'center'})});
+$('#run').addEventListener('click',watch);
+// Nothing moves by itself for people who asked for that, or who pay for every megabyte.
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)$('#run').hidden=false;else if(document.readyState==='complete')watch();else addEventListener('load',watch);
+new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;rest()}).observe(box);document.addEventListener('visibilitychange',rest);
+// Lamps are lit as you reach them, and stay lit.
+const lamps=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.classList.add('lit');lamps.unobserve(e.target)}},{rootMargin:'0px 0px -30% 0px'});for(const s of all('section'))lamps.observe(s);
+// Installing: a button where the browser offers it, and otherwise the way to do it by hand.
+let offer=null;const how=$('#how'),add=$('#add'),apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+how.textContent=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches?'You have it already.':apple?'In Safari, press Share, then Add to Home Screen.':'Open your browser’s menu and choose Install or Add to Home screen.';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;add.hidden=false;how.textContent=''});
+add.addEventListener('click',async()=>{if(!offer)return;offer.prompt();const r=await offer.userChoice;offer=null;add.hidden=true;how.textContent=r.outcome==='accepted'?'Look for the lantern among your apps.':'Another time, then. It is in your browser’s menu whenever you want it.'});
+addEventListener('appinstalled',()=>{add.hidden=true;how.textContent='Look for the lantern among your apps.'});
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

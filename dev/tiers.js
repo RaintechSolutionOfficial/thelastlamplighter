@@ -1,0 +1,6 @@
+// Contact sheet: each tool at its four colour stages, caught while its effect shows.
+window.tiers=(ids,late={})=>{const w=230,h=150,rows=ids.length,c=document.createElement('canvas');c.width=w*4;c.height=(h+2)*rows;const x=c.getContext('2d');x.font='12px monospace';const old=readMove;readMove=()=>[0,0];
+  ids.forEach((id,r)=>[[1],[3],[5],[6,1]].forEach(([lv,evo],k)=>{newRun('wren');mode='play';G.t=60;G.elite=G.swarm=G.ringAt=1e9;G.bossN=99;G.spawn=-1e9;G.weps=[{id,lv,evo:evo?true:undefined,cd:.05,dive:.2,shot:2,sw:2,th:2,fl:3}];G.pas={};stats();
+    for(let i=0;i<14;i++){const p=i/14*TAU,e=foe(i%4?'hollow':'beetle',G.x+Math.cos(p)*(95+i%3*38),G.y+Math.sin(p)*(75+i%3*22));e.hp=e.max=1e5;e.spd*=.2}
+    const n={ember:14,pole:11,ring:22,glow:8,flask:48,storm:9,moon:19,...late}[id];for(let i=0;i<n;i++){G.inv=1;clock+=1/60;step(1/60)}G.nums=[];render();x.drawImage(cv,(cv.width-w)/2,(cv.height-h)/2,w,h,k*w,r*(h+2),w,h);x.fillStyle='#ffdf94';x.fillText(id+' '+(evo?'evolved':lv),k*w+4,r*(h+2)+12)}));
+  readMove=old;document.getElementById('sheet')?.remove();c.id='sheet';c.style='position:fixed;left:0;top:0;z-index:99;width:100%;image-rendering:pixelated';document.body.append(c);mode='frozen'};

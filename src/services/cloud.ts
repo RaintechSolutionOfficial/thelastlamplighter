@@ -1,0 +1,137 @@
+/**
+ * Google sign-in and cloud copy of the save, through Firebase.
+ * Local storage stays the primary copy: play works offline, and being signed out changes nothing.
+ * Until FIREBASE_CONFIG below holds a real project's values, every function here is a quiet no-op
+ * and the game falls back to the host database (on claude.ai) or to this browser only.
+ * Add ?emu to the address to talk to the local Firebase emulators instead of the real project.
+ */
+import { mergeSaves, readSave, type Save } from './save.ts';
+
+/** A web app's Firebase config is public by design; the security rules in firestore.rules are what protect the data.
+ *  Fill these in from Firebase console → Project settings → Your apps → Web app (or `firebase apps:sdkconfig web <id>`),
+ *  and restrict the API key by HTTP referrer in Google Cloud console. */
+export const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAmaKgvatlWEiZGlLCyDvqvpr5Ug8z_brg',
+  authDomain: 'thelastlamplighter-butter.firebaseapp.com',
+  projectId: 'thelastlamplighter-butter',
+  storageBucket: 'thelastlamplighter-butter.firebasestorage.app',
+  messagingSenderId: '172493531942',
+  appId: '1:172493531942:web:11b9ed98aaf0e2966a6fe7',
+};
+
+export interface CloudUser { uid: string; name: string; email: string }
+export const cloudConfigured = (): boolean => !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+let user: CloudUser | null = null;
+let auth: any = null, db: any = null, sdkReady: Promise<void> | null = null, initReady: Promise<{ db: any; uid: string } | null> | null = null;
+let pushTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null = null, pushing = false;
+/** Set once a player has signed in here, so later visits restore the session. Without it the SDK is never downloaded. */
+const FLAG = 'lamplighter-cloud-on';
+const flag = (): boolean => { try { return !!localStorage.getItem(FLAG); } catch { return false; } };
+const setFlag = (on: boolean): void => { try { on ? localStorage.setItem(FLAG, '1') : localStorage.removeItem(FLAG); } catch { /* private mode */ } };
+
+const loadScript = (src: string): Promise<void> => new Promise((resolve, reject) => {
+  const s = document.createElement('script');
+  s.src = src; s.onload = () => resolve(); s.onerror = () => reject(new Error('script'));
+  document.head.append(s);
+});
+const emu = (): boolean => new URLSearchParams(location.search).has('emu');
+function ensureSdk(): Promise<void> {
+  sdkReady ??= (async () => {
+    const fb: any = (window as any).firebase;
+    if (!fb) {
+      const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
+      await loadScript(base + 'firebase-app-compat.js');
+      await loadScript(base + 'firebase-auth-compat.js');
+      await loadScript(base + 'firebase-firestore-compat.js');
+    }
+    const f: any = (window as any).firebase;
+    if (!f?.initializeApp) throw new Error('firebase sdk');
+    if (!(f.apps?.length)) {
+      f.initializeApp(FIREBASE_CONFIG);
+      auth = f.auth(); db = f.firestore();
+      if (emu()) { try { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 8080); } catch { /* already connected */ } }
+    } else { auth ??= f.auth(); db ??= f.firestore(); }
+  })();
+  return sdkReady;
+}
+const who = (u: any): CloudUser => ({ uid: u.uid, name: u.displayName || '', email: u.email || '' });
+
+/** Restores a signed-in session (Firebase persists it). Resolves null when signed out or not configured. Never throws. */
+export function cloudInit(): Promise<{ db: any; uid: string } | null> {
+  if (!cloudConfigured() && !emu()) return Promise.resolve(null);
+  if (!(window as any).firebase && !flag() && !emu()) return Promise.resolve(null);
+  initReady ??= (async () => {
+    try {
+      await ensureSdk();
+      return await new Promise<{ db: any; uid: string } | null>(resolve => {
+        try { auth.getRedirectResult?.().catch(() => {}); } catch { /* no redirect pending */ }
+        const un = auth.onAuthStateChanged((u: any) => { try { un(); } catch { /* gone */ } user = u ? who(u) : null; if (u) setFlag(true); resolve(u ? { db, uid: u.uid } : null); }, () => resolve(null));
+      });
+    } catch { return null; }
+  })();
+  return initReady;
+}
+export const cloudUser = (): CloudUser | null => user;
+
+/** Google sign-in popup (redirect fallback when the popup is blocked). Throws the Firebase error so callers can say what went wrong. */
+export async function cloudSignIn(): Promise<CloudUser | null> {
+  if (!cloudConfigured() && !emu()) return null;
+  await ensureSdk();
+  const f: any = (window as any).firebase;
+  try {
+    const cred = await auth.signInWithPopup(new f.auth.GoogleAuthProvider());
+    user = cred?.user ? who(cred.user) : null;
+    if (user) setFlag(true);
+    initReady = Promise.resolve(user ? { db, uid: user.uid } : null);
+    return user;
+  } catch (e: any) {
+    const code = e?.code || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+      try { await auth.signInWithRedirect(new f.auth.GoogleAuthProvider()); } catch { /* the throw below still reports it */ }
+    }
+    throw e;
+  }
+}
+/** What a sign-in failure means, in words a player can act on. */
+export function cloudErrorText(e: any): string {
+  const code = typeof e?.code === 'string' ? e.code : '';
+  if (code === 'auth/operation-not-allowed') return 'Google sign-in is not enabled for this project yet.';
+  if (code === 'auth/unauthorized-domain') return 'This site is not authorized for sign-in yet.';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in cancelled.';
+  if (code === 'auth/network-request-failed') return 'No connection to Google. Check your internet and try again.';
+  if (code === 'auth/popup-blocked') return 'The sign-in window was blocked. Allowing popups for this site fixes it.';
+  return 'Sign-in did not work' + (code ? ` (${code})` : '') + '. Try again in a moment.';
+}
+export async function cloudSignOut(): Promise<void> {
+  try { await auth?.signOut(); } catch { /* already out */ }
+  user = null; setFlag(false); initReady = Promise.resolve(null);
+}
+
+/** Queues an upload of the latest save. Debounced; a no-op unless signed in. Failures stay queued for the next store(). */
+export function cloudPush(save: Save): void {
+  if (!user || !db) return;
+  dirty = save;
+  if (pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { void upload(); }, 1500);
+}
+async function upload(): Promise<void> {
+  if (pushing || !user || !db || !dirty) return;
+  pushing = true;
+  const s = dirty; dirty = null;
+  try { await db.doc('users/' + user.uid).set({ save: s, at: s.at }); }
+  catch { dirty = s; }
+  finally { pushing = false; if (dirty) void upload(); }
+}
+/** Downloads the cloud copy, merges it with the local save (nothing earned is lost), uploads the merge and returns it. */
+export async function cloudPullMerge(local: Save): Promise<Save> {
+  if (!user || !db) return local;
+  try {
+    const ref = db.doc('users/' + user.uid), snap = await ref.get();
+    if (!snap.exists) { await ref.set({ save: local, at: local.at }); return local; }
+    const data = snap.data() || {}, remote = readSave(JSON.stringify(data.save || {}));
+    const merged = mergeSaves(local, remote);
+    await ref.set({ save: merged, at: merged.at });
+    return merged;
+  } catch { return local; }
+}
