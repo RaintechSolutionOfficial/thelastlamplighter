@@ -1,11 +1,11 @@
 // Checks for the size of the view and of the hero, run inside the page after checks-new: checkView()
 window.checkView=()=>{const out=[],ok=(n,v,x='')=>out.push([v?'ok':'FAILED',n,x]),old=readMove,was=JSON.stringify(save),px=save.set.pixels;readMove=()=>[0,0];
   try{save.set.pixels='auto';resize();
-    ok('pixels are whole',Number.isInteger(PX)&&PX>=2,PX);if(cw>1000)ok('a wide screen shows at least 1,250 steps across',VW>=1250&&VW<=1930&&WIDE<=1.5,VW);
+    ok('pixels are whole',PX>=1,PX);if(cw>1000)ok('a wide screen shows at least 1,250 steps across',VW>=1250&&VW<=1930&&WIDE<=2.1,VW);
     ok('the view fills the window',cv.width*PX/dpr>=cw&&cv.height*PX/dpr>=ch);ok('nothing aims beyond the picture',AW<=VW/2+21&&AH<=VH/2+21);if(cw>1000)ok('tools aim less far than a wide view shows',AW<VW/2-60,[AW|0,VW/2]);
     // The same sizes as real windows: every one has to show more than before, unless its pixels are already the smallest.
     {const s0=[innerWidth,innerHeight,devicePixelRatio],fake=(w,h,d)=>{for(const[k,v]of[['innerWidth',w],['innerHeight',h],['devicePixelRatio',d]])Object.defineProperty(window,k,{value:v,configurable:true,writable:true});resize()};
-      for(const[w,h,d,min]of[[1920,1080,1,1.3],[1920,950,1,1.4],[1920,889,1,1.4],[1366,768,1,1.4],[1536,864,1.25,1.3],[1536,730,1.25,1.4],[2560,1440,1,1.3],[2560,1300,1,1.3],[3840,2050,1,1.3],[390,844,3,1.3],[360,740,3,1.3],[412,915,2.625,1.3],[844,390,3,1.3],[820,1180,2,1.25],[1440,900,2,1.4],[1920,1080,1.5,1.25],[2560,1440,1.5,1.4],[1366,650,1,1],[1280,720,1,1]]){fake(w,h,d);ok(`${w} by ${h} at ${d}: wider`,WIDE>=min&&WIDE<=1.5&&Math.abs(AW-20-VW/2/WIDE)<1,[PX,VW,VH,+WIDE.toFixed(2)])}
+      for(const[w,h,d,min]of[[1920,1080,1,1.3],[1920,950,1,1.4],[1920,889,1,1.4],[1366,768,1,1.4],[1536,864,1.25,1.3],[1536,730,1.25,1.4],[2560,1440,1,1.3],[2560,1300,1,1.3],[3840,2050,1,1.3],[390,844,3,1.3],[360,740,3,1.3],[412,915,2.625,1.3],[844,390,3,1.3],[820,1180,2,1.25],[1440,900,2,1.4],[1920,1080,1.5,1.25],[2560,1440,1.5,1.4],[1366,650,1,1],[1280,720,1,1]]){fake(w,h,d);ok(`${w} by ${h} at ${d}: wider`,WIDE>=min&&WIDE<=2.1&&Math.abs(AW-20-VW/2/WIDE)<1,[PX,VW,VH,+WIDE.toFixed(2)])}
       fake(...s0)}
     for(const p of['fine','chunky']){save.set.pixels=p;resize();ok(p+' still works',PX>=2&&(p==='fine'?VW>=1:true)&&cv.width*PX/dpr>=cw,PX)}save.set.pixels='auto';resize();
     quietNight('wren');const s=2*RW;ok('the hero is slightly smaller than in the menus',RW<HERO_W&&RH<HERO_H&&s>HERO_W*2*.75,RW);

@@ -6,8 +6,8 @@ const keys={},stick={on:false,x:0,y:0,dx:0,dy:0};
 let readMove=()=>{let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   if(!x&&!y&&stick.on){const f=save.set.feel/4600;x=stick.dx*f;y=stick.dy*f}const l=Math.hypot(x,y);return l<.15?[0,0]:l>1?[x/l,y/l]:[x,y]};
 let PX=2; // one art pixel, in screen pixels: always a whole number, so pixels stay square
-const ZOOM=2,WIDER=.28; // how big that pixel wants to be on an ordinary screen, and the share of it given up to show more of the road. The game was balanced for WIDER=0
-function resize(){shownAt=-9;cw=innerWidth||1;ch=innerHeight||1;dpr=devicePixelRatio||1;const k=dpr*clamp(Math.sqrt(cw*ch/640000),.55,2),size=w=>{const z=Math.max(2,Math.round(ZOOM*k)),a=Math.max(2,z-Math.round(z*w)),s=Math.max(1,Math.round(a*.3));return Math.max(2,a+({fine:-s,chunky:s}[save.set.pixels]||0))},was=size(0);PX=size(WIDER);
+const ZOOM=2,WIDER=.4; // how big that pixel wants to be on an ordinary screen, and the share of it given up to show more of the road. The game was balanced for WIDER=0
+function resize(){shownAt=-9;cw=innerWidth||1;ch=innerHeight||1;dpr=devicePixelRatio||1;const k=dpr*clamp(Math.sqrt(cw*ch/640000),.55,2),size=w=>{const z=Math.max(2,Math.round(ZOOM*k)),a=Math.max(2,z-Math.round(z*w)),s=Math.max(1,Math.round(a*.3));return Math.max(2,a+({fine:-s,chunky:s}[save.set.pixels]||0))},was=size(0);PX=Math.max(1,Math.round(size(WIDER)*(save?.set?.view||100)/100)); // View setting: 100 is the usual pixel size, lower is wider
   cv.width=Math.max(1,Math.ceil(cw*dpr/PX));cv.height=Math.max(1,Math.ceil(ch*dpr/PX));cv.style.width=cv.width*PX/dpr+'px';cv.style.height=cv.height*PX/dpr+'px';VW=cv.width*2;VH=cv.height*2;WIDE=was/PX;AW=VW/2/WIDE+20;AH=VH/2/WIDE+20; // tools and creatures aim as far as they did in the narrower view
   light.width=Math.max(1,Math.ceil(cv.width/2));light.height=Math.max(1,Math.ceil(cv.height/2))}
 addEventListener('resize',resize);resize();

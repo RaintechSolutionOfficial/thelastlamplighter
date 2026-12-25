@@ -1,0 +1,2 @@
+# The build copies these files into the page as they are, so they must be the same on every computer.
+* text=auto eol=lf

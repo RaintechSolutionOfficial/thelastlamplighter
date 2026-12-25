@@ -13,11 +13,12 @@ export const SETTINGS = {
   } },
   graphics: { name: 'Graphics', items: {
     pixels: choice('Resolution', 'auto', [['fine', 'Fine'], ['auto', 'Automatic'], ['chunky', 'Chunky']], 'Fine shows more of the road, if the screen is sharp enough. Chunky has larger pixels and runs faster'),
+    view: slider('View (smaller is wider)', 100, 10, 100, 5, 'How much of the road you see. 100 is the usual view; lower shows further, with smaller pixels'),
     fullscreen: toggle('Full screen', false), frames: choice('Frame limit', 'screen', [['30', '30'], ['60', '60'], ['screen', 'Match the screen']], 'The browser always waits for the screen, so the picture never tears'),
     particles: choice('Particles', 'high', [['low', 'Few'], ['medium', 'Some'], ['high', 'Many']]), shadows: toggle('Shadows', true), quality: choice('Effects quality', 'high', [['low', 'Simple'], ['high', 'Full']]), shake: slider('Screen shake', 100, 0, 100, 10),
   } },
   play: { name: 'Gameplay', items: {
-    difficulty: choice('Difficulty', 'normal', [['gentle', 'Gentle'], ['normal', 'Normal'], ['grim', 'Grim']], 'Gentle gives 30% fewer points, Grim gives 40% more'),
+    difficulty: choice('Difficulty', 'normal', [['gentle', 'Gentle'], ['normal', 'Normal'], ['grim', 'Grim']], 'Gentle: fewer points. Grim: much tougher creatures, 40% more points'),
     auto: toggle('Aim by itself', true, 'Off: tools that aim shoot the way you last moved'), autoult: toggle('Use the ultimate by itself', false), numbers: toggle('Damage numbers', true), bars: toggle('Show health on every creature', false),
     language: choice('Language', 'en', [['en', 'English'], ['tl', 'Filipino']], 'Changes the menus and buttons. The story is in English'), feel: slider('Stick sensitivity', 100, 50, 200, 10), stick: choice('Touch stick', 'float', [['float', 'Where you touch'], ['left', 'Fixed, left'], ['right', 'Fixed, right']]),
   } },
@@ -46,4 +47,4 @@ export function loadSettings(raw: unknown): Settings {
   return out as Settings;
 }
 /** What each difficulty changes. */
-export const DIFFICULTY: Readonly<Record<string, { hp: number; dmg: number; points: number }>> = { gentle: { hp: .75, dmg: .65, points: .7 }, normal: { hp: 1, dmg: 1, points: 1 }, grim: { hp: 1.3, dmg: 1.3, points: 1.4 } };
+export const DIFFICULTY: Readonly<Record<string, { hp: number; dmg: number; points: number }>> = { gentle: { hp: .75, dmg: .65, points: .7 }, normal: { hp: 1, dmg: 1, points: 1 }, grim: { hp: 1.6, dmg: 1.5, points: 1.4 } };

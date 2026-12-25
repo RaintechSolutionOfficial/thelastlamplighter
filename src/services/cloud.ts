@@ -56,6 +56,10 @@ const loadScript = (src: string): Promise<void> => new Promise((resolve, reject)
   s.src = src; s.onload = () => resolve(); s.onerror = () => { s.remove(); reject({ code: 'auth/network-request-failed' }); };
   document.head.append(s);
 });
+/** Connections drop now and then. A few more tries, each a little later, spare the player most of it. Anything but the connection is passed on at once. */
+async function insist<T>(f: () => Promise<T>, tries = 4): Promise<T> {
+  for (let i = 1; ; i++) try { return await f(); } catch (e: any) { if (i >= tries || e?.code !== 'auth/network-request-failed') throw e; await new Promise(r => setTimeout(r, 300 * 2 ** i)); }
+}
 const emu = (): boolean => { try { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu'); } catch { return false; } };
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 /** Loads Firebase once and waits until it knows who is signed in. From then on `user` follows the session by itself, in every tab. */
@@ -64,7 +68,7 @@ function ensureSdk(): Promise<void> {
   sdkReady = (async () => {
     const fb = (): any => (window as any).firebase;
     const parts: [string, unknown][] = [['app', fb()?.initializeApp], ['auth', fb()?.auth], ['firestore', fb()?.firestore]];
-    await Promise.all(parts.filter(([, there]) => !there).map(([name]) => loadScript(`${SDK}firebase-${name}-compat.js`)));
+    await Promise.all(parts.filter(([, there]) => !there).map(([name]) => insist(() => loadScript(`${SDK}firebase-${name}-compat.js`))));
     const f = fb();
     if (!f?.auth || !f.firestore) throw { code: 'auth/network-request-failed' };
     if (!f.apps.length) {
@@ -94,31 +98,64 @@ export async function cloudInit(): Promise<{ db: any; uid: string } | null> {
   setFlag(true); setHint(user);
   return { db, uid: user.uid };
 }
-/**
- * Call when a sign-in form appears. A browser lets a page open a window only right after a click,
- * so the library and Google's helper frame have to be here before the button is pressed, not after.
- */
+let helped = false;
+/** Google's helper frame, which hears from the sign-in window. On a slow connection it takes many seconds to come. */
+const helper = (): Promise<void> => insist(async () => {
+  const a = auth._delegate;
+  try { await a?._popupRedirectResolver?._initialize?.(a); helped = true; } catch { throw { code: 'auth/network-request-failed' }; } // Firebase calls a dropped connection an internal error here
+});
+/** Call when a sign-in form appears: what the Google button needs is then usually here before it is pressed. */
 export function cloudWarm(): void {
   if (!cloudConfigured() && !emu()) return;
-  ensureSdk().then(() => { const a = auth._delegate; return a?._popupRedirectResolver?._initialize?.(a); }).catch(() => { /* the button tries again and says what is wrong */ });
+  ensureSdk().then(helper).catch(() => { /* the button tries again and says what is wrong */ });
 }
 export const cloudUser = (): CloudUser | null => user;
 
+/** The window of the sign-in that is going on. */
+let google: Window | null = null;
+/** Ends that sign-in. Or its window could still change who is signed in, long after the player chose another way. */
+const dropGoogle = (): void => { google?.close(); google = null; };
+/** An empty window with a word of comfort in it. Changed through its elements, because writing a new document into it would cut its tie to the game. */
+function openWindow(): Window | null {
+  const w = window.open('', '_blank', `popup,width=500,height=640,left=${Math.max(0, screenX + (outerWidth - 500) / 2)},top=${Math.max(0, screenY + (outerHeight - 640) / 2)}`);
+  try { if (w) { w.document.title = 'Sign in with Google'; const b = w.document.body; b.textContent = 'Opening Google…'; b.style.cssText = 'margin:0;height:100vh;display:grid;place-items:center;background:#0f1828;color:#f6eeda;font:20px "Courier New",monospace'; } } catch { /* it stays empty */ }
+  return w;
+}
+/** Runs Firebase's sign-in with a window that is already open, instead of one it would open itself. */
+function inWindow<T>(w: Window, start: () => Promise<T>): Promise<T> {
+  const open = window.open, back = (): void => { if (window.open === mine) window.open = open; }; // an older attempt that ends late must not undo a newer one
+  const mine: typeof window.open = (url, name) => { back(); if (w.closed) return null; w.name = name ?? ''; w.location.replace(String(url)); return w; };
+  window.open = mine;
+  const p = start(); p.then(back, back); return p;
+}
 /**
- * Google sign-in, in Google's own window. Throws the Firebase error so callers can say what went wrong.
+ * Google sign-in, in Google's own window. Call it straight from the click: browsers let a page open a window only for about five seconds
+ * after one, and on a slow connection Firebase is ready much later than that. So the window opens first and Google comes into it. Throws the Firebase error so callers can say what went wrong.
  * There is no full-page redirect to fall back on: the game and the Firebase sign-in page have different addresses,
  * and browsers that keep the storage of different sites apart lose the session on the way back.
  */
 export async function cloudSignIn(): Promise<CloudUser | null> {
   if (!cloudConfigured() && !emu()) return null;
-  await ensureSdk();
-  const google = new (window as any).firebase.auth.GoogleAuthProvider();
-  google.setCustomParameters({ prompt: 'select_account' }); // always ask which account, or a wrong one can never be changed
-  return signedIn(await auth.signInWithPopup(google));
+  dropGoogle(); // pressed again: the newest window counts
+  const own = !(navigator as any).standalone; // on an iPhone's home screen Firebase has a way of its own
+  const w = google = own ? openWindow() : null;
+  if (own && !w) throw { code: 'auth/popup-blocked' };
+  if (!own && !helped) { cloudWarm(); throw { code: 'game/not-ready' }; }
+  try {
+    await ensureSdk(); await helper();
+    if (google !== w) throw { code: 'auth/cancelled-popup-request' };
+    if (w?.closed) throw { code: 'auth/popup-closed-by-user' };
+    const how = new (window as any).firebase.auth.GoogleAuthProvider();
+    how.setCustomParameters({ prompt: 'select_account' }); // always ask which account, or a wrong one can never be changed
+    const ask = (): Promise<any> => auth.signInWithPopup(how);
+    return signedIn(await (w ? inWindow(w, ask) : ask()));
+  } catch (e) { w?.close(); throw e; }
+  finally { if (google === w) google = null; }
 }
 /** What a sign-in failure means, in words a player can act on. */
 export function cloudErrorText(e: any): string {
   const code = typeof e?.code === 'string' ? e.code : '';
+  if (code === 'game/not-ready') return 'Google is still loading. Press the button again in a moment.';
   if (code === 'auth/operation-not-allowed') return 'This sign-in method is not enabled for this project yet.';
   if (code === 'auth/unauthorized-domain') return 'Sign-in only works on the game’s own page, thelastlamplighter.vercel.app.';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return 'The Google window was closed before you were signed in.';
@@ -143,15 +180,15 @@ function signedIn(cred: any): CloudUser | null {
 export async function cloudSignInEmail(email: string, password: string): Promise<CloudUser | null> {
   if (!cloudConfigured() && !emu()) return null;
   if (throttled()) throw { code: 'auth/too-many-requests' };
-  await ensureSdk();
-  try { const u = signedIn(await auth.signInWithEmailAndPassword(email, password)); okTry(); return u; }
+  dropGoogle(); await ensureSdk();
+  try { const u = signedIn(await insist(() => auth.signInWithEmailAndPassword(email, password), 2)); okTry(); return u; }
   catch (e) { failTry(); throw e; }
 }
 /** Creates an email account (and signs into it). Throws the Firebase error on failure. */
 export async function cloudCreateEmail(email: string, password: string): Promise<CloudUser | null> {
   if (!cloudConfigured() && !emu()) return null;
   if (throttled()) throw { code: 'auth/too-many-requests' };
-  await ensureSdk();
+  dropGoogle(); await ensureSdk();
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, password);
     try { await cred.user.updateProfile({ displayName: email.split('@')[0] }); } catch { /* name is cosmetic */ }
@@ -166,7 +203,7 @@ export async function cloudResetEmail(email: string): Promise<void> {
 }
 export async function cloudSignOut(): Promise<void> {
   if (pushTimer) clearTimeout(pushTimer);
-  dirty = null; lastSent = ''; pulled = '';
+  dropGoogle(); dirty = null; lastSent = ''; pulled = '';
   // The session has to end in the browser's storage too, even when the library was never loaded on this visit. Or the player would come back signed in.
   if (sdkReady || flag()) try { await ensureSdk(); await auth.signOut(); } catch { try { localStorage.setItem(LEFT, '1'); } catch { /* no storage, so no session either */ } }
   user = null; setFlag(false); setHint(null);

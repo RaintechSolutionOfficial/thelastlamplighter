@@ -32,6 +32,8 @@ export async function edge() {
   const { proc, port, dir, url } = await launch(), first = await tab(url);
   return {
     ...first,
+    /** How many windows are open, the first one included. */
+    windows: async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as { type: string }[]).filter(t => t.type === 'page').length,
     /** Waits for a window the page has opened, and returns it. */
     async popup(ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await Bun.sleep(150)) { const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as { type: string; url: string; webSocketDebuggerUrl: string }[], w = l.find(t => t.type === 'page' && t.webSocketDebuggerUrl !== url && /^https?:/.test(t.url)); if (w) return tab(w.webSocketDebuggerUrl); } return null; },
     async close() { await first.send('Browser.close').catch(() => {}); await proc.exited; await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {}); },
