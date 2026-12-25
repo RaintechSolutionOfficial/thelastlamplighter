@@ -42,7 +42,15 @@ function armPatch(z){if(STANDS[z.arm])return;const a=Math.min(1,z.t*4),k=Math.mi
   X.globalAlpha=a;reach1(z,pit?12:Math.max(5,Math.round(z.r/8)),r,r*.55,pit?3:z.c);X.globalAlpha=1}
 function snowPatch(z,a,r){const[A]=HUE[z.src]?.[z.c??tierOf(z.src)]||['#cfeaff'];X.globalAlpha=.28*a;oval(z.x,z.y,r,r*.76,A);X.globalAlpha=.3*a;oval(z.x,z.y,r*.7,r*.5,'#fff');X.globalAlpha=.8*a;oval(z.x,z.y,r,r*.76,0,'#fff',2);const n=Math.round(z.r/3);for(let i=0;i<n;i++){const b=i*2.4+z.b+G.t*(.9+i%3*.3),d=r*(.15+.85*((i*7)%11)/11),y=(G.t*(.7+i%4*.15)+i*.31)%1;X.globalAlpha=a*(y<.15?y*6:1);dot(z.x+Math.cos(b)*d,z.y+Math.sin(b)*d*.72-34*(1-y),i%3?4:6,'#fff')}X.globalAlpha=1}
 Object.assign(FX,{
-  breath(f,k){const u=1-k,[A,B]=f.pal,n=9;for(let i=0;i<n;i++){const q=(i+.6+u)/n,d=f.r*Math.min(1,q),o=(((i*37+f.z*13)%11)/11-.5)*.75,x=G.x+Math.cos(f.a+o)*d,y=G.y+Math.sin(f.a+o)*d,s=5+d*.13;X.globalAlpha=Math.min(1,k*1.8)*(1-q*.45);oval(x,y,s,s*.86,A);if(q<.75)oval(x,y-1,s*.55,s*.5,B)}X.globalAlpha=1},
+  breath(f,k){const[A,B]=f.pal,oc=f.c>2?'#6a3ad0':'#d8391c',n=save.set.quality==='low'?7:12,t=calm?0:clock,ca=Math.cos(f.a),sa=Math.sin(f.a),K=Math.min(1,k*2.2);
+    X.globalCompositeOperation='lighter';
+    for(let i=n-1;i>=0;i--){const q=(i+.5)/n,wd=f.r*Math.min(1,q*.98),o=(1-q)*.36+(t?Math.sin(t*15+i*1.25+f.z*.9)*.085*q:0),a2=f.a+o,dd=wd*(.55+.45*K),x=G.x+Math.cos(a2)*dd,y=G.y+Math.sin(a2)*dd,s=(4.2+dd*.135)*(.55+.45*K),fade=(1-q*.55)*K;
+      X.globalAlpha=fade*.85;oval(x,y,s*1.6,s*1.18,oc);
+      X.globalAlpha=fade;oval(x,y,s*1.15,s*.85,A);
+      if(q<.82){X.globalAlpha=fade;oval(x,y,s*.7,s*.5,B);if(q<.42)oval(x,y-1,s*.36,s*.26,'#fff8e0')}}
+    const pu=.72+.28*Math.sin(t*26+f.z*1.3),hd=f.r*(.86+.05*Math.sin(t*22+f.z)),hx=G.x+ca*hd,hy=G.y+sa*hd;
+    X.globalAlpha=K;oval(hx,hy,15*pu,12*pu,'#ff5a1f');oval(hx,hy,10*pu,7.6*pu,'#ffb02e');oval(hx-1,hy-1,4.8*pu,3.6*pu,'#fffbe8');
+    X.globalCompositeOperation='source-over';X.globalAlpha=1},
   vine(f,k){const e=f.to&&!f.to.dead?f.to:0,x1=e?e.x:f.x1,y1=e?e.y:f.y1,[A,B]=(HUE[f.c>2&&held('ivy')?.id==='oldwood'?'oldwood':'ivy'])[f.c],dx=x1-G.x,dy=y1-(G.y+8),l=Math.hypot(dx,dy)||1,n=Math.ceil(l/7);X.globalAlpha=Math.min(1,k*2+.25);for(let i=1;i<n;i++){const u=i/n,w=Math.sin(i*.85+clock*5)*6*Math.sin(u*Math.PI),x=G.x+dx*u-dy/l*w,y=G.y+8+dy*u+dx/l*w;dot(x,y,6,INK);dot(x,y,4,A);if(i%4===2){dot(x+(i%8<4?5:-5),y-3,6,A);dot(x+(i%8<4?5:-5),y-4,2,B)}}if(e)oval(x1,y1,e.r+2,e.r*.7,0,A,2);X.globalAlpha=1},
   meteor(f,k){const[A,B]=HUE.wish[f.c],z=f.z,x=f.x-150*k*z,y=f.y-400*k;X.globalAlpha=.6;oval(f.x,f.y,20*z*(1-k)+4,9*z*(1-k)+2,0,A,2);for(let i=7;i>0;i--){X.globalAlpha=.9-i*.11;dot(x-i*4.4,y-i*12,i<3?8:i<5?6:4,A)}X.globalAlpha=1;const q=R(9*z)+2;X.fillStyle=A;X.fillRect(R(x)-q,R(y)-2,q*2,4);X.fillRect(R(x)-2,R(y)-q,4,q*2);dot(x,y,R(8*z)+4,A);dot(x,y,4,B)}
 });
