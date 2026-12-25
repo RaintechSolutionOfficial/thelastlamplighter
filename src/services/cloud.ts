@@ -19,7 +19,7 @@ export const FIREBASE_CONFIG = {
   appId: '1:172493531942:web:11b9ed98aaf0e2966a6fe7',
 };
 
-export interface CloudUser { uid: string; name: string; email: string }
+export interface CloudUser { uid: string; name: string; email: string; provider?: string }
 export const cloudConfigured = (): boolean => !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
 
 let user: CloudUser | null = null;
@@ -32,7 +32,7 @@ const setFlag = (on: boolean): void => { try { on ? localStorage.setItem(FLAG, '
 /** Who was signed in last time, kept only so the buttons can say so at once. Never trusted for data: sync always needs the live session. */
 const HINT = 'lamplighter-cloud-user';
 export function cloudHint(): CloudUser | null {
-  try { const h = JSON.parse(localStorage.getItem(HINT) || 'null'); return h && typeof h.uid === 'string' ? { uid: h.uid, name: String(h.name || ''), email: String(h.email || '') } : null; } catch { return null; }
+  try { const h = JSON.parse(localStorage.getItem(HINT) || 'null'); return h && typeof h.uid === 'string' ? { uid: h.uid, name: String(h.name || ''), email: String(h.email || ''), provider: typeof h.provider === 'string' ? h.provider : undefined } : null; } catch { return null; }
 }
 const setHint = (u: CloudUser | null): void => { try { u ? localStorage.setItem(HINT, JSON.stringify(u)) : localStorage.removeItem(HINT); } catch { /* private mode */ } };
 
@@ -64,7 +64,7 @@ function ensureSdk(): Promise<void> {
   sdkReady.catch(() => { sdkReady = null; }); // a failed download must not poison every later attempt
   return sdkReady;
 }
-const who = (u: any): CloudUser => ({ uid: u.uid, name: u.displayName || '', email: u.email || '' });
+const who = (u: any): CloudUser => ({ uid: u.uid, name: u.displayName || (typeof u.email === 'string' ? u.email.split('@')[0] : ''), email: u.email || '', provider: u.providerData?.[0]?.providerId });
 
 /** Restores a signed-in session (Firebase persists it). Resolves null when signed out or not configured. Never throws. */
 export function cloudInit(): Promise<{ db: any; uid: string } | null> {
@@ -109,12 +109,45 @@ export async function cloudSignIn(): Promise<CloudUser | null> {
 /** What a sign-in failure means, in words a player can act on. */
 export function cloudErrorText(e: any): string {
   const code = typeof e?.code === 'string' ? e.code : '';
-  if (code === 'auth/operation-not-allowed') return 'Google sign-in is not enabled for this project yet.';
+  if (code === 'auth/operation-not-allowed') return 'This sign-in method is not enabled for this project yet.';
   if (code === 'auth/unauthorized-domain') return 'This site is not authorized for sign-in yet.';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in cancelled.';
   if (code === 'auth/network-request-failed') return 'No connection to Google. Check your internet and try again.';
   if (code === 'auth/popup-blocked') return 'The sign-in window was blocked. Allowing popups for this site fixes it.';
+  if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Wrong email or password.';
+  if (code === 'auth/user-not-found') return 'No account with that email yet. Use Create account.';
+  if (code === 'auth/email-already-in-use') return 'That email already has an account. Use Sign in.';
+  if (code === 'auth/weak-password') return 'Password is too weak — use at least 6 characters.';
+  if (code === 'auth/invalid-email') return 'That email does not look right.';
+  if (code === 'auth/too-many-requests') return 'Too many tries. Wait a moment and try again.';
+  if (code === 'auth/user-disabled') return 'This account has been disabled.';
   return 'Sign-in did not work' + (code ? ` (${code})` : '') + '. Try again in a moment.';
+}
+function signedIn(cred: any): CloudUser | null {
+  user = cred?.user ? who(cred.user) : null;
+  if (user) { setFlag(true); setHint(user); }
+  initReady = Promise.resolve(user ? { db, uid: user.uid } : null);
+  return user;
+}
+/** Email + password sign-in. Throws the Firebase error on failure. */
+export async function cloudSignInEmail(email: string, password: string): Promise<CloudUser | null> {
+  if (!cloudConfigured() && !emu()) return null;
+  await ensureSdk();
+  return signedIn(await auth.signInWithEmailAndPassword(email, password));
+}
+/** Creates an email account (and signs into it). Throws the Firebase error on failure. */
+export async function cloudCreateEmail(email: string, password: string): Promise<CloudUser | null> {
+  if (!cloudConfigured() && !emu()) return null;
+  await ensureSdk();
+  const cred = await auth.createUserWithEmailAndPassword(email, password);
+  try { await cred.user.updateProfile({ displayName: email.split('@')[0] }); } catch { /* name is cosmetic */ }
+  return signedIn(cred);
+}
+/** Sends a password-reset email. Throws the Firebase error on failure. */
+export async function cloudResetEmail(email: string): Promise<void> {
+  if (!cloudConfigured() && !emu()) throw new Error('not-configured');
+  await ensureSdk();
+  await auth.sendPasswordResetEmail(email);
 }
 export async function cloudSignOut(): Promise<void> {
   try { await auth?.signOut(); } catch { /* already out */ }
