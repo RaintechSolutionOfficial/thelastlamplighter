@@ -31,7 +31,7 @@ function gem(x,y,v){if(G.moonlit>0||G.hush>0)v*=2;if(G.gems.length>=260){const g
 const drop=(k,x,y)=>{const o=free(x,y);G.drops.push({k,x:o.x,y:o.y,t:0})};
 const after=(t,f)=>G.timers.push({t,f});
 const thin=()=>(calm?.5:1)*(save.set.battery?.35:{low:.35,medium:.65}[save.set.particles]||1);
-function burst(x,y,n,col,v=120,g=0){n=Math.ceil(n*thin());for(let i=0;i<n&&G.bits.length<340;i++){const a=rnd(TAU),s=rnd(v,v*.2);G.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(g?v*.6:0),g,t:rnd(.55,.25),col})}}
+function burst(x,y,n,col,v=120,g=0){n=Math.ceil(n*thin());for(let i=0;i<n&&G.bits.length<340;i++){const a=rnd(TAU),s=rnd(v,v*.2),t=rnd(.55,.25);G.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(g?v*.6:0),g,t,m:t,col})}}
 function puff(x,y,n,col='#8fa8a4'){if(n<3&&Math.random()>thin())return;for(let i=0;i<n&&G.bits.length<340;i++){const t=rnd(.6,.35);G.bits.push({x:x+rnd(10,-10),y:y+rnd(6,-6),vx:rnd(30,-30),vy:rnd(-18,-46),g:0,t,m:t,smoke:rnd(9,5),col})}}
 function blast(x,y,r,pal){G.fx.push({k:'boom',x,y,r,t:.36,m:.36,pal});puff(x,y,2,'#6d6a78')}
 function strike(dmg){ // damage to the player
