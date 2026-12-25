@@ -1,6 +1,6 @@
 /* ---------- points, ranks and medals ---------- */
 const N=n=>Math.floor(n).toLocaleString('en');
-const WORTH={moth:10,mud:15,bat:12,rat:13,hound:30,candle:30,stump:55,hollow:20,toad:35,beetle:50,singer:70,mourner:45,shade:50,orrery:65,widow:1500,crier:1600,stag:1700,digger:1800,bear:2000,abbot:2000,sentry:2200,warden:12000,astrarch:14000,queen:3000,king:8000,snuffer:25000};
+const WORTH={moth:10,mud:15,bat:12,rat:13,hound:30,candle:30,stump:55,hollow:20,toad:35,beetle:50,singer:70,mourner:45,shade:50,orrery:65,widow:1500,crier:1600,stag:1700,digger:1800,bear:2000,abbot:2000,sentry:2200,warden:12000,astrarch:14000,queen:3000,king:8000,snuffer:25000,chorister:6000,cinder:6000,drowned:7000,harrower:5000,gloam:5500};
 const STEPS=[0,75,250,700,1500]; // creatures put down before the streak is worth x2, x3, x4, x5
 const mult=()=>{let m=1;while(m<5&&G.chain>=STEPS[m])m++;return m};
 const worth=n=>n*mult()*grim().points,score=n=>{G.pts+=worth(n)}; // the difficulty counts as well as the streak

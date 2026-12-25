@@ -1,0 +1,92 @@
+# Developer log — The Last Lamplighter
+
+A working journal of what was changed and why. Entries are newest first.
+For the player-facing list see `CHANGELOG.md`.
+
+Build / test commands used throughout:
+
+```powershell
+bun run check            # typecheck + 60 unit tests + build (writes index.html and dist/)
+bun dev/checks-all.ts    # 18 in-page browser suites (gameplay, weapons, bosses, views…)
+bun dev/checks-site.ts   # whole-site checks: phone, offline, saves (54)
+bun dev/serve.ts         # local site at http://localhost:8742
+firebase deploy --only firestore:rules,firestore:indexes
+vercel deploy --cwd dist --prod --yes
+```
+
+## 2026-12-26 — Boss roster and boss attack pass
+
+### 5 new bosses
+- `src/game/types/index.ts`: `BossId` union extended with `chorister`, `cinder`, `drowned`,
+  `harrower`, `gloam`.
+- `src/game/enemies/enemies.ts`:
+  - `FOES` entries (cls `boss`, `boss: 1`, weak/safe elements, notes).
+  - `Move` union extended with `dust`, `croak`, `nova`, `chorus`, `blaze`, `tide`, `muster`, `bog`.
+  - `MOVES` three-phase rotations for the five new bosses, and queen/king updated to lead
+    with their signature moves (`dust` for Mother Moth, `croak` for the Toad King).
+  - `RAGE` lines for the new bosses.
+- `src/engine/16-creatures.js`:
+  - `BOSS_KINDS` computed from `FOES` (all `cls:'boss'`) and used by the endless director's
+    boss pick instead of a hard-coded list of five.
+  - `kin` entries for each new boss (needed by `brood` on phase change).
+  - `MARKS` palettes for all bosses.
+  - `MOVE` implementations: `dust` (slow big shots in 2–3 pulses), `croak` (shove + ring),
+    `nova` (delayed concentric volleys), `chorus` (spawns singers in a ring), `blaze` (marks
+    that leave fire zones via `fire()`), `tide` (lanes closing on the player), `muster` (bat
+    flock in a cone), `bog` (mires + ring of shots).
+  - All moves respect `after()` timers and `e.dead` checks like the existing ones.
+- `src/engine/08-places.js` boss slots: Tallowmere `chorister` (6:00), drowned wood
+  `harrower` (3:00), frozen mere `cinder` (3:00), cemetery `gloam` (6:00), far shore
+  `drowned` (6:00). Ten-minute bosses (last slot of each map) untouched — win condition
+  reads `P.bosses[2][1]`.
+- `src/engine/04a-beasts.js`: `ART` functions and `BIG` scale for the five bosses.
+- `src/engine/15-combat.js` `TINT`, `src/engine/12-points.js` `WORTH`,
+  `src/engine/16b-rites.js` `EPITHET`, `src/engine/11-story.js` `TALES`/`LINES`/`FALLS`
+  all gained the new keys.
+- Tests: `tests/bosses.test.ts` asserts 10 bosses, 3 phases each, 2 rage lines each,
+  signature move presence, map placement (reads `08-places.js`), ten-minute boss still
+  valid. `dev/checks-foes.js` now iterates `Object.keys(MOVES)` instead of 5 names.
+
+### Boss move implementation notes
+- `croak` uses `G.kick` (same mechanism as phase-change knockback) — decays in the tick.
+- `blaze`'s `mark(...).then` callback calls `fire(x, y, 46*G.area, e.dmg*.12, 2.2, 'cinder')`.
+- Face checks in `checks-endless` run every move in every phase for every boss: all new
+  moves produce visible fx/bad/foes/mires within 3 s and respect `e.dead`.
+
+## 2026-12-26 — Docs
+- `CHANGELOG.md` (system history) and `DEVLOG.md` (this file) added.
+- (Earlier entries in this session, dated 2026-12-25 in the previous turns, are summarized
+  in `CHANGELOG.md`.)
+
+## 2026-12-25 — Session recap (key technical decisions)
+
+- **Rename / SEO**: Vercel project `the-last-lamplighter` → `thelastlamplighter`; removed old
+  domain via API, added new one; `src/web/site.ts` HOME updated; JSON-LD `VideoGame` and
+  `WebSite`, sitemap, robots; titles placeholder in `src/page.html`, `src/web/front.html`.
+- **View**: `WIDER` in `src/engine/10-run.js` 0.28 → 0.40; `view` slider (10–100) in
+  `src/services/settings.ts`; `resize()` multiplies `PX` by `save.set.view/100`; view checks
+  updated to bound `WIDE` at 2.1.
+- **Grim balance**: `DIFFICULTY.grim` hp 1.3 → 1.6, dmg 1.3 → 1.5 in settings.ts.
+- **Weapon cooldown pass**: `wstat()` clamps `s.cd` at 0.05; mod cap 55%; Quick/Eager steps
+  .06; Bellows 8%/level; Tock cdr .86; `weapons.ts` / `fusions.ts` numbers rebalanced.
+- **Very Boss & endless**: `G.arena` type `'very'` around the third boss; victory modal in
+  `20-chest.js`; `endless*` fields persisted in `KEPT` (`21c-menu.js`) and `runNow()`.
+  Endless scaling constants in `HARD` (`endHp: 1.2`, `endDmg: 1.1`, `endBoss: 1.22`,
+  `veryHp: 1.15`, `veryDmg: 1.2`, `verySpd: 1.1`).
+- **Map unlocks**: `src/game/maps/maps.ts` open goals: each place requires `best.<prev>`
+  600 s; vault requires `best.yard` 900 s.
+- **Accounts**: `src/services/cloud.ts` (requires Firebase compat SDK 10.12.2 loaded on demand;
+  `window.claude` fallback in `21-book.js` `dial()`); `/signin.html` built by `build.ts`
+  with `FIREBASE_CONFIG` injected; postMessage/storage events tell the game tab to merge.
+  `firestore.rules`: owner-only `users/{uid}` write (exact keys, `at <= request.time`),
+  score validation. `firestore.indexes.json` → `pts` descending field override.
+- **Security**: headers in `src/web/vercel.json`; SW `keep()` caps; `THROTTLE` local backoff
+  in cloud.ts; upload dedupe by last-sent JSON.
+- **Crash fixes**: `pixel.ts` clamps `canvas()` and `pix()` sizes ≥1; `resize()` clamps
+  canvas; `renderTitle` bails under 2×2.
+- **Particles / pipe**: `18-picture.js` streak renderer for `G.bits`; `17-tick.js` time-based
+  drag; `FX.breath` in `18d-arms.js` rewritten additive layered flame; embers pushed in
+  `15c-arms.js` `pipe()`.
+- **Git / deploy**: repo at <https://github.com/RaintechSolutionOfficial/thelastlamplighter>
+  (`main`); `dist/` and `node_modules/` ignored; Firebase CLI 16.0.1 installed and logged in;
+  project `thelastlamplighter-butter` (Firestore nam5, rules + index deployed).

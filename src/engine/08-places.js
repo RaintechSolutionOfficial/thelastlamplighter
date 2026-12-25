@@ -15,7 +15,7 @@ const PLACES={
       if(v<.2){set('well',320,320);for(const[x,y]of[[160,160],[480,160],[160,490],[480,490]])if(q()<.85)set('stall',x+q(24,-24),y+q(20,-20));lots(['barrel','crate'],4)}
       else if(v<.32){set('hall',320,230);set('fence',180,400);set('fence',460,400);lots(['oak'],2);lots(['barrel'],2)}
       else{for(const[x,y]of[[190,170],[450,170],[190,440],[450,440]])if(q()<.84)set(homes[q(3)|0],x+q(12,-12),y+q(18,-18));else set('oak',x,y);if(q()<.35)flat('mud');lots(['barrel','crate','fence','barrel'],2+q(3))}},
-    waves:[{rat:3,moth:1},{rat:3,mud:1},{rat:3,mud:2,hollow:1},{hollow:3,rat:2,mud:1},{rat:4,hollow:3,toad:1},{hollow:3,beetle:1,rat:3},{hollow:3,toad:2,beetle:1,shade:.5},{beetle:2,rat:5,hollow:2,singer:.2},{beetle:3,hollow:3,toad:2,shade:1,singer:.3},{hollow:4,beetle:4,rat:4,shade:1.4,singer:.4}],bosses:[[180,'king'],[360,'queen'],[600,'snuffer']]},
+    waves:[{rat:3,moth:1},{rat:3,mud:1},{rat:3,mud:2,hollow:1},{hollow:3,rat:2,mud:1},{rat:4,hollow:3,toad:1},{hollow:3,beetle:1,rat:3},{hollow:3,toad:2,beetle:1,shade:.5},{beetle:2,rat:5,hollow:2,singer:.2},{beetle:3,hollow:3,toad:2,shade:1,singer:.3},{hollow:4,beetle:4,rat:4,shade:1.4,singer:.4}],bosses:[[180,'king'],[360,'chorister'],[600,'snuffer']]},
   wood:{name:'The drowned wood',at:[128,34],em:'oak',note:'Old trees standing in water. The brambles catch at your cloak and prick.',seed:37,hp:1.16,dmg:1.1,worth:1.4,key:-4,dark:'#04120ce2',ring:'mud',sky:'#e9a23b',
     tile:()=>meadow('#1d4433',['#193c2e','#234d39','#1b4035','#285540'],['#33694a','#153427','#447d50'],specks(['#8a5a2e','#a8702e','#6b4426'],90,5,3)),deco:[0,2,5,5,6],map:['#1d4433','#54492f'],
     road:{along:'y',half:36,step:16,f:y=>Math.sin(y*.0026)*140+Math.sin(y*.0061)*40,art:dirt,n:6},
@@ -24,7 +24,7 @@ const PLACES={
     build({q,c,set,lots,flat,lamp}){const y=q(470,170),x=P.road.f(c.y+y)+54;if(Math.floor(x/CH)===c.i)lamp(x-c.x,y);else if(q()<.5)lamp(q(520,120),q(520,120));
       if(q()<.5)flat('water');if(q()<.75)flat('thorn');if(q()<.4)flat('thorn');
       if(q()<.2){set('cabin',q(420,220),q(400,240));lots(['log','stub','crate','barrel'],4);lots(['pine'],2)}else{if(q()<.3)set('stone',q(500,140),q(500,140));lots(['oak','pine','oak','pine','shroom','stub','log','deadtree'],9+q(5))}lots(['crate'],q(2))},
-    waves:[{moth:2,mud:1},{moth:3,mud:2},{mud:3,stump:.6,moth:2},{mud:3,hollow:2,stump:1},{moth:4,hollow:2,stump:1.4},{hollow:3,stump:2,mud:2},{hollow:3,toad:2,stump:2,singer:.25},{stump:2.4,moth:5,hollow:2,singer:.3},{beetle:2,hollow:3,stump:3,mourner:1,singer:.3},{hollow:4,beetle:3,stump:3,mourner:1.6,singer:.5}],bosses:BOSSES},
+    waves:[{moth:2,mud:1},{moth:3,mud:2},{mud:3,stump:.6,moth:2},{mud:3,hollow:2,stump:1},{moth:4,hollow:2,stump:1.4},{hollow:3,stump:2,mud:2},{hollow:3,toad:2,stump:2,singer:.25},{stump:2.4,moth:5,hollow:2,singer:.3},{beetle:2,hollow:3,stump:3,mourner:1,singer:.3},{hollow:4,beetle:3,stump:3,mourner:1.6,singer:.5}],bosses:[[180,'harrower'],[360,'king'],[600,'snuffer']]},
   ice:{name:'The frozen mere',at:[196,40],em:'lighthouse',note:'Black ice under the snow. You will not stop where you mean to.',seed:53,hp:1.22,dmg:1.12,worth:1.7,key:3,dark:'#0a1830d2',ring:'mud',sky:'#ffffff',
     tile:()=>meadow('#6f93a8',['#688ca1','#7a9eb2','#6c90a6','#84a8bb'],['#5f8399','#93b5c6','#a9c8d6'],specks(['#b4cfdc','#cfe3ec'],70,3,2)),deco:[7,7,8,6],map:['#6f93a8','#a4d2e8'],
     dye:{'#c79374':'#dcebf2','#94614f':'#9dbccd','#e8c0a0':'#ffffff','#d9c4f2':'#d8f0fb','#9c7cc9':'#7fb4d8','#6a4d8c':'#3f6f98','#ef9a4d':'#6fb8d8','#b55f35':'#3f7aa0','#ffdcae':'#dcf2fb','#48b0a4':'#5a7ad0','#2d7f7d':'#3a4f9a','#a2ecd9':'#c4d4ff','#2f6a6c':'#33457f','#ffe3ee':'#f4fbff','#e06b8b':'#8fc4e8','#8fc46a':'#8fd0ea','#4f8548':'#4a86ac'},names:{queen:'The Pale Moth',king:'The Frost King'},
@@ -32,7 +32,7 @@ const PLACES={
     build({q,c,set,lots,flat,lamp}){if(q()<.6)lamp(q(560,80),q(560,80));const lake=q()<.7&&flat('ice',210);if(q()<.75)flat('snow');if(q()<.5)flat('snow');
       const v=q();if(v<.09)set('lighthouse',q(420,220),q(420,240));else if(lake&&v<.36)set('boat',lake.x-c.x,lake.y-c.y);else if(v<.62)set('fishhut',q(480,160),q(460,180));if(q()<.16)set('snowman',q(560,80),q(560,80));
       lots(['snowpine','snowpine','crystal','snowpine','boulder'],lake?3+q(3):5+q(4));lots(['crate','barrel'],q(3))},
-    waves:[{moth:3,mud:1},{mud:2,moth:3},{mud:3,moth:2},{hound:.35,hollow:1,mud:3},{hound:.7,hollow:2,moth:3},{hollow:3,hound:.9,beetle:1},{hound:1.1,toad:2,hollow:3},{beetle:2,hound:1.4,hollow:3,mourner:.8},{beetle:3,hollow:3,toad:2,hound:1.4,mourner:1},{hollow:4,beetle:4,hound:2,mourner:1.4,orrery:.6}],bosses:BOSSES},
+    waves:[{moth:3,mud:1},{mud:2,moth:3},{mud:3,moth:2},{hound:.35,hollow:1,mud:3},{hound:.7,hollow:2,moth:3},{hollow:3,hound:.9,beetle:1},{hound:1.1,toad:2,hollow:3},{beetle:2,hound:1.4,hollow:3,mourner:.8},{beetle:3,hollow:3,toad:2,hound:1.4,mourner:1},{hollow:4,beetle:4,hound:2,mourner:1.4,orrery:.6}],bosses:[[180,'cinder'],[360,'queen'],[600,'snuffer']]},
   shore:{name:'The far shore',at:[250,96],em:'crypt',note:'Where the road comes out. Marsh gas burns here by itself, and does not care who stands in it.',seed:71,hp:1.38,dmg:1.22,worth:2,key:-5,dark:'#0c0618e2',ring:'hollow',sky:'#ff8f6a',
     tile:()=>meadow('#3d3454',['#382f4d','#443a5d','#3a3150','#4a4066'],['#584c74','#2e2642','#6a5d88'],specks(['#2a2238','#5c5078'],60,4,2)),deco:[9,10,11,11,1],map:['#3d3454','#756a90'],
     road:{along:'x',half:44,step:32,f:()=>0,art:flags,n:6},
@@ -43,7 +43,7 @@ const PLACES={
       else if(v<.42){set('abbey',320,170);for(const y of[300,420,540])for(const x of[190,450])if(q()<.85)set(q()<.6?'column':'broken',x,y);lots(['urn'],3)}
       else{if(q()<.6)flat('tar');lots(['ruin','column','broken','angel','ruin','deadtree','graveB'],5+q(4));lots(['urn'],1+q(3))}
       vent();if(q()<.7)vent();if(q()<.4)vent()},
-    waves:[{moth:4,mud:1},{moth:3,mud:2},{hollow:1,candle:.3,mud:3},{hollow:3,candle:.7,mud:2,toad:.6},{hollow:3,moth:4,candle:1.4},{hollow:3,beetle:1,candle:1.6},{hound:2,toad:2,candle:1.6,hollow:2},{beetle:3,hollow:3,candle:2},{beetle:3,hollow:3,toad:2,hound:2,shade:1.2,singer:.3},{hollow:4,beetle:4,candle:3,hound:2,shade:1.6,singer:.4}],bosses:[[180,'queen'],[360,'king'],[600,'snuffer']]},
+    waves:[{moth:4,mud:1},{moth:3,mud:2},{hollow:1,candle:.3,mud:3},{hollow:3,candle:.7,mud:2,toad:.6},{hollow:3,moth:4,candle:1.4},{hollow:3,beetle:1,candle:1.6},{hound:2,toad:2,candle:1.6,hollow:2},{beetle:3,hollow:3,candle:2},{beetle:3,hollow:3,toad:2,hound:2,shade:1.2,singer:.3},{hollow:4,beetle:4,candle:3,hound:2,shade:1.6,singer:.4}],bosses:[[180,'queen'],[360,'drowned'],[600,'snuffer']]},
   yard:{name:'The forgotten cemetery',at:[52,40],em:'chapel',note:'Four hundred years of neighbours. Some of them have stopped lying down.',seed:97,hp:1.14,dmg:1.04,worth:1.6,key:-1,dark:'#0a0f16e0',ring:'hollow',sky:'#b9c9d8',
     tile:()=>meadow('#33473f',['#2e4139','#3a4f46','#304339','#40564c'],['#4f6a5a','#26362f','#64806c'],specks(['#5a6a62','#26342e'],50,3,2)),deco:[9,10,6,4,1],map:['#33473f','#6f7872'],
     road:{along:'y',half:36,step:16,f:y=>Math.sin(y*.0019)*110,art:gravel,n:6},
@@ -54,7 +54,7 @@ const PLACES={
       else if(v<.62){for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(q()<.72)set(q()<.7?'graveA':'graveB',110+a*138+q(12,-12),120+b*126+q(10,-10));set('railing',200,590);set('railing',440,590);lots(['tomb'],1)}
       else{lots(['tomb','willow','deadtree','angel','willow','graveA','railing'],6+q(4));if(q()<.6)flat('mud')}
       lots(['wreath','wreath','crate'],1+q(3))},
-    waves:[{mud:2,moth:2},{hollow:1,moth:3,mud:2},{hollow:2,rat:3,mourner:.4},{hollow:3,mourner:.7,rat:2},{hollow:4,mourner:1,singer:.2},{hollow:3,shade:.6,mourner:1,singer:.25},{hollow:3,beetle:1.4,shade:1,singer:.3},{shade:1.4,mourner:2,hollow:3},{beetle:2,shade:1.6,hollow:3,singer:.4},{hollow:4,beetle:3,shade:2,mourner:2,singer:.5}],bosses:[[180,'queen'],[360,'king'],[600,'warden']]},
+    waves:[{mud:2,moth:2},{hollow:1,moth:3,mud:2},{hollow:2,rat:3,mourner:.4},{hollow:3,mourner:.7,rat:2},{hollow:4,mourner:1,singer:.2},{hollow:3,shade:.6,mourner:1,singer:.25},{hollow:3,beetle:1.4,shade:1,singer:.3},{shade:1.4,mourner:2,hollow:3},{beetle:2,shade:1.6,hollow:3,singer:.4},{hollow:4,beetle:3,shade:2,mourner:2,singer:.5}],bosses:[[180,'queen'],[360,'gloam'],[600,'warden']]},
   vault:{name:'The drowned observatory',at:[262,36],em:'telescope',note:'Orrin put its best roof on the building with the holes in it. Then the sea came, and looked through them too.',seed:131,hp:1.45,dmg:1.25,worth:2.3,key:-7,dark:'#060a20dc',ring:'shade',sky:'#ffe9a8',
     tile:marble,deco:[1,8,8,6],map:['#28345c','#a88838'],
     dye:{'#d9c4f2':'#c4d4ff','#9c7cc9':'#6a7ad0','#6a4d8c':'#3a4490','#e6ecdf':'#c4d4f4','#a9bdb8':'#7a90c4','#ffe3ee':'#e0e8ff','#e06b8b':'#7a8ae0','#8fc46a':'#6ab4c4','#4f8548':'#3a6a90'},names:{queen:'The Star Moth',king:'The Tide King'},

@@ -4,6 +4,8 @@ A survivors-style pixel-art game in one self-contained page. No libraries at run
 
 Demo: https://thelastlamplighter.vercel.app
 
+History: `CHANGELOG.md` lists what changed, and `DEVLOG.md` is the developer's log.
+
 ## Working on it
 
 | What | Command |

@@ -43,6 +43,11 @@ export const FOES: Readonly<Record<FoeId, Foe>> = {
   warden: { name: 'The Cemetery Guardian', cls: 'boss', hp: 9000, spd: 52, dmg: 20, r: 50, xp: 110, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'storm', safe: 'steel', note: 'A stone angel set to keep the dead company. It decided the living were trespassing.' },
   astrarch: { name: 'The Last Astrarch', cls: 'boss', hp: 9500, spd: 60, dmg: 21, r: 46, xp: 130, heavy: 0, boss: 1, see: 999, reach: 999, wings: 1, weak: 'shadow', safe: 'light', note: 'The kings of Orrin counted the stars until they believed they owned them. This one still does.' },
   snuffer: { name: 'The Snuffer', cls: 'boss', hp: 20000, spd: 80, dmg: 28, r: 46, xp: 200, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'light', safe: 'shadow', note: 'He was a lamplighter once.' },
+  chorister: { name: 'The Pale Chorister', cls: 'boss', hp: 5600, spd: 60, dmg: 17, r: 46, xp: 90, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'steel', safe: 'light', note: 'She was told to keep the choir singing until somebody came back.' },
+  cinder: { name: 'The Cinder Wyrm', cls: 'boss', hp: 5800, spd: 68, dmg: 18, r: 48, xp: 90, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'frost', safe: 'fire', note: 'It slept in the abbey furnace. The furnace has been out for years.' },
+  drowned: { name: 'The Drowned Knight', cls: 'boss', hp: 6200, spd: 54, dmg: 19, r: 46, xp: 96, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'storm', safe: 'steel', note: 'He still keeps the ford. Nobody told him the water got there first.' },
+  harrower: { name: 'The Harrower', cls: 'boss', hp: 5200, spd: 74, dmg: 16, r: 44, xp: 88, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'fire', safe: 'shadow', note: 'A scarecrow the crows elected. He has been running the field ever since.' },
+  gloam: { name: 'The Gloam', cls: 'boss', hp: 5400, spd: 64, dmg: 17, r: 46, xp: 90, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'light', safe: 'shadow', note: 'What the marsh forgives itself for. It has no shape you could name.' },
 };
 export const FOE_IDS = Object.keys(FOES) as FoeId[];
 export const CLASS_NAME: Readonly<Record<FoeClass, string>> = { melee: 'Fighter', fast: 'Quick', ranged: 'Shooter', tank: 'Heavy', flying: 'Flyer', explosive: 'Exploder', summoner: 'Summoner', miniboss: 'Mini-boss', boss: 'Boss' };
@@ -54,14 +59,19 @@ export const TRAITS: Readonly<Record<Trait, { name: string; note: string }>> = {
   spiteful: { name: 'Spiteful', note: 'Spits in a ring when it falls' }, mending: { name: 'Mending', note: 'Heals the creatures around it' },
 };
 
-export type Move = 'ring' | 'spiral' | 'fan' | 'brood' | 'charge' | 'leap' | 'slam' | 'marks' | 'lanes' | 'cross' | 'web' | 'burrow' | 'blink' | 'pull' | 'toll' | 'graves' | 'dark' | 'swarm' | 'tongue' | 'stones' | 'orbit' | 'vortex';
+export type Move = 'ring' | 'spiral' | 'fan' | 'brood' | 'charge' | 'leap' | 'slam' | 'marks' | 'lanes' | 'cross' | 'web' | 'burrow' | 'blink' | 'pull' | 'toll' | 'graves' | 'dark' | 'swarm' | 'tongue' | 'stones' | 'orbit' | 'vortex' | 'dust' | 'croak' | 'nova' | 'chorus' | 'blaze' | 'tide' | 'muster' | 'bog';
 /** What each boss does in each phase. A phase starts at two thirds and at one third of its health. */
 export const MOVES: Readonly<Record<BossId, readonly (readonly Move[])[]>> = {
-  queen: [['ring', 'brood'], ['ring', 'charge', 'fan', 'brood'], ['spiral', 'charge', 'ring', 'brood', 'swarm']],
-  king: [['leap'], ['leap', 'fan', 'brood', 'tongue'], ['leap', 'leap', 'marks', 'brood', 'tongue']],
+  queen: [['ring', 'brood', 'dust'], ['ring', 'charge', 'fan', 'brood', 'dust'], ['spiral', 'charge', 'swarm', 'brood', 'dust']],
+  king: [['leap', 'croak'], ['leap', 'fan', 'brood', 'tongue', 'croak'], ['leap', 'marks', 'brood', 'tongue', 'croak']],
   warden: [['toll', 'slam', 'brood'], ['toll', 'lanes', 'graves', 'brood'], ['graves', 'lanes', 'toll', 'slam', 'brood', 'stones']],
   astrarch: [['marks', 'fan', 'blink'], ['cross', 'marks', 'blink', 'fan', 'orbit'], ['blink', 'lanes', 'cross', 'pull', 'marks', 'orbit']],
   snuffer: [['spiral', 'charge', 'dark'], ['spiral', 'charge', 'dark', 'marks'], ['blink', 'spiral', 'charge', 'pull', 'dark', 'vortex']],
+  chorister: [['toll', 'nova'], ['nova', 'toll', 'brood'], ['nova', 'lanes', 'chorus', 'toll']],
+  cinder: [['fan', 'blaze'], ['blaze', 'fan', 'marks'], ['blaze', 'spiral', 'marks', 'fan']],
+  drowned: [['charge', 'tide'], ['slam', 'tide', 'lanes'], ['tide', 'stones', 'slam', 'charge']],
+  harrower: [['muster', 'fan'], ['muster', 'marks', 'charge'], ['muster', 'spiral', 'blink', 'marks']],
+  gloam: [['bog', 'fan'], ['bog', 'lanes', 'marks'], ['bog', 'spiral', 'lanes', 'bog']],
 };
 export const MINI_MOVES: Readonly<Partial<Record<FoeId, readonly Move[]>>> = { widow: ['web', 'leap', 'fan', 'ring'], crier: ['toll', 'brood', 'marks'], stag: ['charge', 'marks', 'charge', 'slam'], digger: ['burrow', 'brood', 'burrow', 'graves'], bear: ['charge', 'slam', 'fan', 'marks'], abbot: ['marks', 'fan', 'brood', 'lanes'], sentry: ['cross', 'fan', 'lanes', 'blink'] };
 export const MINI_AT: Readonly<Record<MapId, FoeId>> = { marsh: 'widow', town: 'crier', wood: 'stag', yard: 'digger', ice: 'bear', shore: 'abbot', vault: 'sentry' };
@@ -72,4 +82,9 @@ export const RAGE: Readonly<Record<BossId, readonly [string, string]>> = {
   warden: ['The gates are shut. Lie down.', 'I have kept this ground four hundred years. You will not walk across it.'],
   astrarch: ['You are not on the chart.', 'I named that star. I can put it out.'],
   snuffer: ['Do you know what a lamp costs?', 'I lit the first of them. Let me finish.'],
+  chorister: ['You are singing out of tune.', 'Then I will sing alone.'],
+  cinder: ['The fire is dying, is it?', 'Then let it all burn with me.'],
+  drowned: ['The ford is closed.', 'Then I will bring the river to you.'],
+  harrower: ['The crows answer to me.', 'Pluck out the lantern and be done.'],
+  gloam: ['I am the dark between the reeds.', 'Then stay in the dark.'],
 };

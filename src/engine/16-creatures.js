@@ -4,6 +4,7 @@ const hpScale=t=>1+t/60*HARD.lin+(t/60)**2*HARD.sq+(t/60)**3*HARD.hp;
 const harsh=v=>1+(v-1)*Math.min(1,G.t/300); // a place shows its full strength after five minutes
 const grim=()=>DIFFICULTY[save.set.difficulty]||DIFFICULTY.normal;
 const WINGS={};for(const k in FOES)if(FOES[k].wings)WINGS[k]=1; // these go over and through everything
+const BOSS_KINDS=Object.keys(FOES).filter(k=>FOES[k].cls==='boss'); // every boss, for the endless night
 function foe(kind,x,y,o={}){const d=FOES[kind],el=o.elite,end=G.endless,tier=end?Math.floor(Math.max(0,G.t-(G.endlessAt||G.t))/60):0,bt=end?(G.endlessBaseT||600)/60:G.t/60,vb=d.boss&&!d.mini&&G.arena?.type==='very'?1:0; // the Very Boss is the one that brings its own ring
   const k=d.boss?(end?HARD.endBoss**tier:(1+Math.max(0,G.t-600)/200))*(vb?HARD.veryHp:1):hpScale(bt*60)*(end?HARD.endHp**tier:1),g=grim();
   const e={kind,x,y,hp:(o.hp||d.hp)*k*harsh(P.hp)*g.hp*(el?14:1),r:d.r*(el?1.7:1),spd:d.spd*(el?.9:rnd(1.12,.9))*(1+Math.min(15,bt)*HARD.spd)*(end?Math.min(1.3,1+.02*tier):1)*(vb?HARD.verySpd:1),dmg:d.dmg*harsh(P.dmg)*g.dmg*(el?1.6:1)*(1+bt*HARD.dmg+bt*bt*HARD.late)*(end?HARD.endDmg**tier:1)*(vb?HARD.veryDmg:1),xp:el?d.xp*12:d.xp,heavy:el?.15:d.heavy,boss:d.boss||d.mini,mini:d.mini,very:vb,tier,elite:el,
@@ -26,7 +27,7 @@ function director(dt){
   if(G.won&&!G.winShown)return; // nobody else arrives between the win and the victory screen
   if(G.t>G.miniAt&&!G.boss&&!G.rite){G.miniAt+=210;const k=MINI_AT[G.map],a=rnd(TAU);summon(k,G.x+Math.cos(a)*190,G.y+Math.sin(a)*150,'mini')}
   const b=P.bosses[G.bossN];
-  if(!G.boss&&!G.rite&&(b?G.t>=b[0]:G.t>=720+(G.bossN-3)*120)){const k=b?b[1]:pick(['queen','king','warden','astrarch','snuffer']),hp=b&&[HARD.first,HARD.second,HARD.last][G.bossN],very=G.bossN===2;G.bossN++;if(very){G.arena={key:'very',x:G.x,y:G.y+8,r:430,t:0,type:'very'};summon(k,G.x,G.y-120,'boss',hp)}else summon(k,G.x,G.y-170,'boss',hp)}}
+  if(!G.boss&&!G.rite&&(b?G.t>=b[0]:G.t>=720+(G.bossN-3)*120)){const k=b?b[1]:pick(BOSS_KINDS),hp=b&&[HARD.first,HARD.second,HARD.last][G.bossN],very=G.bossN===2;G.bossN++;if(very){G.arena={key:'very',x:G.x,y:G.y+8,r:430,t:0,type:'very'};summon(k,G.x,G.y-120,'boss',hp)}else summon(k,G.x,G.y-170,'boss',hp)}}
 function band(kind,n){if(!kind)return;const a=rnd(TAU),[x,y]=edge(a),lead=foe(kind,x,y);for(let i=1;i<n;i++){const row=Math.ceil((Math.sqrt(8*i+1)-1)/2),k=i-row*(row-1)/2-1-(row-1)/2,b=row*30,c=k*32;foe(kind,x+Math.cos(a)*b-Math.sin(a)*c,y+Math.sin(a)*b+Math.cos(a)*c).lead=lead}}
 const spit=(e,a,v,dmg=e.dmg*.8,r=7)=>G.bad.length<260&&G.bad.push({x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r,dmg,t:5*WIDE});
 
@@ -63,7 +64,7 @@ function mark(x,y,r,t,dmg,o={}){G.fx.push({k:'mark',x,y,r,t,m:t,col:o.col});afte
 const inLane=(x,y,a,len,w)=>{const dx=G.x-x,dy=G.y-y,t=dx*Math.cos(a)+dy*Math.sin(a);return t>0&&t<len&&Math.abs(dy*Math.cos(a)-dx*Math.sin(a))<w+8};
 function lane(x,y,a,len,w,t,dmg,o={}){G.fx.push({k:'lane',x,y,a,len,w,t,m:t,col:o.col||'#ff6258'});if(!o.quiet)after(t,()=>{if(o.own?.dead)return;ray(x,y,a,len,w*2,o.col||'#ff6258',.3);sfx('beam',.08,x);if(inLane(x,y,a,len,w))strike(dmg)})}
 const mire=(x,y,r,t)=>G.mires.push({x,y,r,t,m:t});
-const kin={queen:['moth',5],king:['toad',2],warden:['hollow',6],astrarch:['orrery',2],snuffer:['hollow',6],widow:['moth',5],crier:['rat',7],stag:['stump',2],digger:['hollow',5],bear:['hound',3],abbot:['candle',3],sentry:['orrery',2]};
+const kin={queen:['moth',5],king:['toad',2],warden:['hollow',6],astrarch:['orrery',2],snuffer:['hollow',6],chorister:['singer',2],cinder:['candle',3],drowned:['hollow',4],harrower:['bat',6],gloam:['shade',4],widow:['moth',5],crier:['rat',7],stag:['stump',2],digger:['hollow',5],bear:['hound',3],abbot:['candle',3],sentry:['orrery',2]};
 // Every move sets how long the boss rests afterwards, or `e.act` when it goes on for a while.
 const MOVE={
   ring(e,a,p){e.cd=2.2-p*.25;e.sq=-.25;sfx('spit',.05,e.x);const n=12+p*4;for(let i=0;i<n;i++)spit(e,a+i/n*TAU,138+p*10)},
@@ -88,8 +89,16 @@ const MOVE={
   stones(e,a,p){e.cd=2.8;const n=5+p;for(let i=0;i<n;i++){const b=i/n*TAU;mark(G.x+Math.cos(b)*120,G.y+Math.sin(b)*100,50,.95+i*.06,e.dmg,{own:e,pal:['#8f9c9c','#7dffd8'],s:'land'})}after(.8,()=>{if(!e.dead)mark(G.x,G.y,54,1,e.dmg,{own:e,pal:['#8f9c9c','#7dffd8'],s:'land'})})},
   orbit(e,a,p){e.cd=3;const n=8;for(let i=0;i<n;i++){const b=i/n*TAU;mark(G.x+Math.cos(b)*150,G.y+Math.sin(b)*125,52,1.05,e.dmg,{own:e,pal:MARKS.astrarch})}},
   vortex(e,a,p){e.act='pull';e.cd=2.1;G.fx.push({k:'mark',x:e.x,y:e.y,r:165,t:2.1,m:2.1,col:'#b48cf0'});sfx('snuff',.3,e.x);e.spin=(e.spin||0)+1;for(let j=0;j<3;j++)after(.4+j*.45,()=>{if(e.dead)return;e.spin+=.5;for(let i=0;i<3;i++)spit(e,e.spin+i/3*TAU,165)})},
+  dust(e,a,p){e.cd=2.6;e.sq=-.25;sfx('spit',.05,e.x);const n=8+p*3;for(let j=0;j<2+(p>1);j++)after(j*.34,()=>{if(e.dead)return;const b=a+j*.7+e.id*.3;for(let i=0;i<n;i++)spit(e,b+i/n*TAU,92,e.dmg*.55,13)})},
+  croak(e,a,p){e.cd=2.7;e.sq=-.4;sfx('boss',.3,e.x);G.shake=.3;G.fx.push({k:'ring',x:e.x,y:e.y,r:e.r+66,t:.45,m:.45,col:'#8fc46a'});const d=Math.hypot(G.x-e.x,G.y-e.y)||1;if(d<220)G.kick=[(G.x-e.x)/d*520,(G.y-e.y)/d*520];after(.42,()=>{if(e.dead)return;const n=9+p*3;for(let i=0;i<n;i++)spit(e,a+i/n*TAU,150+p*12,e.dmg*.7)})},
+  nova(e,a,p){e.cd=2.8;const n=10+p*3;for(let j=0;j<2+(p>1);j++)after(j*.4,()=>{if(e.dead)return;e.sq=-.3;sfx('spit',.08,e.x);for(let i=0;i<n;i++)spit(e,j*.27+i/n*TAU,140+j*20,e.dmg*.7)})},
+  chorus(e,a,p){e.cd=3.3;e.sq=-.3;sfx('ward',.1,e.x);G.fx.push({k:'sigil',x:e.x,y:e.y+e.r*.5,r:e.r*1.9,t:1.3,m:1.3,col:'#7df0de'});for(let i=0;i<2+p;i++)if(G.foes.length<260){const b=i/(2+p)*TAU;foe('singer',e.x+Math.cos(b)*90,e.y+Math.sin(b)*70,{rise:.9})}},
+  blaze(e,a,p){e.cd=3;e.sq=-.25;const n=2+p;for(let j=0;j<n;j++)after(j*.24,()=>{if(e.dead)return;const b=rnd(TAU),d=j?rnd(155,55):0,x=G.x+Math.cos(b)*d,y=G.y+Math.sin(b)*d*.8;mark(x,y,52,.8,e.dmg*.8,{own:e,pal:['#ff7a4d','#ffdf94'],then:()=>{if(!e.dead)fire(x,y,46*G.area,e.dmg*.12,2.2,'cinder')}})})},
+  tide(e,a,p){e.cd=3;e.sq=-.25;const n=2+p;for(let i=0;i<n;i++)after(i*.2,()=>{if(e.dead)return;const b=rnd(TAU),R=300,x=G.x+Math.cos(b)*R,y=G.y+Math.sin(b)*R*.8;lane(x,y,b+Math.PI,540,15,1,e.dmg*.8,{own:e,col:'#6fc8f0'})})},
+  muster(e,a,p){e.cd=2.5;e.sq=-.25;sfx('spit',.05,e.x);for(let i=0;i<4+p*2;i++){if(G.foes.length>280)break;const b=a+(i/(4+p*2)-.5)*1.5,v=170+p*24;foe('bat',e.x+Math.cos(b)*58,e.y+Math.sin(b)*48,{vx:Math.cos(b)*v,vy:Math.sin(b)*v})}},
+  bog(e,a,p){e.cd=2.8;e.sq=-.3;sfx('snuff',.2,e.x);const n=3+p*2;for(let i=0;i<n;i++){const b=i/n*TAU+(e.id%7)*.5,d=i?rnd(175,70):15;mire(G.x+Math.cos(b)*d,G.y+Math.sin(b)*d*.8,58,5)}const q=8+p*3;for(let i=0;i<q;i++)spit(e,i/q*TAU+rnd(.5),118,e.dmg*.6)},
 };
-const MARKS={stag:['#6fae5a','#d8ffae'],abbot:['#4f8cff','#e0f4ff'],astrarch:['#ffcf5c','#ffffff'],king:['#8fc46a','#e8ffd0'],snuffer:['#7a5cb8','#ffffff']};
+const MARKS={stag:['#6fae5a','#d8ffae'],abbot:['#4f8cff','#e0f4ff'],astrarch:['#ffcf5c','#ffffff'],king:['#8fc46a','#e8ffd0'],snuffer:['#7a5cb8','#ffffff'],queen:['#ffdf94','#ffe3ee'],chorister:['#bfe8f0','#ffffff'],cinder:['#ff7a4d','#ffe27a'],drowned:['#6fc8f0','#e0f8ff'],harrower:['#a86fc4','#ffdf94'],gloam:['#7a5cb8','#b8e0ff']};
 const phaseOf=e=>e.mini?0:e.hp>e.max*.66?0:e.hp>e.max*.33?1:2;
 function bossAct(e,dt,dx,dy,d){ // returns a speed factor
   const a=Math.atan2(dy,dx),p=phaseOf(e);

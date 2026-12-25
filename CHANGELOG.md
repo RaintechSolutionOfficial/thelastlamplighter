@@ -1,0 +1,105 @@
+# Changelog — The Last Lamplighter
+
+History of the changes made to the system, newest first. Entries are grouped by date and
+release. See `DEVLOG.md` for the developer-facing notes (files touched, commands, decisions).
+
+## 2026-12-26
+
+### New bosses and boss attack pass
+- **5 new bosses** added to the game, each with its own art, stats, phases, intro, defeat
+  text, codex entry and a signature attack:
+  - **The Pale Chorister** (`chorister`) — *nova* (pulsing volleys), *chorus* (calls singers out of the water). Weak: steel.
+  - **The Cinder Wyrm** (`cinder`) — *blaze* (burning ground beneath you). Weak: frost, feels little fire.
+  - **The Drowned Knight** (`drowned`) — *tide* (waves of lanes closing in). Weak: storm, safe steel.
+  - **The Harrower** (`harrower`) — *muster* (a flock of bats in a cone). Weak: fire.
+  - **The Gloam** (`gloam`) — *bog* (slowing mires and a slow ring). Weak: light.
+- Placed in the night: Chorister in Tallowmere at 6:00, Harrower in the drowned wood at 3:00,
+  Cinder in the frozen mere at 3:00, Gloam in the cemetery at 6:00, Drowned Knight on the
+  far shore at 6:00. The ten-minute Very Boss of every map is unchanged.
+- **Existing bosses made more distinct**: Mother Moth gained *dust* (slow heavy rings of the
+  wing); the Toad King gained *croak* (concussive shove and a delayed ring). Their move lists
+  now lead with their own signature attacks (swarm, tongue, toll/graves/stones, orbit/cross,
+  vortex/dark).
+- Endless night picks from **all** bosses, old and new.
+
+### Changelog and developer log
+- Added `CHANGELOG.md` (this file) and `DEVLOG.md`.
+
+## 2026-12-25
+
+### View and framing
+- The game view is **wider by default** (`WIDER` 0.28 → 0.40); aim ranges are unchanged, so
+  difficulty is the same while more of the road is on screen.
+- New **View (smaller is wider)** setting in Graphics, 10–100% (default 100 = the standard
+  view). Applies instantly; 10% shows several times more of the road.
+- Front page widened from 1240 px to 1440 px.
+
+### Balance
+- **Map unlocks now follow survival time**: survive 10:00 on each place to open the next;
+  the final place (the drowned observatory) needs **15:00 in the forgotten cemetery**.
+- **Grim difficulty is harder**: enemy health ×1.6 and damage ×1.5 (was ×1.3 / ×1.3);
+  points stay +40%. Gentle and Normal unchanged.
+- **Weapon cooldowns and balance pass**: every tool gained a cooldown level-up path, evolutions
+  gained small cooldown bonuses, Quick/Eager modifications and Bellows charm (7% → 8%) and
+  Tock (12% → 14%) were strengthened, the modification cooldown cap rose to 55% with a 0.05 s
+  minimum interval, and the weakest tools (Saw, Grave, Adder, Post, Globe, Broth, Snuff, Flask,
+  Puck) were buffed while the strongest fusions were trimmed slightly.
+
+### Bosses, endless night, victory
+- The 10:00 final boss is now the **Very Boss**: a warning comes at 9:45, it arrives inside a
+  **ring of fire** that holds both of you in, and it hits harder and faster.
+- Beating it opens a **Victory** dialog: *Keep going — endless night* or *End the night*.
+- In the endless night **creatures grow stronger every minute** (+20% health, +10% damage per
+  minute, +2% speed capped, bosses multiply further) and a new boss arrives every two minutes.
+- New boss attacks introduced: *swarm*, *tongue*, *stones*, *orbit*, *vortex*, and the five new
+  ones above; later phases act faster and bosses speed up in the last phase.
+
+### Accounts, cloud saves and the scoreboard
+- **Google sign-in** (Firebase Auth, project `thelastlamplighter-butter`) and **email + password**
+  sign-in, create account and password reset in Settings and on the Leaderboard.
+- Google sign-in runs in a dedicated **new tab (`/signin.html`)** started from an in-game modal;
+  the game tab picks the account up and merges saves. Fallback: full-page redirect.
+- **Cloud saves**: each sign-in syncs `save` to Firestore `users/{uid}` and merges devices with
+  `mergeSaves` (nothing earned is ever lost). Offline play stays local-first.
+- **Account button** in the top-right of the game HUD and an Account row in Settings.
+- Shared scoreboard now reads/writes Firestore `scores` live (falls back to the claude.ai host
+  board when embedded there, or to "my nights" locally).
+
+### Security, caching, scaling
+- Strict **Content-Security-Policy**, HSTS, `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` headers.
+- Cache policy per route; service worker never stores responses over 2 MB and caps its cache at
+  80 entries; old caches are deleted on activate.
+- **Email sign-in attempts back off** after 4 failures (1 s doubling up to 5 minutes, persisted);
+  cloud uploads are deduplicated and retried once; saves more than 900 KB or dated in the future
+  are refused.
+- Firestore rules tightened: owner-only save document in a strict shape, own-row scoreboard with
+  validated fields/ranges.
+- **`database/schema.sql`** added as a relational mirror of the Firestore layout.
+- Firebase CLI tooling: `firebase.json`, `.firebaserc`, `firestore.rules`,
+  `firestore.indexes.json` (scoreboard `pts DESC` index), all deployed.
+- `SECURITY.md` documents the guardrails.
+
+### Look, feel and naming
+- **Fluid particles**: sparks are additive streaks along their velocity with bright heads;
+  time-based drag; directional projectile trails; continuous beams and lightning arcs.
+- **Dragon pipe** breathes a layered animated flame jet with rising embers and a pulsing
+  fireball head; the evolved *Old Smoky* burns violet.
+- Player hero drawn slightly smaller (`HERO_SCALE` 0.9) and the lantern light follows.
+- **Sharpen** moved into the pinned footer of the Weapons screen; the **Select / Give the
+  lantern** button moved into the footer of the **Lamplighters** screen (renamed from Heroes).
+- Credits now read "A guild of one, with Buttermuffles".
+
+### Fixes
+- Fixed `IndexSizeError` crash when the title scene was built with a zero-size canvas
+  (`pix`/`canvas`/`resize` now clamp to at least 1).
+- Sign-in session restore no longer drops a valid session on the first auth event; failed SDK
+  loads retry; account hint stays visible across reloads and clears on sign-out.
+- Sign-in failures show plain-language error messages instead of silently doing nothing.
+
+### Site and project
+- Vercel project renamed to **thelastlamplighter**; site live at
+  <https://thelastlamplighter.vercel.app> (game at `/play`).
+- SEO: descriptive titles, structured data (`VideoGame` and `WebSite` JSON-LD), Open Graph and
+  Twitter cards, `sitemap.xml`, `robots.txt`.
+- Source published at <https://github.com/RaintechSolutionOfficial/thelastlamplighter>.
