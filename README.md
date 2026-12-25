@@ -13,6 +13,7 @@ Demo: https://thelastlamplighter.vercel.app
 | See the site locally | `bun dev/serve.ts`, then open http://localhost:8742 |
 | Run every in-page check of the game | `bun dev/checks-all.ts` |
 | Check the whole site (phone, offline, saves) | `bun dev/checks-site.ts`, or with an address after it |
+| Check signing in, with made-up accounts | `bun dev/checks-signin.ts` (needs the Firebase tools) |
 | Let the game play itself with every hero in every place, and look for errors | `bun dev/long.ts` |
 | Compare the view and the hero at several window sizes | `bun dev/size.ts folder` |
 | Run one line of code in the game | `bun dev/try.ts "checks-new checks-arms" "arms()"` |

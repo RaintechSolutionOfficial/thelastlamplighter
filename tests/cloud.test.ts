@@ -11,7 +11,9 @@ describe('cloud saves', () => {
     const s = readSave('{"coins":50}');
     expect(cloudUser()).toBe(null);
     expect(cloudHint()).toBe(null);
-    expect(await cloudPullMerge(s)).toBe(s);
+    let taken = false; await cloudPullMerge(s, () => { taken = true; });
+    expect(taken).toBe(false);
+    expect(s.coins).toBe(50);
     cloudPush(s); // must be a harmless no-op
     await cloudSignOut(); // signing out from signed-out must not throw or leave a hint
     expect(cloudHint()).toBe(null);

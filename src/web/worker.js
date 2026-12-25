@@ -1,7 +1,7 @@
 // Keeps the game ready to play without a connection. Pages come from the network when there is one, so a new version is never held back.
 const NAME = 'lamplighter-/*version*/', FONTS = 'lamplighter-fonts';
 const LETTERS = [/*letters*/];
-const KEEP = ['/', '/play', '/signin.html', '/manifest.webmanifest', '/logo.svg', '/img/icon-192.png'];
+const KEEP = ['/', '/play', '/manifest.webmanifest', '/logo.svg', '/img/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(KEEP.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // The letters too, on the very first visit. Without them the game still works, in a plainer font.
 const letters = async () => { const c = await caches.open(FONTS); for (const u of LETTERS) { if (await c.match(u, { ignoreVary: true })) continue; const css = await fetch(u); if (!css.ok) continue; const files = [...(await css.clone().text()).matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m => m[1]); await Promise.all(files.map(async f => { const r = await fetch(f); if (r.ok) await c.put(f, r); })); await c.put(u, css); } };

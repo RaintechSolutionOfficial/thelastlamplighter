@@ -3,7 +3,7 @@
  * Local storage stays the primary copy: play works offline, and being signed out changes nothing.
  * Until FIREBASE_CONFIG below holds a real project's values, every function here is a quiet no-op
  * and the game falls back to the host database (on claude.ai) or to this browser only.
- * Add ?emu to the address to talk to the local Firebase emulators instead of the real project.
+ * On localhost, add ?emu to the address to talk to the local Firebase emulators instead of the real project.
  */
 import { mergeSaves, readSave, type Save } from './save.ts';
 
@@ -23,7 +23,9 @@ export interface CloudUser { uid: string; name: string; email: string; provider?
 export const cloudConfigured = (): boolean => !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
 
 let user: CloudUser | null = null;
-let auth: any = null, db: any = null, sdkReady: Promise<void> | null = null, initReady: Promise<{ db: any; uid: string } | null> | null = null;
+let auth: any = null, db: any = null, sdkReady: Promise<void> | null = null;
+/** Whose cloud copy this device has read since the page opened. Until then an upload is merged, never written over what is there. */
+let pulled = '';
 let pushTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null = null, pushing = false, lastSent = '', retried = false;
 // Email sign-in attempts back off locally (Firebase also rate-limits server-side; this keeps the button honest):
 // after 4 failures the wait doubles from 1s up to 5 minutes. Persisted so a reload does not reset it.
@@ -44,97 +46,88 @@ const HINT = 'lamplighter-cloud-user';
 export function cloudHint(): CloudUser | null {
   try { const h = JSON.parse(localStorage.getItem(HINT) || 'null'); return h && typeof h.uid === 'string' ? { uid: h.uid, name: String(h.name || ''), email: String(h.email || ''), provider: typeof h.provider === 'string' ? h.provider : undefined } : null; } catch { return null; }
 }
+/** Set when a player signed out while the library could not be reached: the session it still holds must end before anything else happens. */
+const LEFT = 'lamplighter-cloud-left';
 const setHint = (u: CloudUser | null): void => { try { u ? localStorage.setItem(HINT, JSON.stringify(u)) : localStorage.removeItem(HINT); } catch { /* private mode */ } };
 
 const loadScript = (src: string): Promise<void> => new Promise((resolve, reject) => {
   const s = document.createElement('script');
-  s.src = src; s.onload = () => resolve(); s.onerror = () => reject(new Error('script'));
+  s.async = false; // downloaded side by side, run in order
+  s.src = src; s.onload = () => resolve(); s.onerror = () => { s.remove(); reject({ code: 'auth/network-request-failed' }); };
   document.head.append(s);
 });
-const emu = (): boolean => new URLSearchParams(location.search).has('emu');
+const emu = (): boolean => { try { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu'); } catch { return false; } };
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+/** Loads Firebase once and waits until it knows who is signed in. From then on `user` follows the session by itself, in every tab. */
 function ensureSdk(): Promise<void> {
   if (sdkReady) return sdkReady;
   sdkReady = (async () => {
-    const fb: any = (window as any).firebase;
-    if (!fb) {
-      const v = '10.12.2', base = `https://www.gstatic.com/firebasejs/${v}/`;
-      await loadScript(base + 'firebase-app-compat.js');
-      await loadScript(base + 'firebase-auth-compat.js');
-      await loadScript(base + 'firebase-firestore-compat.js');
-    }
-    const f: any = (window as any).firebase;
-    if (!f?.initializeApp) throw new Error('firebase sdk');
-    if (!(f.apps?.length)) {
+    const fb = (): any => (window as any).firebase;
+    const parts: [string, unknown][] = [['app', fb()?.initializeApp], ['auth', fb()?.auth], ['firestore', fb()?.firestore]];
+    await Promise.all(parts.filter(([, there]) => !there).map(([name]) => loadScript(`${SDK}firebase-${name}-compat.js`)));
+    const f = fb();
+    if (!f?.auth || !f.firestore) throw { code: 'auth/network-request-failed' };
+    if (!f.apps.length) {
       f.initializeApp(FIREBASE_CONFIG);
-      auth = f.auth(); db = f.firestore();
-      try { await auth.setPersistence(f.auth.Auth.Persistence.LOCAL); } catch { /* already chosen, or storage unavailable */ }
-      if (emu()) { try { auth.useEmulator('http://127.0.0.1:9099'); db.useEmulator('127.0.0.1', 8080); } catch { /* already connected */ } }
-    } else { auth ??= f.auth(); db ??= f.firestore(); }
+      if (emu()) { f.auth().useEmulator('http://127.0.0.1:9099'); f.firestore().useEmulator('127.0.0.1', 8080); }
+    }
+    const a = f.auth();
+    try { await a.setPersistence(f.auth.Auth.Persistence.LOCAL); } catch { /* storage unavailable: signed in until the page closes */ }
+    await new Promise<void>(known => a.onAuthStateChanged((u: any) => { user = u ? who(u) : null; known(); }, () => known()));
+    let left = false; try { left = !!localStorage.getItem(LEFT); } catch { /* private mode */ }
+    if (left) { await a.signOut(); user = null; localStorage.removeItem(LEFT); }
+    auth = a; db = f.firestore();
   })();
   sdkReady.catch(() => { sdkReady = null; }); // a failed download must not poison every later attempt
   return sdkReady;
 }
 const who = (u: any): CloudUser => ({ uid: u.uid, name: u.displayName || (typeof u.email === 'string' ? u.email.split('@')[0] : ''), email: u.email || '', provider: u.providerData?.[0]?.providerId });
 
-/** Restores a signed-in session (Firebase persists it). Resolves null when signed out or not configured. Never throws. */
-export function cloudInit(): Promise<{ db: any; uid: string } | null> {
-  if (!cloudConfigured() && !emu()) return Promise.resolve(null);
-  if (!(window as any).firebase && !flag() && !emu()) return Promise.resolve(null);
-  initReady ??= (async () => {
-    try {
-      await ensureSdk();
-      return await new Promise<{ db: any; uid: string } | null>(resolve => {
-        try { auth.getRedirectResult?.().catch(() => {}); } catch { /* no redirect pending */ }
-        let done = false;
-        const finish = (u: any): void => { if (done) return; done = true; try { un(); } catch { /* gone */ } user = u ? who(u) : null; if (u) { setFlag(true); setHint(user); } else { setFlag(false); setHint(null); } clearTimeout(timer); resolve(u ? { db, uid: u.uid } : null); };
-        // The first emission can be a premature null while persisted storage is still loading: give a real user a moment to arrive.
-        const timer = setTimeout(() => finish(null), 2500);
-        const un = auth.onAuthStateChanged((u: any) => { if (u) finish(u); }, () => finish(null));
-      });
-    } catch { return null; }
-  })();
-  return initReady;
+/** Restores a signed-in session (Firebase persists it). Resolves null when signed out, offline or not configured. Never throws. */
+export async function cloudInit(): Promise<{ db: any; uid: string } | null> {
+  if (!cloudConfigured() && !emu()) return null;
+  if (!sdkReady && !flag() && !emu()) return null;
+  try { await ensureSdk(); } catch { return null; } // no connection: the session is still there next time, so nothing is forgotten
+  // Another tab has just signed in: this one hears of it a moment later.
+  if (!user && flag()) await new Promise<void>(done => { const un = auth.onAuthStateChanged((u: any) => { if (u) end(); }), late = setTimeout(end, 2500); function end(): void { clearTimeout(late); setTimeout(() => un()); done(); } });
+  if (!user) { setFlag(false); setHint(null); return null; }
+  setFlag(true); setHint(user);
+  return { db, uid: user.uid };
+}
+/**
+ * Call when a sign-in form appears. A browser lets a page open a window only right after a click,
+ * so the library and Google's helper frame have to be here before the button is pressed, not after.
+ */
+export function cloudWarm(): void {
+  if (!cloudConfigured() && !emu()) return;
+  ensureSdk().then(() => { const a = auth._delegate; return a?._popupRedirectResolver?._initialize?.(a); }).catch(() => { /* the button tries again and says what is wrong */ });
 }
 export const cloudUser = (): CloudUser | null => user;
 
-/** Google sign-in popup (redirect fallback when the popup is blocked). Throws the Firebase error so callers can say what went wrong. */
+/**
+ * Google sign-in, in Google's own window. Throws the Firebase error so callers can say what went wrong.
+ * There is no full-page redirect to fall back on: the game and the Firebase sign-in page have different addresses,
+ * and browsers that keep the storage of different sites apart lose the session on the way back.
+ */
 export async function cloudSignIn(): Promise<CloudUser | null> {
   if (!cloudConfigured() && !emu()) return null;
   await ensureSdk();
-  const f: any = (window as any).firebase;
-  try {
-    const cred = await auth.signInWithPopup(new f.auth.GoogleAuthProvider());
-    user = cred?.user ? who(cred.user) : null;
-    if (user) { setFlag(true); setHint(user); }
-    initReady = Promise.resolve(user ? { db, uid: user.uid } : null);
-    return user;
-  } catch (e: any) {
-    const code = e?.code || '';
-    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
-      try { await auth.signInWithRedirect(new f.auth.GoogleAuthProvider()); } catch { /* the throw below still reports it */ }
-    }
-    throw e;
-  }
-}
-/** Full-page redirect sign-in (the fallback when no popup or new tab is allowed). Lands back on the game signed in. */
-export async function cloudSignInRedirect(): Promise<void> {
-  if (!cloudConfigured() && !emu()) return;
-  await ensureSdk();
-  const f: any = (window as any).firebase;
-  try { localStorage.setItem('lamplighter-cloud-redirect', '1'); } catch { /* private mode */ }
-  await auth.signInWithRedirect(new f.auth.GoogleAuthProvider());
+  const google = new (window as any).firebase.auth.GoogleAuthProvider();
+  google.setCustomParameters({ prompt: 'select_account' }); // always ask which account, or a wrong one can never be changed
+  return signedIn(await auth.signInWithPopup(google));
 }
 /** What a sign-in failure means, in words a player can act on. */
 export function cloudErrorText(e: any): string {
   const code = typeof e?.code === 'string' ? e.code : '';
   if (code === 'auth/operation-not-allowed') return 'This sign-in method is not enabled for this project yet.';
-  if (code === 'auth/unauthorized-domain') return 'This site is not authorized for sign-in yet.';
-  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in cancelled.';
-  if (code === 'auth/network-request-failed') return 'No connection to Google. Check your internet and try again.';
-  if (code === 'auth/popup-blocked') return 'The sign-in window was blocked. Allowing popups for this site fixes it.';
-  if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Wrong email or password.';
+  if (code === 'auth/unauthorized-domain') return 'Sign-in only works on the game’s own page, thelastlamplighter.vercel.app.';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return 'The Google window was closed before you were signed in.';
+  if (code === 'auth/network-request-failed') return 'The sign-in service can’t be reached. Check your internet, or an ad blocker, and try again.';
+  if (code === 'auth/popup-blocked') return 'Your browser blocked the Google window. Allow popups for this site, then press the button again.';
+  if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') return 'Google sign-in does not work in this browser. Open the game in Chrome, Edge or Safari, or use an email.';
+  if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Wrong email or password. If you joined with Google, use the Google button.';
   if (code === 'auth/user-not-found') return 'No account with that email yet. Use Create account.';
-  if (code === 'auth/email-already-in-use') return 'That email already has an account. Use Sign in.';
+  if (code === 'auth/email-already-in-use') return 'That email already has an account. Use Sign in, or the Google button if you joined with Google.';
   if (code === 'auth/weak-password') return 'Password is too weak — use at least 6 characters.';
   if (code === 'auth/invalid-email') return 'That email does not look right.';
   if (code === 'auth/too-many-requests') return 'Too many tries. Wait a moment and try again.';
@@ -144,7 +137,6 @@ export function cloudErrorText(e: any): string {
 function signedIn(cred: any): CloudUser | null {
   user = cred?.user ? who(cred.user) : null;
   if (user) { setFlag(true); setHint(user); }
-  initReady = Promise.resolve(user ? { db, uid: user.uid } : null);
   return user;
 }
 /** Email + password sign-in. Throws the Firebase error on failure. */
@@ -173,8 +165,11 @@ export async function cloudResetEmail(email: string): Promise<void> {
   await auth.sendPasswordResetEmail(email);
 }
 export async function cloudSignOut(): Promise<void> {
-  try { await auth?.signOut(); } catch { /* already out */ }
-  user = null; setFlag(false); setHint(null); initReady = Promise.resolve(null);
+  if (pushTimer) clearTimeout(pushTimer);
+  dirty = null; lastSent = ''; pulled = '';
+  // The session has to end in the browser's storage too, even when the library was never loaded on this visit. Or the player would come back signed in.
+  if (sdkReady || flag()) try { await ensureSdk(); await auth.signOut(); } catch { try { localStorage.setItem(LEFT, '1'); } catch { /* no storage, so no session either */ } }
+  user = null; setFlag(false); setHint(null);
 }
 
 /** Queues an upload of the latest save. Debounced; a no-op unless signed in. Failures stay queued for the next store(). */
@@ -182,34 +177,49 @@ export function cloudPush(save: Save): void {
   if (!user || !db) return;
   dirty = save;
   if (pushTimer) clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => { void upload(); }, 1500);
+  pushTimer = setTimeout(() => { pushTimer = null; void upload(); }, 1500);
 }
 async function upload(): Promise<void> {
   if (pushing || !user || !db || !dirty) return;
   pushing = true;
-  const s = dirty; dirty = null;
-  const body = JSON.stringify(s);
-  if (body === lastSent) { pushing = false; return; } // unchanged since the last successful upload: spend no writes
-  try { await db.doc('users/' + user.uid).set({ save: s, at: s.at }); lastSent = body; retried = false; }
-  catch {
-    dirty = s;
-    if (!retried) { retried = true; setTimeout(() => { void upload(); }, 5000); } // one automatic retry, then wait for the next store()
-  }
-  finally { pushing = false; if (dirty && !pushTimer) void upload(); }
-}
-/** Downloads the cloud copy, merges it with the local save (nothing earned is lost), uploads the merge and returns it. */
-export async function cloudPullMerge(local: Save): Promise<Save> {
-  if (!user || !db) return local;
+  const s = dirty, { uid } = user; dirty = null;
+  let failed = false;
   try {
-    const ref = db.doc('users/' + user.uid), snap = await ref.get();
-    if (!snap.exists) { await ref.set({ save: local, at: local.at }); return local; }
-    const data = snap.data() || {};
-    if (JSON.stringify(data.save || {}).length > 900_000) return local; // not a save of this game; keep the local one
-    const remote = readSave(JSON.stringify(data.save || {}));
-    const merged = mergeSaves(local, remote);
-    await ref.set({ save: merged, at: merged.at });
-    return merged;
-  } catch { return local; }
+    const body = JSON.stringify(s);
+    if (body !== lastSent) { // unchanged since the last successful upload: spend no writes
+      const there = pulled === uid ? null : await cloudCopy(uid); // another device may have earned something this one has not seen
+      if (user?.uid !== uid) return; // signed out in the meantime
+      const out = there ? mergeSaves(s, there) : s;
+      await db.doc('users/' + uid).set({ save: out, at: out.at });
+      lastSent = body; retried = false;
+    }
+  }
+  catch {
+    failed = true;
+    if (user?.uid === uid) {
+      dirty = s;
+      if (!retried) { retried = true; setTimeout(() => { void upload(); }, 5000); } // one automatic retry, then wait for the next store()
+    }
+  }
+  finally { pushing = false; if (dirty && !pushTimer && !failed) void upload(); }
+}
+/** The save in the cloud, or null when there is none of this game. Throws when the cloud can't be reached. */
+async function cloudCopy(uid: string): Promise<Save | null> {
+  const snap = await db.doc('users/' + uid).get(), text = JSON.stringify(snap.exists ? snap.data()?.save ?? null : null);
+  return text === 'null' || text.length > 900_000 ? null : readSave(text);
+}
+/**
+ * Downloads the cloud copy and joins it with the local save, so that nothing earned is lost. `take` puts the result into the local save.
+ * That happens in the same moment as the joining, before anything is sent: what is earned or spent while the upload runs is not undone by it.
+ */
+export async function cloudPullMerge(local: Save, take: (merged: Save) => void): Promise<void> {
+  if (!user || !db) return;
+  const { uid } = user;
+  let there: Save | null;
+  try { there = await cloudCopy(uid); } catch { return; } // no connection: the next upload joins the two
+  if (user?.uid !== uid) return;
+  if (there) take(mergeSaves(local, there));
+  pulled = uid; dirty = local; void upload();
 }
 // A save earned in the last second before the tab closes still gets its upload.
 try { addEventListener('pagehide', () => { if (dirty) void upload(); }); } catch { /* not a browser */ }

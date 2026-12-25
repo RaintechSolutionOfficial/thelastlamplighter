@@ -1,13 +1,14 @@
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
-  if(e.target.id==='who'){if(e.key==='Enter')acts.name?.();if(e.key!=='Escape')return}
+  // In a text field every key belongs to the text: W, A, S and D are letters there. Only Escape and Tab still leave it.
+  if(e.target.matches?.('input:not([type=range]),textarea')){if(e.key==='Enter'&&e.target.id==='who')acts.name?.();if(e.key!=='Escape'&&e.key!=='Tab')return}
   if(mode==='play'){if(/^(Arrow|Space)/.test(e.code))e.preventDefault();keys[e.code]=true;if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)pause();if(e.code==='KeyM'&&!e.repeat)$('#mute').click();if((e.code==='Space'||e.code==='KeyE')&&!e.repeat)ultimate();return}
   if(e.repeat&&(e.key==='Enter'||e.key===' ')&&!$('#veil').hidden){e.preventDefault();return}
   if(!$('#arrive').hidden){if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)($('#arrive [data-next]')||$('#arrive')).click()}return}
   if($('#veil').hidden&&mode==='title'){const d={ArrowDown:1,KeyS:1,ArrowUp:-1,KeyW:-1}[e.code];if(d){const b=[...document.querySelectorAll('#menu button')];e.preventDefault();const i=b.indexOf(document.activeElement);b[i<0?0:(i+d+b.length)%b.length]?.focus()}return}
   if($('#veil').hidden)return;
   // Page keys scroll what there is to read. So do the arrows, on a screen with nothing to choose from.
-  if(e.target.type!=='range'&&e.target.id!=='who'){const s=scroller(),page={PageDown:.85,PageUp:-.85,Home:-99,End:99}[e.code],line={ArrowDown:90,ArrowUp:-90,KeyS:90,KeyW:-90}[e.code],long=s&&s.scrollHeight>s.clientHeight+8;if(long&&(page||line&&s.matches('.body')&&s.querySelectorAll('[data-a]:not(:disabled),input,summary').length<2)){e.preventDefault();s.scrollBy({top:page?page*s.clientHeight:line,behavior:e.repeat||calm?'auto':'smooth'});return}}
+  if(e.target.type!=='range'){const s=scroller(),page={PageDown:.85,PageUp:-.85,Home:-99,End:99}[e.code],line={ArrowDown:90,ArrowUp:-90,KeyS:90,KeyW:-90}[e.code],long=s&&s.scrollHeight>s.clientHeight+8;if(long&&(page||line&&s.matches('.body')&&s.querySelectorAll('[data-a]:not(:disabled),input,summary').length<2)){e.preventDefault();s.scrollBy({top:page?page*s.clientHeight:line,behavior:e.repeat||calm?'auto':'smooth'});return}}
   if(e.repeat&&!/^Arrow/.test(e.code))return;
   if(mode==='pause'&&(e.code==='KeyP'||e.code==='Escape'&&!acts.back)){resume();return}
   if(e.code==='Escape'&&acts.back){acts.back();return}

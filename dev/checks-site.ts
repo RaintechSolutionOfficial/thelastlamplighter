@@ -5,20 +5,21 @@ const given = process.argv[2], web = given ? null : serve(8744), at = given ?? '
 const ok = (name: string, v: unknown, info?: unknown) => { n++; if (!v) bad.push(name + (info === undefined ? '' : ': ' + JSON.stringify(info))); };
 type B = Awaited<ReturnType<typeof edge>>;
 const until = async (b: B, what: string, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await b.run(`(async()=>!!(${what}))()`).catch(() => false)) return true; await Bun.sleep(150); } return false; };
-const inFrame = `document.querySelector('#window iframe')?.contentWindow`;
+/** Looks inside the game that plays in the window. With a script of its own, because the site's security rules forbid eval. */
+const inFrame = (code: string) => `(w=>{const s=w.document.createElement('script');s.textContent=${JSON.stringify('window.seen=' + code)};w.document.head.append(s);s.remove();return w.seen})(document.querySelector('#window iframe').contentWindow)`;
 const jobs: Record<string, (b: B) => Promise<void>> = {
   async desktop(b) {
     await b.size(1280, 860); await b.go(at, 800);
     ok('the window starts by itself', await until(b, `document.querySelector('#window iframe.on')`)); await Bun.sleep(2500);
-    ok('and the game in it is playing', await b.run(`${inFrame}.eval('G.t')`) > 166.5, await b.run(`${inFrame}.eval('[mode,G.t]')`));
+    ok('and the game in it is playing', await b.run(`${inFrame('G.t')}`) > 166.5, await b.run(`${inFrame('[mode,G.t]')}`));
     ok('the start button is gone while it plays', await b.run(`!document.querySelector('#run').offsetHeight`));
     ok('the install button shows only when it can do something', await b.run(`!!document.querySelector('#add').offsetHeight===!!offer`));
     ok('the page keeps the focus', await b.run(`document.activeElement===document.body`));
     if (shots) await b.shot(shots + '/desktop.png');
     await b.run(`document.querySelector('.pick [data-hero=corin]').click();document.querySelector('.pick [data-map=vault]').click()`); await Bun.sleep(700);
-    ok('choosing changes who walks and where', await b.run(`${inFrame}.eval('G.hero+G.map')`) === 'corinvault' && /Corin/.test(await b.run(`document.querySelector('#now').textContent`)));
-    await b.run(`document.querySelector('.card[data-hero=morrow]').click()`); await Bun.sleep(700); ok('a card does the same', await b.run(`${inFrame}.eval('G.hero')`) === 'morrow');
-    await b.run(`window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})`); await Bun.sleep(700); const t = await b.run(`${inFrame}.eval('G.t')`); await Bun.sleep(700); ok('it rests out of sight', await b.run(`${inFrame}.eval('G.t')`) === t);
+    ok('choosing changes who walks and where', await b.run(`${inFrame('G.hero+G.map')}`) === 'corinvault' && /Corin/.test(await b.run(`document.querySelector('#now').textContent`)));
+    await b.run(`document.querySelector('.card[data-hero=morrow]').click()`); await Bun.sleep(700); ok('a card does the same', await b.run(`${inFrame('G.hero')}`) === 'morrow');
+    await b.run(`window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})`); await Bun.sleep(700); const t = await b.run(`${inFrame('G.t')}`); await Bun.sleep(700); ok('it rests out of sight', await b.run(`${inFrame('G.t')}`) === t);
     ok('watching leaves no save behind', await b.run(`Object.keys(localStorage).length`) === 0, await b.run(`Object.keys(localStorage)`));
     ok('all pictures load', await b.run(`(async()=>{const l=[...document.images];for(const i of l)i.loading='eager';await Promise.all(l.map(i=>i.decode().catch(()=>0)));return l.filter(i=>!i.naturalWidth).map(i=>i.src.slice(0,80))})()`).then(l => !l.length || l));
     ok('twelve heroes, seven places, 24 Motts, 33 weapons, 17 joined ones', (await b.run<number[]>(`['.card','.place','.motts figure','.arms li','.joins li'].map(s=>document.querySelectorAll(s).length)`)).join() === '12,7,24,33,17');

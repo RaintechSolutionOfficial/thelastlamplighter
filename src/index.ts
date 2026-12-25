@@ -17,7 +17,7 @@ import { CHARM_IDS, ELEMENTS, PASSIVES, WEAPONS, WEAPON_IDS } from './game/weapo
 import { SAVE_KEY, claim, mergeSaves, readSave } from './services/save.ts';
 import { toFilipino } from './services/language.ts';
 import { DIFFICULTY, SETTINGS, allowed, settingOf } from './services/settings.ts';
-import { cloudConfigured, cloudCreateEmail, cloudErrorText, cloudHint, cloudInit, cloudPullMerge, cloudPush, cloudResetEmail, cloudSignIn, cloudSignInEmail, cloudSignInRedirect, cloudSignOut, cloudUser } from './services/cloud.ts';
+import { cloudConfigured, cloudCreateEmail, cloudErrorText, cloudHint, cloudInit, cloudPullMerge, cloudPush, cloudResetEmail, cloudSignIn, cloudSignInEmail, cloudSignOut, cloudUser, cloudWarm } from './services/cloud.ts';
 
 export const api = {
   ANIMS, HERO_H, HERO_W, HERO_X, HERO_Y, LOOKS, drawFigure: drawHero, lampAt, shapeP: P, shapeE: E, INK, canvas, dyed, flat, pix,
@@ -28,7 +28,7 @@ export const api = {
   BLESSINGS, EVENTS, MAPS, RELIC, RELICS, RITUAL_GLASS,
   CLASS_NAME, FOES, FOE_IDS, MINI_AT, MINI_MOVES, MOVES, RAGE, TRAITS,
   goalState, goalsMet: met, record, goalShare: share, SAVE_KEY, claim, mergeSaves, readSave, DIFFICULTY, SETTINGS, allowed, settingOf, toFilipino,
-  cloudConfigured, cloudCreateEmail, cloudErrorText, cloudHint, cloudInit, cloudPullMerge, cloudPush, cloudResetEmail, cloudSignIn, cloudSignInEmail, cloudSignInRedirect, cloudSignOut, cloudUser,
+  cloudConfigured, cloudCreateEmail, cloudErrorText, cloudHint, cloudInit, cloudPullMerge, cloudPush, cloudResetEmail, cloudSignIn, cloudSignInEmail, cloudSignOut, cloudUser, cloudWarm,
 };
 declare global { var Lamplighter: typeof api; }
 globalThis.Lamplighter = api;

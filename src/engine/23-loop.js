@@ -11,7 +11,7 @@ function frame(now){requestAnimationFrame(frame);const cap=save.set.battery||sav
 // The icons are drawn a few at a time while the title screen has nothing better to do, so that the first level up does not have to wait for them.
 const unpainted=Object.keys(ICON),idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,50);
 function paintAhead(){const t=performance.now();while(unpainted.length&&performance.now()-t<4){const k=unpainted.pop();void ICO[k];void ICS[k]}if(unpainted.length)idle(paintAhead)}
-function start(d){applyAll();notice(true);titleUI();dial();const r=d?.run&&ours(checkRun(d.run));if(WATCH)watchNight();else if(r)begin(r);else if(save.due.length)arrive(titleUI);requestAnimationFrame(frame);idle(paintAhead)}
+function start(d){applyAll();notice(true);titleUI();dial().then(fold);const r=d?.run&&ours(checkRun(d.run));if(WATCH)watchNight();else if(r)begin(r);else if(save.due.length)arrive(titleUI);requestAnimationFrame(frame);idle(paintAhead)}
 // A new version of the page reloads it: hand the night in progress across, paused.
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{if(!G||G.dead||mode==='over')return{};store();return{run:runNow()}});

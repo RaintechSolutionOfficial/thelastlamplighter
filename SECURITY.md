@@ -8,18 +8,20 @@ and all account data lives in Firebase Auth + Firestore with owner-only rules.
 
 - **Content-Security-Policy** — scripts only from self + Google-hosted Firebase SDKs,
   styles/fonts from Google Fonts, images self/data/blob, connections only to
-  Google/Firebase API hosts, no plugins (`object-src 'none'`), no framing except
-  self (`frame-ancestors 'self'`), auth handler frames only from Firebase/Google.
+  Google/Firebase API hosts and the font files (the service worker fetches those),
+  no plugins (`object-src 'none'`), no framing except self (`frame-ancestors 'self'`),
+  frames only from self (the game window on the front page) and Firebase/Google.
+  `dev/serve.ts` sends these same headers, so a rule that breaks the game fails `dev/checks-site.ts`.
 - **HSTS** (1 year, subdomains), **X-Content-Type-Options: nosniff**,
   **Referrer-Policy: strict-origin-when-cross-origin**, **X-Frame-Options: SAMEORIGIN**.
 - **Permissions-Policy** disables camera, microphone, geolocation, payment, USB.
 - **Cross-Origin-Opener-Policy: same-origin-allow-popups** — isolates the game from
-  cross-origin windows while preserving the sign-in tab's postMessage back to the game.
+  cross-origin windows while letting Google's sign-in window report back to the game.
 
 ## Caching
 
 - HTML (`/`, `/play`): `max-age=0, must-revalidate` — players always get the newest build.
-- `sw.js` and `signin.html`: `no-cache`. Images, manifest, logo: 1 day + 7 days stale-while-revalidate.
+- `sw.js`: `no-cache`. Images, manifest, logo: 1 day + 7 days stale-while-revalidate.
 - Service worker (`src/web/worker.js`): precaches the shell + fonts for offline play,
   serves pages network-first (new versions are never held back), never stores responses
   over 2 MB, and caps each cache at 80 entries (oldest evicted). Old cache versions are
