@@ -2,6 +2,22 @@
 export interface Devlog { readonly at: string; readonly title: string; readonly tag: string; readonly img?: string; readonly body: readonly string[] }
 export const DEVLOGS: readonly Devlog[] = [
   {
+    at: '2026-12-27T03:20:00', title: 'Who told the first lamp to go out', tag: 'The last boss', img: 'unlit',
+    body: [
+      'There is somebody at the end of the road now. At ten minutes in the <b>Sunken Throne</b>, and nowhere else, the small creatures go out like candles and the <b>Unlit King</b> climbs up through the floor. No ring of fire this time. Only him, with more than three times the health of any other last boss.',
+      'He has ten attacks, and each one marks the ground in its own way before it lands. He sweeps, dives, grows thorns, leaves eyes behind that go on looking at you, and once in a while he puts out every light but three. Stand in one of them.',
+      'And sometimes <b>nothing can hurt him</b>. Then look around: soul lanterns, chained hearts or black mirrors are feeding his shield. Break all of them in time and he goes down on his knees. That is your moment.',
+    ],
+  },
+  {
+    at: '2026-12-27T03:10:00', title: 'Ten places, laid out again', tag: 'Places', img: 'shore',
+    body: [
+      'All ten maps are new under your feet. The ground is painted now, with soils that run into each other, rivers, lakes and coasts, footpaths that lead somewhere, and bridges where the road meets water. Every place has four kinds of neighbourhood, and thirty-one new landmarks to find your way by: a mill, a clock tower, a treehouse, a frozen wreck, a belfry, a forge, a drowned colossus.',
+      'The buildings stand somewhere else every night. The rivers do not move, so you can still learn a place.',
+      'And there are <b>traps</b>: spikes, snares, saw blades, stone faces that spit darts, jets, falling ice, whirlpools, and hands that come out of the graves. All of them can be seen in time, and none of them cares who it catches. Lead a crowd across one.',
+    ],
+  },
+  {
     at: '2026-12-27T01:45:00', title: 'He noticed you', tag: 'The menu', img: 'roar',
     body: [
       'The first thing you see is new. The main menu used to be a plain list. Now one big button starts the night, or takes up the one you left, and six tiles show your lamplighters, Motts, weapons, maps, collections and your best night, with a bar for how much you have found.',

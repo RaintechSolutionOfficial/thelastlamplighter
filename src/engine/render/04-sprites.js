@@ -2,10 +2,10 @@
 const P2=(c,d,f,l,w=2)=>shapeP(c,d,f||0,l||0,w),El=(c,x,y,a,b,f,l,w=2,r=0)=>shapeE(c,x,y,a,b,f||0,l||0,w,r);
 const ART={}; // filled by the files that draw the creatures, 04a to 04d
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function sprite(fn,k=1,poses=[0,.25,.5,.75,1],half=15,rest=0){ // frames, white copies for hits, and four steps of crumbling away. `half` is from the middle to the edge, `rest` the frame of standing still
+function sprite(fn,k=1,poses=[0,.25,.5,.75,1],half=15,rest=0,last=im=>im){ // frames, white copies for hits, and four steps of crumbling away. `half` is from the middle to the edge, `rest` the frame of standing still
   const p=2*Math.ceil(half*k),o={s:p*2,n:[],f:[],d:[]};
   // each is drawn when it is first wanted, because all of them together would hold up the start
-  poses.forEach((f,i)=>{later(o.n,i,()=>pix(p,p,.5*k,p/2,p/2,c=>f.act===undefined?fn(c,f):posed(f,()=>fn(c,f.w))));later(o.f,i,()=>flat(o.n[i],'#fff'))});
+  poses.forEach((f,i)=>{later(o.n,i,()=>last(pix(p,p,.5*k,p/2,p/2,c=>f.act===undefined?fn(c,f):posed(f,()=>fn(c,f.w)))));later(o.f,i,()=>flat(o.n[i],'#fff'))});
   for(let i=0;i<4;i++)later(o.d,i,()=>{const a=canvas(p),c=a.getContext('2d');c.drawImage(o.n[rest],0,0);for(let y=0;y<p;y++)for(let x=0;x<p;x++)if((BAYER[(y&3)*4+(x&3)]+1)/17<(i+1)/4.6+(.5-y/p)*.5)c.clearRect(x,y,1,1);return a});
   return o}
 // Lights fall off in flat steps, like the rest of the art.

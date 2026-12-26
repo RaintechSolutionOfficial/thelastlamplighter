@@ -7,5 +7,5 @@ Object.assign(ART,{
   ashspitter(c,f){dyed({'#efe3c8':'#e8d4c8','#fffaf0':'#ffe8d8','#c9b795':'#a86a4a','#4f8cff':'#ff7a4d','#e0f4ff':'#ffd8a8'},()=>ART.candle(c,f))},
   gloomspitter(c,f){dyed({'#1a1026':'#12323a','#7a5cb8':'#4fa8a0','#b48cf0':'#8ff0e0'},()=>ART.shade(c,f))},
 });
-const BIG={queen:2.7,king:2.9,snuffer:3,warden:3.1,astrarch:3,chorister:2.7,cinder:2.9,drowned:3,harrower:2.7,gloam:2.8,widow:2.1,crier:2,stag:2.1,digger:2,bear:2.2,abbot:2.05,sentry:2.1};
+const BIG={queen:2.7,king:2.9,snuffer:3,warden:3.1,astrarch:3,chorister:2.7,cinder:2.9,drowned:3,harrower:2.7,gloam:2.8,unlit:2,widow:2.1,crier:2,stag:2.1,digger:2,bear:2.2,abbot:2.05,sentry:2.1};
 

@@ -110,6 +110,15 @@ const SFX={
   troll:p=>{SFX.stump(p);note(rnd(92,80),.4,{v:.13,to:40,type:'sawtooth',lp:420,at:.03,pan:p})},
   smash:p=>{note(jit(110),.12,{v:.09,to:50,type:'sine',pan:p});hiss(.12,{v:.31,f:jit(2000),to:420,q:1.1,pan:p});for(const a of[0,.05,.09])note(rnd(320,190),.06,{v:.1,to:90,type:'square',lp:1300,at:a,pan:p})},
   crash:p=>{hiss(.04,{v:.22,f:jit(2200),q:.7,pan:p});note(jit(90),.6,{v:.33,to:28,type:'sine',pan:p});hiss(.8,{v:.34,f:jit(1100),to:120,type:'lowpass',rv:.3,pan:p});for(let i=0;i<5;i++)hiss(.06,{v:.16,f:rnd(2400,900),q:2,at:.08+i*.07,pan:p})},
+  click:p=>{note(jit(1900),.03,{v:.07,to:900,type:'square',lp:4000,pan:p});note(jit(520),.05,{v:.08,to:240,type:'square',lp:1800,at:.03,pan:p})},
+  spikes:p=>{hiss(.09,{v:.22,f:jit(5200),to:1700,q:2.4,pan:p});for(const a of[0,.02,.05])note(rnd(2600,1900),.11,{v:.045,to:rnd(1500,1100),type:'triangle',at:a,pan:p});note(jit(130),.12,{v:.14,to:60,type:'sine',pan:p})},
+  snare:p=>{hiss(.03,{v:.26,f:jit(4200),pan:p});note(jit(1300),.09,{v:.1,to:420,type:'square',lp:3600,pan:p});note(jit(2700),.35,{v:.03,to:2500,type:'triangle',at:.02,rv:.2,pan:p})},
+  dig:p=>{for(const a of[0,.09,.19])hiss(.1,{v:.17,f:rnd(900,500),to:180,type:'lowpass',at:a,pan:p});note(jit(82),.35,{v:.08,to:52,type:'sawtooth',lp:360,pan:p})},
+  dart:p=>{hiss(.09,{v:.17,f:jit(3600),to:1300,q:3,pan:p});note(jit(640),.07,{v:.06,to:260,type:'triangle',pan:p})},
+  glare:p=>{note(jit(310),.5,{v:.05,to:620,type:'sawtooth',lp:1100,pan:p});note(jit(1240),.42,{v:.02,to:1860,type:'sine',at:.05,rv:.4,pan:p})},
+  hissing:p=>hiss(.8,{v:.13,f:jit(2400),to:5200,q:1.6,a:.3,pan:p}),
+  jet:p=>{hiss(.75,{v:.3,f:jit(900),to:300,a:.02,pan:p});hiss(.6,{v:.14,f:4200,to:1800,q:.7,pan:p});note(jit(70),.5,{v:.12,to:44,type:'sawtooth',lp:260,pan:p})},
+  creak:p=>{for(const a of[0,.13,.3])note(rnd(420,300),.11,{v:.055,to:rnd(260,190),type:'sawtooth',lp:1300,at:a,pan:p});hiss(.5,{v:.05,f:3000,to:5200,at:.2,pan:p})},
   gas:p=>{hiss(.04,{v:.14,f:jit(600),pan:p});hiss(.7,{v:.26,f:jit(300),to:2600,a:.05,pan:p});note(jit(98),.5,{v:.19,to:42,type:'sine',pan:p});for(let i=0;i<3;i++)note(rnd(320,200),.05,{v:.03,to:rnd(600,420),type:'sine',at:.1+i*.11,pan:p})},
   gem:()=>{const n=performance.now();combo=n-comboAt<650?Math.min(combo+1,14):0;comboAt=n;const f=semi(523,PENTA[combo%5]+12*(combo/5|0));note(f,.13,{v:.1,type:'sine'});note(f*2,.09,{v:.045,type:'sine',at:.02})},
   coin:()=>{note(988,.07,{v:.055,type:'square',lp:5000});note(1319,.2,{v:.055,type:'square',lp:5000,at:.06,rv:.2})},
@@ -157,6 +166,13 @@ const SFX={
   shot:p=>{hiss(.09,{v:.29,f:jit(2600),to:300,pan:p});note(jit(210),.09,{v:.15,to:60,type:'square',lp:1500,pan:p});hiss(.08,{v:.06,f:jit(900),to:300,at:.025,pan:p})},
   reload:()=>{for(const[f,a]of[[900,0],[1250,.12],[760,.3]])note(f,.04,{v:.05,type:'square',lp:3200,at:a})},
   bell:p=>{const b=330*rnd(1.004,.996);hiss(.025,{v:.09,f:jit(2800),q:2,pan:p});for(const[k,v]of[[1,.12],[2.01,.06],[2.98,.04],[4.2,.02]])note(b*k,1.4/k**.4,{v,type:'sine',rv:.6,pan:p})},
+  // the last fight
+  kingroar:()=>{for(const[f,to,v]of[[49,29,.24],[52,27,.2],[98,41,.13],[147,55,.07]])note(jit(f),2.1,{v,to,type:'sawtooth',lp:1300,lpTo:150,a:.14,rv:.6});hiss(2,{v:.32,f:jit(560),to:140,q:1.1,a:.12,rv:.6});hiss(.8,{v:.14,f:jit(2600),to:600,q:.7,a:.08,rv:.5});note(jit(38),2.2,{v:.34,to:22,type:'sine',a:.08})},
+  kinghurt:()=>{for(const[f,to]of[[210,64],[223,58],[118,40]])note(jit(f),1.2,{v:.13,to,type:'sawtooth',lp:2400,lpTo:260,a:.02,rv:.6});hiss(.9,{v:.22,f:jit(1900),to:240,q:1,a:.01,rv:.5})},
+  kingdoom:()=>{for(const[n,a]of[[0,0],[1,.5],[6,1],[7,1.5]])note(semi(55,n),2.6-a,{v:.13,type:'sawtooth',lp:260,lpTo:1700,a:.3,at:a,rv:.7});hiss(2.9,{v:.2,f:90,to:2600,type:'lowpass',a:2.4,rv:.6});for(let i=0;i<3;i++)note(62,.5,{v:.3,to:31,type:'sine',at:i})},
+  shackle:()=>{for(let i=0;i<7;i++){hiss(.05,{v:.16,f:jit(3600-i*260),q:3,at:i*.055});note(jit(820-i*70),.13,{v:.06,to:300,type:'square',lp:2800,at:i*.055,rv:.3})}note(70,1.1,{v:.26,to:36,type:'sine',at:.36});hiss(.4,{v:.2,f:700,to:160,at:.36,rv:.5})},
+  shatter:p=>{for(let i=0;i<6;i++){note(jit(2300+i*520),.18+i*.03,{v:.05,type:'triangle',at:i*.018,rv:.4,pan:p});hiss(.06,{v:.16,f:jit(5200-i*500),q:1.5,at:i*.022,pan:p})}note(jit(140),.3,{v:.2,to:46,type:'sine',pan:p})},
+  crack:p=>{for(let i=0;i<4;i++)hiss(.045,{v:.2,f:jit(1500-i*230),to:300,q:.8,at:i*.05,pan:p});note(jit(88),.4,{v:.24,to:34,type:'sine',pan:p})},
   harvest:()=>{hiss(.04,{v:.14,f:jit(4000)});SFX.swing(0);hiss(.9,{v:.26,f:jit(3800),to:200,q:1.2,a:.1,rv:.5});note(jit(82),1,{v:.26,to:36,type:'sine',at:.1})},
   ready:()=>run([12,19,24],.06,.4,{v:.05,rv:.5}),
   ultimate:()=>{hiss(.05,{v:.18,f:jit(1500),q:.7});note(130,.5,{v:.06,to:66,type:'triangle'});note(65,1.1,{v:.29,to:33,type:'sine'});hiss(.8,{v:.2,f:200,to:5200,a:.35,rv:.5});run([0,7,12,19,24],.05,.7,{v:.07,rv:.7,at:.1})},
@@ -169,7 +185,7 @@ const SFX={
 };
 const names=s=>new Set(s.split(' '));
 // SURE must be heard however crowded it is; MINOR gives way first; LOUD pushes everything else down for a moment; TUNED is never bent off pitch.
-const SURE=names('hurt level chest evolve boss ultimate revive die win ready medal'),LOUD=names('bomb ultimate boss evolve thunder toll fall roar'),
+const SURE=names('hurt level chest evolve boss ultimate revive die win ready medal'),LOUD=names('bomb ultimate boss evolve thunder toll fall roar kingroar kingdoom kinghurt'),
   MINOR=names('hit crit hitfire hitstorm hitfrost hitvenom hitlight hitshadow hitsteel moth mud bat hollow beetle toad rat stump hound candle singer mourner shade orrery cinderimp mirefrog rimebat ashfang thornling duskbat reedling frostling sparkimp graveimp brambletoad frostspitter starspitter ashspitter gloomspitter skarcher mage wyvern zombie goblin troll'),
   TUNED=names('gem coin food fairy lure level chest evolve lamp ready medal trick tier buy ui win over found unlock revive ultimate');
 function duck(){const t=AC.currentTime;for(const d of[smallBus,musDuck]){d.gain.cancelScheduledValues(t);d.gain.setTargetAtTime(.55,t,.015);d.gain.setTargetAtTime(1,t+.22,.07)}}

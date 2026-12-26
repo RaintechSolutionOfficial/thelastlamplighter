@@ -1,12 +1,12 @@
 /* ---------- creatures ---------- */
-const HARD={lin:.34,sq:.11,hp:.023,spd:.021,dmg:.075,late:.012,first:2200,second:13500,last:150000,mini:1,endHp:1.2,endDmg:1.1,endBoss:1.22,veryHp:1.15,veryDmg:1.05,verySpd:1.1,minHp:1.07,miniHp:2,bossHp:[2,4,5]};
+const HARD={lin:.34,sq:.11,hp:.023,spd:.021,dmg:.075,late:.012,first:2200,second:13500,last:150000,mini:1,endHp:1.2,endDmg:1.1,endBoss:1.22,veryHp:1.15,veryDmg:1.05,verySpd:1.1,minHp:1.07,miniHp:2,bossHp:[2,4,5],finalHp:20};
 const hpScale=t=>1+t/60*HARD.lin+(t/60)**2*HARD.sq+(t/60)**3*HARD.hp;
 const harsh=v=>1+(v-1)*Math.min(1,G.t/300); // a place shows its full strength after five minutes
 const grim=()=>DIFFICULTY[save.set.difficulty]||DIFFICULTY.normal;
 const WINGS={};for(const k in FOES)if(FOES[k].wings)WINGS[k]=1; // these go over and through everything
-const BOSS_KINDS=Object.keys(FOES).filter(k=>FOES[k].cls==='boss'); // every boss, for the endless night
+const BOSS_KINDS=Object.keys(FOES).filter(k=>FOES[k].cls==='boss'&&!FOES[k].final); // every boss, for the endless night. The last one comes only once
 function foe(kind,x,y,o={}){const d=FOES[kind],el=o.elite,end=G.endless,tier=end?Math.floor(Math.max(0,G.t-(G.endlessAt||G.t))/60):0,bt=end?(G.endlessBaseT||600)/60:G.t/60,minF=end?1:HARD.minHp**Math.floor(G.t/60),vb=d.boss&&!d.mini&&G.arena?.type==='very'?1:0; // the Very Boss is the one that brings its own ring
-  const bm=d.mini?HARD.miniHp:d.boss?(HARD.bossHp[Math.min(G.bossN,HARD.bossHp.length-1)]??5):1; // miniboss x2, bosses scale up by slot (early x2, mid x4, late x5)
+  const bm=d.mini?HARD.miniHp:d.final?HARD.finalHp:d.boss?(HARD.bossHp[Math.min(G.bossN,HARD.bossHp.length-1)]??5):1; // miniboss x2, bosses scale up by slot (early x2, mid x4, late x5, and the Unlit King x20)
   const k=d.boss?(end?HARD.endBoss**tier:(1+Math.max(0,G.t-600)/200))*(vb?HARD.veryHp:1):hpScale(bt*60)*(end?HARD.endHp**tier:1),g=grim();
   const lvk=1+Math.max(0,(G.lv||1)-1)*.025,lvD=1+Math.max(0,(G.lv||1)-1)*.01;
   const e={kind,x,y,hp:(o.hp||d.hp)*k*bm*harsh(P.hp)*g.hp*(el?14:1)*minF*lvk,r:d.r*(el?1.7:1),spd:d.spd*(el?.9:rnd(1.12,.9))*(1+Math.min(15,bt)*HARD.spd)*(end?Math.min(1.3,1+.02*tier):1)*(vb?HARD.verySpd:1),dmg:d.dmg*harsh(P.dmg)*g.dmg*(el?1.6:1)*(1+bt*HARD.dmg+bt*bt*HARD.late)*(end?HARD.endDmg**tier:1)*(vb?HARD.veryDmg:1)*lvD,xp:el?d.xp*12:d.xp,heavy:el?.15:d.heavy,boss:d.boss||d.mini,mini:d.mini,very:vb,tier,elite:el,
@@ -15,10 +15,11 @@ function foe(kind,x,y,o={}){const d=FOES[kind],el=o.elite,end=G.endless,tier=end
 const edge=(a=rnd(TAU))=>{const R=Math.hypot(VW,VH)/2+50;return[G.x+Math.cos(a)*R,G.y+Math.sin(a)*R]};
 const oneOf=wave=>{let s=0;for(const k in wave)s+=wave[k];s*=Math.random();for(const k in wave)if((s-=wave[k])<0)return k};
 const waveNow=()=>P.waves[Math.min(G.t/60|0,P.waves.length-1)];
-function director(dt){
+function director(dt){if(G.king)return; // the last fight is his alone
   const m=G.t/60,wave=waveNow(),cap=Math.min(300,(16+m*22)*(G.boss?.55:1)*Math.min(WIDE,1.25)),n=G.foes.length;
   if(G.endless){const tier=Math.floor(Math.max(0,G.t-(G.endlessAt||G.t))/60);if(tier>(G.endlessTier||0)){G.endlessTier=tier;toast(`The night deepens — endless minute ${tier+1}`,true);say('They grow stronger.');sfx('boss')}}
-  if(G.t>=585&&P.bosses[2]&&G.bossN===2&&!G.veryWarned){G.veryWarned=1;toast('The Very Boss is coming. A ring of fire will close around you.',true);sfx('boss')}
+  if(G.t>=585&&P.bosses[2]&&G.bossN===2&&!G.veryWarned){G.veryWarned=1;if(lastIsKing()){toast('Everything small is running away. Somebody is standing up from the throne.',true);sfx('kingroar')}else toast('The Very Boss is coming. A ring of fire will close around you.',true);sfx('boss')}
+  if(G.t>=593&&G.bossN===2&&!G.boss&&!G.rite&&lastIsKing()){if(G.t>=600){G.bossN++;kingComes();summon('unlit',G.x,Math.max(G.y-210,G.y-VH/2+150),'boss',HARD.last)}return} // seven seconds of quiet, and then he comes, alone
   G.spawn+=dt*(1.6+m*.85)*(n<cap*.5?2.6:1)*(G.boss?.5:1)*(G.moonlit>0?1.6:1);
   while(G.spawn>=1){G.spawn--;if(G.foes.length>=cap)continue;const k=oneOf(wave);if(k==='singer'&&G.foes.filter(e=>e.kind==='singer').length>3)continue;foe(k,...edge())}
   // a band that walks together and comes apart when it gets near
@@ -43,7 +44,7 @@ const GAIT={moth:{beat:3.4,alt:6,pulse:.35},cinderimp:{beat:4.2,alt:6,pulse:.35}
   hollow:{beat:.9},graveimp:{beat:1},mourner:{beat:.75},shade:{beat:1},gloomspitter:{beat:.9},orrery:{beat:.4,alt:5},starspitter:{beat:.45,alt:5},mage:{beat:.8},singer:{beat:.8},
   mud:{hop:1.15,up:13},reedling:{hop:1.3,up:15},frostling:{hop:1,up:11},toad:{hop:1.1,up:16},mirefrog:{hop:1.2,up:18},brambletoad:{hop:1,up:13},frostspitter:{hop:1.1,up:16},
   rat:{len:46},ashfang:{len:50},goblin:{len:50},hound:{len:52},beetle:{len:19},candle:{len:26},sparkimp:{len:30},ashspitter:{len:24},stump:{len:20,pulse:.35},thornling:{len:20,pulse:.35},skarcher:{len:22},zombie:{len:24,pulse:.6},troll:{len:28,pulse:.4,heavy:1},
-  widow:{len:28},crier:{len:20},stag:{len:18},digger:{len:20},bear:{len:20,pulse:.3,heavy:1},abbot:{beat:.7},sentry:{len:16,pulse:.4,heavy:1},queen:{beat:1.8,alt:12,pulse:.2},king:{hop:.95,up:30},warden:{beat:.7},astrarch:{beat:.6,alt:6},snuffer:{beat:.8},chorister:{beat:.7},cinder:{beat:1.1},drowned:{len:20,pulse:.3,heavy:1},harrower:{hop:1.3,up:26},gloam:{beat:.9}};
+  widow:{len:28},crier:{len:20},stag:{len:18},digger:{len:20},bear:{len:20,pulse:.3,heavy:1},abbot:{beat:.7},sentry:{len:16,pulse:.4,heavy:1},queen:{beat:1.8,alt:12,pulse:.2},king:{hop:.95,up:30},warden:{beat:.7},astrarch:{beat:.6,alt:6},snuffer:{beat:.8},chorister:{beat:.7},cinder:{beat:1.1},drowned:{len:20,pulse:.3,heavy:1},harrower:{hop:1.3,up:26},gloam:{beat:.9},unlit:{beat:.85,alt:6,pulse:.2}};
 const HOP_UP=.2,HOP_DOWN=.82,sizeOf=e=>e.elite?1.7:BIG[e.kind]||1;
 // Moves its feet or wings on, and says how much of its speed this moment of the step has. On average that is 1, so nobody gets there sooner than before.
 function gait(e,s,dt){const g=GAIT[e.kind];e.moving=s>5;
@@ -60,7 +61,7 @@ const dash1=(e,x,y,k)=>{e.kx+=x*k;e.ky+=y*k};
 // Which of its drawings a creature is in.
 // These lift an arm only when a ring on the ground says where it will come down.
 const STAMPS=new Set(['troll','stump','thornling']);
-function frameOf(e,d){const g=GAIT[e.kind],go1=Math.round(e.wk*8)%8,blow=()=>BLOWS+Math.min(2,Math.max(0,(1-e.atk/(e.atkM||.3))*3|0)),turn1=n=>(clock*n|0)&1;
+function frameOf(e,d){const g=GAIT[e.kind],go1=Math.round(e.wk*8)%8,blow=()=>BLOWS+Math.min(2,Math.max(0,(1-e.atk/(e.atkM||.3))*3|0)),turn1=n=>(clock*n|0)&1;if(e.cues)return kingFrame(e);
   if((e.stun>0||e.ice>0)&&!e.boss)return e.fr===undefined?STAND:e.fr;
   if(e.boss){if(e.guard>1.05)return HURT;switch(e.act){case'aim':case'pull':case'dark':return WIND+1;case'spiral':return BLOWS+turn1(5);case'dash':return BLOWS;case'cross':return e.sub>0?WIND+1:BLOWS+1;case'crouch':return e.cd>.45?WIND:WIND+1;case'air':return g.hop?3:BLOWS}if(e.land>0)return BLOWS+2;if(e.atk>0)return blow();if(e.cd<.45)return e.cd<.25?WIND+1:WIND}
   else{if(e.wu>0)return e.wu<e.wuM*.6?WIND+1:WIND;if(e.hurtT>.22&&!(e.heavy<.3)&&!(e.atk>0||e.aimT>0||e.act||e.lit>0))return HURT;
@@ -177,13 +178,13 @@ const MOVE={
   bog(e,a,p){e.cd=2.8;e.sq=-.3;sfx('snuff',.2,e.x);const n=3+p*2;for(let i=0;i<n;i++){const b=i/n*TAU+(e.id%7)*.5,d=i?rnd(175,70):15;mire(G.x+Math.cos(b)*d,G.y+Math.sin(b)*d*.8,58,5)}const q=8+p*3;for(let i=0;i<q;i++)spit(e,i/q*TAU+rnd(.5),118,e.dmg*.6)},
   barrage(e,a,p){e.cd=2.9-p*.2;e.sq=-.3;sfx('ward',.2,e.x);const px=G.x+(G.vx||0)*.55,py=G.y+(G.vy||0)*.55;for(let i=0;i<5+p*2;i++){const b=i/(5+p*2)*TAU+rnd(.6,-.6),q=i?rnd(190,60):0,x=px+Math.cos(b)*q,y=py+Math.sin(b)*q*.8;after(i*.16,()=>{if(e.dead)return;mark(x,y,50,1.15,e.dmg*.9,{own:e,pal:MARKS[e.kind]||['#ffcf5c','#ffffff'],s:'boom'})})}},
 };
-const MARKS={stag:['#6fae5a','#d8ffae'],abbot:['#4f8cff','#e0f4ff'],astrarch:['#ffcf5c','#ffffff'],king:['#8fc46a','#e8ffd0'],snuffer:['#7a5cb8','#ffffff'],queen:['#ffdf94','#ffe3ee'],chorister:['#bfe8f0','#ffffff'],cinder:['#ff7a4d','#ffe27a'],drowned:['#6fc8f0','#e0f8ff'],harrower:['#a86fc4','#ffdf94'],gloam:['#7a5cb8','#b8e0ff']};
+const MARKS={stag:['#6fae5a','#d8ffae'],abbot:['#4f8cff','#e0f4ff'],astrarch:['#ffcf5c','#ffffff'],king:['#8fc46a','#e8ffd0'],snuffer:['#7a5cb8','#ffffff'],queen:['#ffdf94','#ffe3ee'],chorister:['#bfe8f0','#ffffff'],cinder:['#ff7a4d','#ffe27a'],drowned:['#6fc8f0','#e0f8ff'],harrower:['#a86fc4','#ffdf94'],gloam:['#7a5cb8','#b8e0ff'],unlit:['#b8232f','#ffd9a8']};
 // No rotation to memorise: the phase's moves are dealt from a shuffled bag, every one once a cycle and never the same twice. A wild boss (the Very Boss, or any boss of a legendary place) slips one or two strangers' moves into the bag in its later phases, and sometimes chains the next blow in quickly.
 function pickMove(e,l,p){if(e.nextMove){const m=e.nextMove;e.nextMove=null;return m}
   if(!e.bag?.length||e.bagPhase!==p){e.bag=[...l];if(e.wild&&!e.mini&&p>0){const pool=Object.keys(MOVE).filter(m=>!l.includes(m));for(let i=0;i<(p>1?2:1);i++){const m=pool[rnd(pool.length)|0];if(!e.bag.includes(m))e.bag.push(m)}}for(let i=e.bag.length-1;i>0;i--){const j=rnd(i+1)|0;[e.bag[i],e.bag[j]]=[e.bag[j],e.bag[i]]}e.bagPhase=p}
   let m=e.bag.pop();if(m===e.lastMove&&e.bag.length){e.bag.unshift(m);m=e.bag.pop()}return e.lastMove=m}
 const phaseOf=e=>e.mini?0:e.hp>e.max*.66?0:e.hp>e.max*.33?1:2;
-function bossAct(e,dt,dx,dy,d){ // returns a speed factor
+function bossAct(e,dt,dx,dy,d){if(e.kind==='unlit')return kingAct(e,dt,dx,dy,d); // returns a speed factor
   const a=Math.atan2(dy,dx),p=phaseOf(e);
   if(p>(e.phase||0)){e.phase=p;e.act=0;e.air=0;e.cd=1.5;e.guard=1.5;e.turn=-1;e.sq=-.5;G.bad.length=0;G.shake=.45;sfx('boss');G.fx.push({k:'ring',x:e.x,y:e.y,r:240,t:.7,m:.7,col:'#ff6258'});burst(e.x,e.y,40,'#ff8f6a',360);toast(`${bossName(e.kind)}: ${p>1?'the last of it':'something changes'}`,true);say(RAGE[e.kind][p-1]);if(Math.hypot(dx,dy)<130){G.kick=[dx/d*520,dy/d*520]}e.lastAt=G.t;MOVE.brood(e,a,p);e.cd=1.5}
   if(e.guard>0)e.guard-=dt;e.cd-=dt;const angry=e.mini&&e.hp<e.max*.5?1.35:1;

@@ -5,6 +5,27 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-27
 
+### New: the final boss, the Unlit King
+- He waits at ten minutes in the last place, the Sunken Throne, and nowhere else. No ring of fire and no small creatures: they go
+  out when he comes, and no events, troubles or traps get in the way.
+- His health is ×20 on the scale that gives the first bosses ×2 and the last bosses of the other places ×5.
+- Ten attacks of his own, each with its own poses and its own mark on the ground: a sweep of the mace, a blow that splits the floor,
+  thorns, pillars of fire, embers from the sky, eyes that stay behind and look at you, a dive, a storm of feathers, a burning gaze,
+  and the dark, in which only three lights are safe.
+- Every so often nothing can hurt him for up to sixteen seconds. What feeds the shield has to be broken: four soul lanterns, three
+  chained hearts or three black mirrors, in turn. That alone costs him a seventh of his health, and he kneels and takes 70% more
+  for five seconds. Too slow, and the dark comes.
+- A medal, a page in the collections and an ending of his own.
+
+### New: all ten places laid out again
+- The ground is painted: soils that run into each other, rivers, lakes and coasts with banks, footpaths, bridges, and the road on top.
+- Every place has four kinds of neighbourhood with a landmark in the middle: thirty-one new buildings and things, such as the mill,
+  the clock tower, the wreck, the belfry, the globe, the forge and the drowned colossus. Many of them move, smoke or glow.
+- Buildings are laid out differently every night. Rivers and lakes stay where they are, so a place can be learnt.
+- Eight kinds of trap: spikes, snares, grave hands, saw blades, dart faces, jets, falling stone and whirlpools. All of them can be
+  seen, they hurt creatures as well, they cost little early in the night, and never twice within two seconds.
+- Drawing takes less time than before on most places: at the Throne 9 ms a frame instead of 30, in the town 34 instead of 49.
+
 ### New: the main menu
 - One big button starts the night, or takes up the one you left, and shows who goes where. Below it six tiles with a picture:
   lamplighters, Motts, weapons, maps, collections and the leaderboard, with a bar for how much you have found.

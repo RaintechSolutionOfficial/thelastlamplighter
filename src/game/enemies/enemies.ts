@@ -11,6 +11,8 @@ export interface Foe {
   /** Starts its attack from here. */
   readonly reach: number;
   readonly shoot?: number; readonly lunge?: number; readonly fuse?: number; readonly boss?: 1; readonly mini?: 1;
+  /** The last boss of the last place: he comes once, and never in an endless night. */
+  readonly final?: 1;
   /** Flies over everything. */
   readonly wings?: 1;
   readonly weak?: Element; readonly safe?: Element;
@@ -48,6 +50,7 @@ export const FOES: Readonly<Record<FoeId, Foe>> = {
   drowned: { name: 'The Drowned Knight', cls: 'boss', hp: 6200, spd: 54, dmg: 19, r: 46, xp: 96, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'storm', safe: 'steel', note: 'He still keeps the ford. Nobody told him the water got there first.' },
   harrower: { name: 'The Harrower', cls: 'boss', hp: 5200, spd: 74, dmg: 16, r: 44, xp: 88, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'fire', safe: 'shadow', note: 'A scarecrow the crows elected. He has been running the field ever since.' },
   gloam: { name: 'The Gloam', cls: 'boss', hp: 5400, spd: 64, dmg: 17, r: 46, xp: 90, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'light', safe: 'shadow', note: 'What the marsh forgives itself for. It has no shape you could name.' },
+  unlit: { name: 'The Unlit King', cls: 'boss', hp: 24000, spd: 84, dmg: 30, r: 58, xp: 400, heavy: 0, boss: 1, final: 1, see: 999, reach: 999, wings: 1, weak: 'light', safe: 'shadow', note: 'He told the first lamp to go out, and it did. Everything dark since then is his.' },
   cinderimp: { name: 'Cinder imp', cls: 'flying', hp: 16, spd: 118, dmg: 9, r: 11, xp: 2, see: 540, reach: 95, wings: 1, weak: 'frost', note: 'A moth that caught the forge fire and liked it.' },
   mirefrog: { name: 'Mire frog', cls: 'ranged', hp: 55, spd: 48, dmg: 10, r: 16, xp: 4, see: 460, reach: 260, shoot: 3, weak: 'storm', safe: 'venom', note: 'Spits pond water that burns going down.' },
   rimebat: { name: 'Rime bat', cls: 'flying', hp: 11, spd: 172, dmg: 7, r: 11, xp: 1, see: 950, reach: 60, wings: 1, weak: 'fire', note: 'Sleeps hanging from the underside of the ice.' },
@@ -80,7 +83,8 @@ export const TRAITS: Readonly<Record<Trait, { name: string; note: string }>> = {
   spiteful: { name: 'Spiteful', note: 'Spits in a ring when it falls' }, mending: { name: 'Mending', note: 'Heals the creatures around it' },
 };
 
-export type Move = 'ring' | 'spiral' | 'fan' | 'brood' | 'charge' | 'leap' | 'slam' | 'marks' | 'lanes' | 'cross' | 'web' | 'burrow' | 'blink' | 'pull' | 'toll' | 'graves' | 'dark' | 'swarm' | 'tongue' | 'stones' | 'orbit' | 'vortex' | 'dust' | 'croak' | 'nova' | 'chorus' | 'blaze' | 'tide' | 'muster' | 'bog' | 'barrage';
+export type Move = 'ring' | 'spiral' | 'fan' | 'brood' | 'charge' | 'leap' | 'slam' | 'marks' | 'lanes' | 'cross' | 'web' | 'burrow' | 'blink' | 'pull' | 'toll' | 'graves' | 'dark' | 'swarm' | 'tongue' | 'stones' | 'orbit' | 'vortex' | 'dust' | 'croak' | 'nova' | 'chorus' | 'blaze' | 'tide' | 'muster' | 'bog' | 'barrage'
+  | 'reap' | 'eye' | 'spines' | 'grid' | 'crown' | 'dive' | 'gust' | 'gaze' | 'starfall' | 'doom'; // the Unlit King's own: engine/combat/16f-king.js
 /** What each boss does in each phase. A phase starts at two thirds and at one third of its health. */
 export const MOVES: Readonly<Record<BossId, readonly (readonly Move[])[]>> = {
   queen: [['ring', 'brood', 'dust'], ['ring', 'charge', 'fan', 'brood', 'dust'], ['spiral', 'charge', 'swarm', 'brood', 'dust']],
@@ -93,6 +97,7 @@ export const MOVES: Readonly<Record<BossId, readonly (readonly Move[])[]>> = {
   drowned: [['charge', 'tide'], ['slam', 'tide', 'lanes'], ['tide', 'stones', 'slam', 'charge']],
   harrower: [['muster', 'fan'], ['muster', 'marks', 'charge'], ['muster', 'spiral', 'blink', 'marks']],
   gloam: [['bog', 'fan'], ['bog', 'lanes', 'marks'], ['bog', 'spiral', 'lanes', 'bog']],
+  unlit: [['reap', 'eye', 'spines', 'dive'], ['gust', 'reap', 'grid', 'crown', 'dive', 'eye'], ['gaze', 'starfall', 'doom', 'dive', 'grid', 'crown', 'spines', 'reap']],
 };
 export const MINI_MOVES: Readonly<Partial<Record<FoeId, readonly Move[]>>> = { widow: ['web', 'leap', 'fan', 'ring'], crier: ['toll', 'brood', 'marks'], stag: ['charge', 'marks', 'charge', 'slam'], digger: ['burrow', 'brood', 'burrow', 'graves'], bear: ['charge', 'slam', 'fan', 'marks'], abbot: ['marks', 'fan', 'brood', 'lanes'], sentry: ['cross', 'fan', 'lanes', 'blink'] };
 export const MINI_AT: Readonly<Record<MapId, FoeId>> = { marsh: 'widow', town: 'crier', wood: 'stag', yard: 'digger', ice: 'bear', shore: 'abbot', vault: 'sentry', cinder: 'bear', glass: 'sentry', throne: 'abbot' };
@@ -108,4 +113,5 @@ export const RAGE: Readonly<Record<BossId, readonly [string, string]>> = {
   drowned: ['The ford is closed.', 'Then I will bring the river to you.'],
   harrower: ['The crows answer to me.', 'Pluck out the lantern and be done.'],
   gloam: ['I am the dark between the reeds.', 'Then stay in the dark.'],
+  unlit: ['You carry it so carefully. As if it were yours.', 'I was here before the first lamp. I will be here after the last.'],
 };

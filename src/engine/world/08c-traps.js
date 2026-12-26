@@ -1,0 +1,35 @@
+/* ---------- traps ---------- */
+// Everything here warns first, and none of it cares who it catches: creatures are cut, scalded and dragged under just as you are, so a trap
+// you know about is a weapon. dmg is what it costs you; a creature takes BITE, which grows with the night the way creatures do.
+const TRAP={spikes:{dmg:9,r:34},snare:{dmg:6,r:20},hands:{dmg:6,r:26},blade:{dmg:10,r:22},dart:{dmg:8},jet:{dmg:9,r:25},fall:{dmg:11,r:46},whirl:{dmg:7,r:130}},BITE=34,JETS=5.2,DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+const TRAPWORD={spikes:'The ground has teeth here',snare:'Something is waiting to be trodden on',hands:'The soil is moving',blade:'That blade does not stop',dart:'The carved face is watching',jet:'Listen for the hiss',fall:'Look up',whirl:'The water is turning'};
+// Finds a place for one: away from the start, the road, walls, lamps and other traps, with room for everything it does.
+function setTrap(c,q,k){const clear=(x0,y0,x1,y1,m)=>{const ax=Math.min(x0,x1)-m,bx=Math.max(x0,x1)+m,ay=Math.min(y0,y1)-m,by=Math.max(y0,y1)+m;if(ax<c.x+14||bx>c.x+CH-14||ay<c.y+14||by>c.y+CH-14)return false;for(const s of c.solid){const w=s.r||s.w,h=s.r||s.h;if(s.x+w>ax&&s.x-w<bx&&s.y+h>ay&&s.y-h<by)return false}for(let u=0;u<=1;u+=.25)if(onRoad(x0+(x1-x0)*u,y0+(y1-y0)*u,m+6))return false;return true};
+  for(let n=0;n<(k==='whirl'?16:9);n++){const x=c.x+R(q(560,80)),y=c.y+R(q(560,80));if(Math.hypot(x,y)<440||c.traps.some(t=>Math.hypot(t.x-x,t.y-y)<150)||c.vents.some(t=>Math.hypot(t.x-x,t.y-y)<130)||c.lamp&&Math.hypot(c.lamp.x-x,c.lamp.y-y)<70)continue;const d=wet(x,y);if(k==='whirl'?d<62||WET!=='water':d>-34)continue;
+    const t={k,x,y,ph:q(9),s:0,w:0,c,id:c.i+','+c.j+','+c.traps.length};
+    if(k==='blade'){const L=R(q(150,96)),v=q()<.5;if(!clear(x-(v?0:L),y-(v?L:0),x+(v?0:L),y+(v?L:0),26))continue;t.L=L;t.v=v}
+    else if(k==='jet'){const o=(q(4)|0);let ok=-1;for(let i=0;i<4&&ok<0;i++){const D=DIRS[(o+i)%4];if(clear(x,y,x+D[0]*168,y+D[1]*168,22))ok=(o+i)%4}if(ok<0)continue;t.a=ok}
+    else if(k==='dart'){const o=c.set0?.('gazer',x-c.x,y-c.y);if(!o)continue;t.o=o}
+    else if(!clear(x,y,x,y,k==='whirl'?20:k==='fall'?30:36))continue;
+    c.traps.push(t);return t}}
+const bladeAt=t=>{const u=Math.sin(((G.t||0)*1.25+t.ph)%TAU)*t.L;return t.v?[t.x,t.y+u]:[t.x+u,t.y]};
+// What it costs you: little while the night is young, all of it from the fourth minute on. And never two within two seconds, however they are laid.
+const trapDmg=k=>TRAP[k].dmg*Math.min(1.3,P.dmg)*clamp(.35+G.t/370,.35,1),bitten=()=>G.t-(G.trapAt??-9)<2;
+const onG=(x,y,r)=>Math.hypot(G.x-x,(G.y+10-y)*1.15)<r;
+// One bite, for everybody standing there. Gives back false when it was the end of you.
+function snap(t,x,y,r,{pow=120,then,you=true}={}){near(x,y,r,(e,dx,dy)=>{if(e.prop)return;hurt(e,BITE*hpScale(G.t)*(e.boss?.5:1),'trap',dx,dy,pow);then?.(e)});if(you&&onG(x,y,r)&&!(G.inv>0)&&!bitten()){G.trapAt=G.t;strike(trapDmg(t.k));return mode==='play'}return true}
+const trodden=(x,y,r)=>{if(onG(x,y,r))return 2;let hit=0;near(x,y,r*.7,e=>{if(!WINGS[e.kind]&&!e.prop)hit=1});return hit};
+const TRAPDO={
+  spikes(t,dt){if(t.s===0){if(trodden(t.x,t.y,TRAP.spikes.r)){t.s=1;t.w=.62;sfx('click',.05,t.x)}}else if((t.w-=dt)<=0){if(t.s===1){t.s=2;t.w=.75;sfx('spikes',.05,t.x);puff(t.x,t.y,5,'#8a827c');snap(t,t.x,t.y,TRAP.spikes.r+8,{pow:60})}else if(t.s===2){t.s=3;t.w=1.7}else t.s=0}},
+  snare(t,dt){if(t.s===0){const h=trodden(t.x,t.y,TRAP.snare.r);if(h){t.s=2;t.w=6.5;sfx('snare',.05,t.x);burst(t.x,t.y-6,8,'#c9d2d8',140,300);if(h>1&&!(G.inv>0))G.caught=.85;snap(t,t.x,t.y,TRAP.snare.r+6,{pow:0,then:e=>stun(e,1.8)})}}else if((t.w-=dt)<=0){t.s=0;sfx('click',.1,t.x)}},
+  hands(t,dt){if(t.s===0){if(trodden(t.x,t.y,TRAP.hands.r)){t.s=1;t.w=.5;sfx('dig',.05,t.x);puff(t.x,t.y,5,'#5a5044')}}else if((t.w-=dt)<=0){if(t.s===1){t.s=2;t.w=1.5;sfx('snare',.05,t.x);if(onG(t.x,t.y,TRAP.hands.r+8)&&!(G.inv>0))G.caught=1;snap(t,t.x,t.y,TRAP.hands.r+10,{pow:0,then:e=>stun(e,2)})}else if(t.s===2){t.s=3;t.w=5}else t.s=0}},
+  blade(t,dt){const[x,y]=bladeAt(t);if(onG(x,y,TRAP.blade.r)&&!(G.inv>0)&&!bitten()&&!snap(t,x,y,6))return;t.w-=dt;if(t.w<=0){t.w=.22;let n=0;near(x,y,TRAP.blade.r+4,(e,dx,dy)=>{if(e.prop)return;n++;hurt(e,BITE*.4*hpScale(G.t),'trap',dx,dy,90)});if(n)burst(x,y,3,'#ffdf94',160)}},
+  dart(t,dt){if(t.o.gone)return;t.w-=dt;if(t.s===0){if(t.w>0)return;const dx=G.x-t.x,dy=G.y-t.y+8,ax=Math.abs(dx),ay=Math.abs(dy);if(Math.min(ax,ay)<34&&Math.max(ax,ay)<430&&Math.max(ax,ay)>40&&!G.dead){t.s=1;t.w=.8;t.a=ax>ay?(dx>0?0:2):dy>0?1:3;sfx('glare',.05,t.x)}}
+    else if(t.w<=0){if(t.s<4){const D=DIRS[t.a];G.bad.push({x:t.x+D[0]*30,y:t.y-10+D[1]*30,vx:D[0]*350,vy:D[1]*350,r:7,dmg:trapDmg('dart'),t:1.5,k:'dart'});sfx('dart',.05,t.x);t.s++;t.w=.17}else{t.s=0;t.w=3.4}}},
+  jet(t){const p=(G.t+t.ph)%JETS;if(p<3.5){t.s=0;return}if(p<4.35){if(t.s<1){t.s=1;sfx('hissing',.3,t.x)}return}if(t.s<2){t.s=2;t.hit=0;sfx('jet',.05,t.x)}const D=DIRS[t.a],n=p>4.8?2:p>4.6?1:0;if(t.hit<=n){t.hit=n+1;for(let i=1;i<4;i++)if(!snap(t,t.x+D[0]*i*46,t.y+D[1]*i*46,TRAP.jet.r,{pow:80,you:n===0||!(G.inv>0)}))return}},
+  fall(t,dt){t.w-=dt;if(t.s===0){if(t.w<=0&&!G.dead&&Math.hypot(G.x-t.x,G.y-t.y)<150){t.s=1;t.w=1.05;const d=Math.hypot(G.x-t.x,G.y+8-t.y)||1,q=Math.min(1,90/d);t.fx=t.x+(G.x-t.x)*q;t.fy=t.y+(G.y+8-t.y)*q;sfx('creak',.05,t.x)}}else if(t.w<=0){if(t.s===1){t.s=2;t.w=1.6;sfx('shatter',.05,t.fx);G.shake=Math.max(G.shake,.18);burst(t.fx,t.fy-8,16,TRAPSKIN[P.id][1],230,420);puff(t.fx,t.fy,6);snap(t,t.fx,t.fy,TRAP.fall.r,{pow:200,then:e=>stun(e,.6)})}else{t.s=0;t.w=4.2}}},
+  whirl(t,dt){const pull=(o,m)=>{const dx=t.x-o.x,dy=t.y-(o.y+8),d=Math.hypot(dx,dy)||1;if(d>TRAP.whirl.r)return d;const v=m*(1.15-d/TRAP.whirl.r)*dt;o.x+=(dx/d-dy/d*.55)*v;o.y+=(dy/d+dx/d*.55)*v;return d};const d=pull(G,72);t.w-=dt;const bite=t.w<=0;if(bite)t.w=.5;if(d<26&&!(G.inv>0)&&!bitten()&&!snap(t,t.x,t.y,20))return;near(t.x,t.y,TRAP.whirl.r,e=>{if(e.boss||WINGS[e.kind]||e.prop)return;const q=pull(e,120);if(bite&&q<30)hurt(e,BITE*.5*hpScale(G.t),'trap',0,0,0)})}
+};
+function trapStep(dt){if(G.caught>0)G.caught-=dt;if(G.king)return;eachLand(VW/2+90,VH/2+90,c=>{for(const t of c.traps){if(mode!=='play')return;if(!G.trapSaid?.[t.k]&&t.k!=='fall'&&Math.hypot(G.x-t.x,G.y-t.y)<230){(G.trapSaid||={})[t.k]=1;if(!save.n['trap.'+t.k]){save.n['trap.'+t.k]=1;say(TRAPWORD[t.k])}}TRAPDO[t.k](t,dt)}})}
+// For anyone who would rather walk round: is this spot about to hurt? The bot asks, too.
+const inTrap=(x,y)=>{if(G.king)return false;for(const t of landAt(x,y).traps){const d=Math.hypot(x-t.x,y+10-t.y);if(t.k==='blade'){const u=t.v?Math.abs(x-t.x)<34&&Math.abs(y+10-t.y)<t.L+34:Math.abs(y+10-t.y)<34&&Math.abs(x-t.x)<t.L+34;if(u)return true}else if(t.k==='jet'){if(t.s){const D=DIRS[t.a],u=(x-t.x)*D[0]+(y+10-t.y)*D[1],v=Math.abs((x-t.x)*D[1]-(y+10-t.y)*D[0]);if(u>-20&&u<175&&v<34)return true}}else if(t.k==='fall'){if(t.s===1&&Math.hypot(x-t.fx,y+10-t.fy)<56)return true}else if(t.k==='whirl'){if(d<76)return true}else if(t.k!=='dart'&&d<(t.k==='spikes'?52:38))return true}return false};

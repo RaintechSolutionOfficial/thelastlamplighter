@@ -39,7 +39,7 @@ function siteStep(dt){nearby='';const still=!(G.mx||G.my);if(G.arena)return aren
     if(s.type==='secret'){if(d<360&&!s.said){s.said=1;if(!save.n['secret.'+MAPS[P.id].secret.id])say(MAPS[P.id].secret.hint)}
       if(d<150){s.held=still?s.held+dt:0;nearby=G.used[s.key]?'You have been in here tonight':still?'Somebody has left the door on the latch':'Stand still by the door';if(s.held>1.1&&!G.used[s.key])return enter(s)}else s.held=0}
     else if(s.type==='shrine'){if(G.used[s.key])continue;if(d<92){s.held=still?s.held+dt:Math.max(0,s.held-dt*2);nearby='Stand still to kneel at the shrine';if(s.held>=1.5){G.used[s.key]=1;s.held=0;bless(s)}}else s.held=0}
-    else if(d<120){if(G.used[s.key])continue;const n=RITUAL_GLASS,busy=G.boss||G.rite||nextBoss()-G.t<22,ok=G.glass>=n&&!busy,b=bossName(MAPS[P.id].ritual);s.held=ok&&still?s.held+dt:0;
+    else if(d<120){if(G.used[s.key])continue;const n=RITUAL_GLASS,busy=G.boss||G.rite||G.king||nextBoss()-G.t<22,ok=G.glass>=n&&!busy,b=bossName(MAPS[P.id].ritual);s.held=ok&&still?s.held+dt:0;
       nearby=G.glass<n?`The circle is cold. It wants ${n} pieces of lamp glass, and you have ${G.glass}`:busy?'The circle will not light while something else is so near':`Stand still in the circle to call ${b}`;if(s.held>1.6){G.glass-=n;G.used[s.key]=1;call(s)}}
     else s.held=0}}
 const nextBoss=()=>P.bosses[G.bossN]?.[0]??1e9;
@@ -110,6 +110,6 @@ const TROUBLE={
 };
 function troubleStep(dt){for(const b of G.bad)if(b.wisp){const dx=G.x-b.x,dy=G.y-b.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,dt*1.6);b.vx+=(dx/l*b.wisp-b.vx)*k;b.vy+=(dy/l*b.wisp-b.vy)*k}
   for(const f of G.fx)if(f.k==='cart'){const q=(1-f.t/f.m)*f.len,x=f.x+Math.cos(f.a)*q,y=f.y+Math.sin(f.a)*q;near(x,y,34,(e,dx,dy)=>{if(f.hit.has(e))return;f.hit.add(e);hurt(e,60*hpScale(G.t),'x:trouble',Math.cos(f.a),Math.sin(f.a),600)});if(!f.hit.has(G)&&Math.hypot(G.x-x,G.y-y)<38){f.hit.add(G);strike(f.dmg)}}
-  if(G.arena||G.t<G.trAt)return;const T=MAPS[P.id].trouble;if(!G.trSaid){G.trSaid=1;toast(T.text)}G.trAt=G.t+rnd(19,13)-Math.min(5,G.t/120);TROUBLE[T.id](13*harsh(P.dmg)*grim().dmg*(1+G.t/60*HARD.dmg+(G.t/60)**2*HARD.late))}
+  if(G.arena||G.king||G.t<G.trAt)return;const T=MAPS[P.id].trouble;if(!G.trSaid){G.trSaid=1;toast(T.text)}G.trAt=G.t+rnd(19,13)-Math.min(5,G.t/120);TROUBLE[T.id](13*harsh(P.dmg)*grim().dmg*(1+G.t/60*HARD.dmg+(G.t/60)**2*HARD.late))}
 function wonderStep(dt){const b=G.bless;if(b&&(b.t-=dt)<=0){G.bless=null;G.vigil=0;stats()}siteStep(dt);if(mode!=='play'||G.room)return;happenStep(dt);troubleStep(dt);taskStep();waspStep(dt)}
 
