@@ -5,6 +5,14 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### New: six enemies and livelier movement
+- New enemies: **Skeleton archer**, **Bog mage**, **Wyvern**, **Zombie**, **Goblin**, and **Troll** — each with
+  its own look, stats, points, bestiary note, and map spawns.
+- Enemies move with more distinct 2D behavior (weaving, strafing, swoops, lunges, packs, stomps) instead of
+  marching in straight lines.
+- Motts follow your WASD movement direction more smoothly, with momentum and speed-matched hopping.
+- When attacking (or standing near a threat), the hero faces the nearby enemy so swings land where the danger is.
+
 ### New: closed places show their missions
 - The maps list the missions of places that are still closed, below what opens them and how far you are,
   with a button to the place you have to walk first.

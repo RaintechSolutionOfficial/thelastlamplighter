@@ -14,6 +14,20 @@ firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
 
+## 2026-12-26 — Six enemies, smoother enemy movement, mott and attack facing
+
+- `src/game/enemies/enemies.ts`: added `skarcher` (Skeleton archer, ranged), `mage` (Bog mage, ranged),
+  `wyvern` (flying lunge), `zombie` (slow melee), `goblin` (fast pack), `troll` (heavy tank) to `FoeId`/`FOES`.
+- `src/engine/render/04a-beasts.js`: sprites for the six; `TINT` in `combat/15-combat.js`, `WORTH` in
+  `run/12-points.js`, `TALES` in `run/11-story.js`, and `WAVEADD` placement in `world/08-places.js` wired up.
+- `src/engine/combat/16-creatures.js`: `heed()` gives unscripted enemies a lateral weave so groups no longer
+  stack in a line; added MIND movement for the recent enemy set and the six new ones (strafe/retreat archers
+  and mages, swooping wyvern, lurching zombie, zigzag goblins, stomping troll/thornling, pack flankers, etc.).
+- `src/engine/world/16d-motts.js`: mott follow target now uses player movement direction (`G.mx/G.my`) with
+  eased velocity/acceleration, speed-scaled hop/cycle, smoother facing, lean/sway, and preserved help timing.
+- `src/engine/render/04b-figures.js`: attack/cast sets facing and lunge angle toward the target (or nearest
+  close enemy); movement no longer overrides facing during an attack; idle faces a nearby enemy within 220px.
+
 ## 2026-12-26 — Closed maps, the fairy, smoother movement
 
 - `atlas()` builds the mission list once, as `todo(heading)`, for open and closed places. `gateNow()` feeds the night list.
