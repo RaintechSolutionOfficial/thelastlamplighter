@@ -42,9 +42,9 @@ function palDraw(){const p=G.pal,m=MOTT.get(save.mott);if(!p||!m||G.room&&!p)ret
   const f=p.help>0?2:moving?((p.mv|0)%2):(clock*.4+p.x*.01)%1<.05?3:0;
   const up=Math.abs(Math.sin(p.mv*Math.PI)),breath=Math.sin(clock*2.7);
   const flyBody=m.look.body==='ghost'||m.look.body==='star'||m.look.body==='mask';
-  const hop=calm?0:moving?up*Math.min(10,4+(p.spd||0)*.04):0;
+  const hop=moving?up*Math.min(10,4+(p.spd||0)*.04):0;
   const fly=flyBody?8+Math.sin(clock*3)*3:0;
-  const squish=calm?1:moving?1.1-up*.17:1-breath*.035; // flat as it lands, long as it leaps, and breathing while it waits
+  const squish=moving?1.1-up*.17:1-breath*.035; // flat as it lands, long as it leaps, and breathing while it waits
   const im=mottPic(m.id,f);
   X.globalAlpha=.35;oval(p.x,p.y+14,13-Math.min(3,hop*.25),5,'#06161a');X.globalAlpha=1;
   const x=R(p.x),y=R(p.y+16-hop-fly);

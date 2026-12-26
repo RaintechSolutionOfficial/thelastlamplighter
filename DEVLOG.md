@@ -7,12 +7,77 @@ Build / test commands used throughout:
 
 ```powershell
 bun run check            # typecheck + 60 unit tests + build (writes index.html and dist/)
-bun dev/checks-all.ts    # 18 in-page browser suites (gameplay, weapons, bosses, views…)
-bun dev/checks-site.ts   # whole-site checks: phone, offline, saves (54)
+bun dev/checks-all.ts    # 27 in-page browser suites (gameplay, weapons, bosses, menu, views…)
+bun dev/checks-site.ts   # whole-site checks: phone, offline, saves, devlogs (58)
 bun dev/serve.ts         # local site at http://localhost:8742
 firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
+
+## 2026-12-27 — The main menu and the way into a night
+
+- `21c-menu.js`: `titleUI()` writes the menu, `menuFit()` counts how many tiles fit beside each other with the letters the player
+  chose and sets `bare` (no pictures), `stack` (Continue above New game) and `few` (very narrow). `menuFor` tells the picture that
+  the menu has changed its shape, and `buildScene()` then measures it: the moon and the figure stand beside or above the buttons.
+- `18c-moon.js`: `thingAt()` paints things at their final size instead of stretching a small picture. `dots()` makes everything that
+  fades (mist, lamplight, the red sky) from whole pixels in a fixed pattern. The dark is a mask: `nightMask()` for the lamp, or plain
+  night, with `handLight()` laid over it wherever the lantern in the hand is.
+- `depart(then)` plays the way into a night and calls `then` once. Times are `RUN_FOR`, `DARK_AT`, `ROAR_AT` and `GONE_AT`. Outside the
+  title, and on the front page, it calls `then` at once. `begin()` and `home()` call it off. Checks and the trailer use `begin()`.
+- New hero pose `dare` in `heroArt.ts`, drawn facing right and mirrored, because the enemy stands on the left.
+- New sounds `lampout` and `roar`. New checks: `dev/checks-menu.js`, at three window sizes. Drawing takes no longer than before.
+
+## 2026-12-27 — Creature poses and gaits, slower levels
+
+- `04c-cast.js` (creatures) and `04d-bosses.js` (bosses) draw every kind in the poses of `POSES`: 0 to 7 walk, `STAND` 8 to 11,
+  `WIND` 12 and 13, `BLOWS` 14 to 16, `HURT` 17. A drawing reads `pose(f)`: `w` step, `b` breath, `wind`, `act`, `hurt`. `ROOM` is half
+  the size of the picture; `checkFoes` fails when something is cut off. The older drawings are gone from `04-sprites.js` and `04a`.
+- `16-creatures.js`: `GAIT` says how each kind gets about (`len` of a step, `hop`, `beat`). `gait()` moves the step on and returns
+  a factor for the speed that is 1 on average. `brace(e, t, then)` takes aim, draws back and then acts, `swing(e, t)` strikes, `frameOf()`
+  picks the drawing. `STAMPS` lists those that lift an arm only over a ring.
+- `THROWS` (what, how fast, how large) and `THROWN` (the drawing) are the shots of the shooters.
+- `need(l)` in `10-run.js`: the old price plus `.12 * (l - 8)²`. 48 bot nights: level 56 at 10:00 in the middle, 60 or more in one
+  of five, 36 won (before: 67, 30 won), one dead before 3:00. `HARD.veryDmg` 1.2 to 1.05: the last boss took 104 in one touch.
+  First two minutes by hero: 324 to 443 kills. Measure again after touching any of these.
+- `bun dev/parade.ts` takes the two devlog pictures, `bun dev/shoot.ts` the ones of the places.
+- A creature must never renew its own `flee` while it is fleeing: rats, ash rats and goblins stayed away for good that way, and the
+  nights looked easier than they were. `checkFoes` tests that everybody comes back after a hit.
+- `e.way` (finding a way round) now also starts when a creature walks into a wall sideways, not only when the wall is between you.
+- `/devlogs` no longer loads the front page's script, which stopped with an error there.
+- The project folder is synchronised by OneDrive, which can lock a file for a moment: a script that writes should try again.
+
+## 2026-12-26 — Balance, second flames, effects and sounds
+
+- Measured with `bun dev/balance.ts` (damage a second in a crowd and alone) and with 48 seeded bot nights. Old: 33 won, eight
+  dead before 3:00. New: 30 won, none dead before 3:00. First two minutes, by hero: 317 to 455 kills (old 212 to 422). Measure again after touching `weapons.ts` or `fusions.ts`.
+- `cd` is whole seconds. For tools that act many times in one round (`round` in the data) it is the length of the round.
+- `G.cdr` is gone. `G.rush` adds up everything that makes a tool faster; `hurried()` caps it and `broad()` tapers size.
+  Bodies (stones, saws, crescents) grow with `bulk()`, the root of the area. `few()` limits how many large ones are out.
+- Combinations and tricks use `s.blow`, never `s.dmg`: `BLOW` in `10-run.js` is the same for every tool of a level, times what
+  makes that tool stronger. Echoes of a tool's own hit (`twice`, `wave`, `focal`) still use `s.dmg`.
+- `lasts()` in `19-interface.js` is the length of a round for the player. `w.cd` keeps what was left of the last tick.
+- `TWINS` and `TWIN_MOST` in `mods.ts` say who gets one more. `settle()` turns a count that has no use into 15% damage.
+- `18e-effects.js` holds the effects. `plate()` keeps pictures worked out pixel by pixel, by size, colour and stage, and starts
+  afresh at `PLATES.full`. Use `rod()` for a line and `shock()` for a ring, never `X.stroke()`. `LOW` lists the shots that are
+  sorted among the cast. `made1()` draws a shot at its own size with a line one pixel wide.
+- `hurt()` makes the hit effect and its sound (`hit` + element) and adds quick numbers together in `e.num`.
+- Sounds were measured with `dev/sounds.ts` (loudness, length, clipping), not listened to.
+
+## 2026-12-26 — Specks, Bram from the side, turning
+
+- `SPECK` in `16e-wasp.js`: dots of 7 by 7 set row by row (`DISC`), because a drawn curve turns into a square at that size.
+- `Look.side` in `heroArt.ts` is for a wide body seen from the side; `carry` puts the weapon over the shoulder, drawn after
+  the coat and before the head. `lampAt` uses the same `reach`, so the light stays on the lantern.
+- `turning()` and `faceNow()` in `04b-figures.js`: 0.09 s of the front view between east and west. Draw a hero with
+  `faceNow()`; `G.dir` is still the way they aim.
+
+## 2026-12-26 — The label that stayed, and a hunt for errors
+
+- `#shout` was hidden only by the end of its animation. With "Less movement" (`body.still`) or `prefers-reduced-motion`
+  there is no animation, so it stayed. `shout()` now has a timer like `toast` and `intro`, and `noWords()` clears all four when a night starts or ends.
+- `calm` stops shake, sliding pictures, sparks and slow motion. Never use it for the steps, hops and breaths of a character.
+- `bun dev/hunt.ts [seconds]` plays pieces of nights in every place, on five screen sizes, two on a device and one with the setting for less movement,
+  with sound on, every page in both languages, and looks for errors, broken numbers, broken words and labels that stay.
 
 ## 2026-12-26 — Six enemies, smoother enemy movement, mott and attack facing
 

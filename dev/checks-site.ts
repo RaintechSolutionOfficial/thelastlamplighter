@@ -27,6 +27,7 @@ const jobs: Record<string, (b: B) => Promise<void>> = {
   },
   async phone(b) {
     await b.size(390, 800, 1, true); await b.go(at, 800); await until(b, `document.querySelector('#window iframe.on')`); await Bun.sleep(1500);
+    ok('the links in the top bar stand side by side', await b.run(`(()=>{const l=[...document.querySelectorAll('.modules a')].map(a=>a.getBoundingClientRect());return l.length>4&&l.every((r,i)=>!i||r.left>=l[i-1].right-.5)&&[...document.querySelectorAll('.modules a')].every(a=>a.scrollWidth<=a.clientWidth+1)})()`));
     ok('nothing is wider than a phone', await b.run(`document.documentElement.scrollWidth`) <= 390, await b.run(`document.documentElement.scrollWidth`));
     ok('buttons are big enough to touch', await b.run<string[]>(`[...document.querySelectorAll('a.btn,button:not([hidden])')].filter(e=>e.offsetHeight<44||e.offsetWidth<44).map(e=>e.outerHTML.slice(0,60))`).then(l => !l.length), await b.run(`[...document.querySelectorAll('a.btn,button:not([hidden])')].filter(e=>e.offsetHeight<44||e.offsetWidth<44).length`));
     for (const w of [320, 360, 601, 768, 961, 1009, 1161, 1920]) { await b.size(w, 800); await Bun.sleep(120); const out = await b.run<string[]>(`[...document.querySelectorAll('main *,footer *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&!e.closest('.off')&&(r.right>innerWidth+.5||r.left<0&&!e.closest('svg,.lamp'))}).map(e=>e.tagName+' '+(e.id||e.className.baseVal||e.className||e.dataset.hero||''))`); ok(`nothing sticks out at ${w}`, !out.length, out.slice(0, 4)); }
@@ -56,6 +57,11 @@ const jobs: Record<string, (b: B) => Promise<void>> = {
     await b.run(`(()=>{for(let i=0;i<60*60;i++){if(mode==='play')step(1/60);else if(crate1)chestStep(1/60);watchStep(1/60)}})()`); ok('an hour-long look does not stop it', await b.run(`['play','level','chest'].includes(mode)&&!!G`), await b.run('mode'));
     ok('neither one touched the real save', await b.run(`localStorage.getItem('lamplighter-v1')`) === real && await b.run(`localStorage.getItem('lamplighter-night')`) === night, [real?.length, night?.length]); await b.go(at + '/play', 1200); ok('and the real night is still there', await b.run(`!!savedNight()&&save.coins===123&&save.own.length===1`));
   },
+  async devlogs(b) {
+    await b.size(1100, 900); await b.go(at + '/devlogs', 1000);
+    ok('the newest devlog lies open, the others open with a press', await b.run(`(()=>{const l=[...document.querySelectorAll('.devlog')];if(l.length<5||!l[0].open||l[1].open)return false;l[1].querySelector('summary').click();return l[1].open})()`));
+    ok('every devlog picture is there', await b.run(`(async()=>{const l=[...document.images];for(const i of l)i.loading='eager';await Promise.all(l.map(i=>i.decode().catch(()=>0)));return l.length>3&&l.every(i=>i.naturalWidth)})()`));
+  },
   async offline(b) {
     await b.size(1100, 800); await b.go(at + '/play', 1500); ok('the worker is ready', await until(b, `navigator.serviceWorker.controller`)); ok('one visit is enough to keep the letters', await until(b, `(await (await caches.open('lamplighter-fonts')).keys()).some(r=>r.url.includes('css2'))`));
     const gone = async (v: boolean) => { await b.send('Network.emulateNetworkConditions', { offline: v, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); if (v && web) web.stop(true); }; await gone(true);
@@ -65,5 +71,5 @@ const jobs: Record<string, (b: B) => Promise<void>> = {
 };
 // The offline check takes the server down, so it goes last. The others run side by side.
 const go = async (k: string) => { const b = await edge(); try { await jobs[k]!(b); const l = b.log.filter(x => !(k === 'offline' && /ERR_|Failed to (load|fetch)/.test(x))); ok(k + ' has no errors', !l.length, l.slice(0, 4)); } catch (e) { bad.push(k + ' stopped: ' + (e as Error).message.slice(0, 400)); } finally { await b.close(); } };
-await Promise.all(['desktop', 'phone', 'iphone', 'calm', 'saves', 'plain'].map(go)); await go('offline'); web?.stop(true);
+await Promise.all(['desktop', 'phone', 'iphone', 'calm', 'saves', 'plain', 'devlogs'].map(go)); await go('offline'); web?.stop(true);
 console.log(`${n - bad.length} of ${n}${bad.length ? '\n' + bad.join('\n') : ''}`); process.exit(bad.length ? 1 : 0);

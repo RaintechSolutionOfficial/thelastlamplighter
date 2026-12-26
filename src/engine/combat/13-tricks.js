@@ -77,24 +77,24 @@ const ignite=(e,dmg,src)=>{if(!(e.burn>0)||dmg>=e.bd){e.bd=dmg;e.bs=src}e.burn=3
 const wave=(r,col)=>G.fx.push({k:'ring',x:G.x,y:G.y,r,t:.4,m:.4,col});
 
 function swept(a,full,R,s,top){ // after every swing of the pole
-  if(has('tip')){const d=st('ember').dmg*.6;used('tip');for(let j=full?0:-1;j<(full?5:2);j++)spark(G.x,G.y,full?a+j/5*TAU+rnd(.4):a+j*.25,d,'tip')}
+  if(has('tip')){const d=st('ember').blow*1.2;used('tip');for(let j=full?0:-1;j<(full?5:2);j++)spark(G.x,G.y,full?a+j/5*TAU+rnd(.4):a+j*.25,d,'tip')}
   if(has('swarm')){G.surge=.5;used('swarm')}
-  if(ready('fan',.35)){const g=st('glow'),r=135*g.area;wave(r,'#fff2b8');near(G.x,G.y,r,(e,dx,dy)=>hurt(e,g.dmg*1.1,'x:fan',dx,dy,80))}
-  if(has('stoke'))for(const z of G.zones)if(z.main&&(z.stoked||0)<3&&!(z.sAt>G.t)&&Math.hypot(z.x-G.x,z.y-G.y)<R+z.r){z.stoked=(z.stoked||0)+1;z.sAt=G.t+.35;z.t=Math.min(z.t+.7,z.m+1.5);z.r*=1.12;used('stoke');burst(z.x,z.y,8,'#ffb45c',200,300);near(z.x,z.y,z.r,e=>hurt(e,z.dmg*1.5,'x:stoke'))}
-  if(top&&ready('rod',.3)){const S=st('storm');after(.08,()=>bolt(top,S.dmg*.8,34*S.area,'x:rod'))}
+  if(ready('fan',.35)){const g=st('glow'),r=135*g.area;wave(r,'#fff2b8');near(G.x,G.y,r,(e,dx,dy)=>hurt(e,g.blow*.35,'x:fan',dx,dy,80))}
+  if(has('stoke'))for(const z of G.zones)if(z.main&&(z.stoked||0)<3&&!(z.sAt>G.t)&&Math.hypot(z.x-G.x,z.y-G.y)<R+z.r){z.stoked=(z.stoked||0)+1;z.sAt=G.t+.35;z.t=Math.min(z.t+.7,z.m+1.5);z.r*=1.12;used('stoke');burst(z.x,z.y,8,'#ffb45c',200,300);near(z.x,z.y,z.r,e=>hurt(e,z.dmg*2.3,'x:stoke'))}
+  if(top&&ready('rod',.3)){const S=st('storm');after(.08,()=>bolt(top,S.blow*1.9,34*S.area,'x:rod'))}
   if(has('reap'))for(const m of G.shots)if(m.k==='moon'&&m.src==='moon'&&m.back&&!m.re&&!(m.orb>0)&&Math.hypot(m.x-G.x,m.y-G.y)<R+20){m.re=1;m.back=false;m.sp=m.sp0;m.a=Math.atan2(m.y-G.y,m.x-G.x);m.t=3;m.hit.clear();used('reap')}
   if((G.mx||G.my)&&ready('wave',.1)){if(full)a=FACING[G.dir];G.shots.push({k:'wave',x:G.x,y:G.y,a,vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:30*s.area,dmg:s.dmg*.55,p:1e9,t:.75,hit:new Set(),src:'x:wave'})}}
 function struck(x,y){ // after every bolt from the storm jar
-  if(ready('match',.18)){const d=st('ember').dmg*.6,a=rnd(TAU);for(let i=0;i<4;i++)spark(x,y,a+i/4*TAU,d,'match')}
-  if(has('flash')){const z=inFire(x,y,1);if(z&&!(z.fAt>G.t)){z.fAt=G.t+.7;used('flash');boom(z.x,z.y,z.r*1.3,z.dmg*2,'x:flash')}}
+  if(ready('match',.18)){const d=st('ember').blow*1.2,a=rnd(TAU);for(let i=0;i<4;i++)spark(x,y,a+i/4*TAU,d,'match')}
+  if(has('flash')){const z=inFire(x,y,1);if(z&&!(z.fAt>G.t)){z.fAt=G.t+.7;used('flash');boom(z.x,z.y,z.r*1.3,z.dmg*3,'x:flash')}}
   if(has('ward')&&++G.bolts>=18&&!G.ward&&!(G.tc.ward>G.t)){G.bolts=0;G.ward=1;sfx('ward');burst(G.x,G.y,14,'#9fe8ff',160)}}
 function touched(e,x,y){ // a firefly burned something
-  if(ready('wings',.4))spark(x,y,Math.atan2(y-G.y,x-G.x),st('ember').dmg*.8,'wings');
-  if(has('sparks')&&++G.buzz%10===0){const S=st('storm');used('sparks');bolt(e,S.dmg*.8,34*S.area,'x:sparks')}
+  if(ready('wings',.4))spark(x,y,Math.atan2(y-G.y,x-G.x),st('ember').blow*1.6,'wings');
+  if(has('sparks')&&++G.buzz%10===0){const S=st('storm');used('sparks');bolt(e,S.blow*1.9,34*S.area,'x:sparks')}
   if(has('honey')&&++G.dew>=15&&ready('honey',1)){G.dew=0;heal(1);burst(G.x,G.y,3,'#8fc46a',90)}}
 function pulsed(w,s,R,inside){ // every pulse of the lantern glow
   w.beats=(w.beats||0)+1;
-  if(has('static')&&w.beats%4===0&&inside.length){const S=st('storm');used('static');bolt(pick(inside),S.dmg*.8,34*S.area,'x:static')}
+  if(has('static')&&w.beats%4===0&&inside.length){const S=st('storm');used('static');bolt(pick(inside),S.blow*1.9,34*S.area,'x:static')}
   if(has('thick')){const r=(R*1.3)**2;let n=0;for(const b of G.bad)if(b.t>0&&n<2&&(b.x-G.x)**2+(b.y-G.y)**2<r){b.t=0;n++;used('thick');burst(b.x,b.y,5,'#ff6fa8',110)}}
   if(has('focal')){const e=closest(1)[0];if(e&&Math.hypot(e.x-G.x,e.y-G.y)<290){used('focal');G.fx.push({k:'beam',x:e.x,y:e.y,t:.16,m:.16});hurt(e,s.dmg*4,'x:focal',e.x-G.x,e.y-G.y,30)}}}
 function moonStep(s,dt){
@@ -102,28 +102,28 @@ function moonStep(s,dt){
   else if(s.hov>0){s.hov-=dt;if((s.hc-=dt)<=0){s.hc=.3;s.hit.clear()}}
   else{s.sp-=900*dt;
     if(s.sp<0){if(!s.back){s.back=true;s.hit.clear();if(s.deep){s.deep=0;s.dmg*=1.5}if(s.src==='moon'){
-          if(has('forge')&&!s.forged){s.forged=1;used('forge');for(let j=-2;j<3;j++)spark(s.x,s.y,s.a+j*.3,st('ember').dmg*.4,'forge')}
+          if(has('forge')&&!s.forged){s.forged=1;used('forge');for(let j=-2;j<3;j++)spark(s.x,s.y,s.a+j*.3,st('ember').blow*.85,'forge')}
           if(has('hang')&&!s.hung){s.hung=1;s.hov=.65;s.hc=.3;s.t+=.65;used('hang');return}}}
       const dx=G.x-s.x,dy=G.y-s.y,d=Math.hypot(dx,dy)||1,v=Math.min(620,-s.sp+120);s.x+=dx/d*v*dt;s.y+=dy/d*v*dt;
       if(d<22){s.t=0;if(s.src==='moon'){if(s.cut4?.size>=4&&ready('blood',.5)){heal(1);burst(G.x,G.y,4,'#ff6258',90)}
           if(has('halo')&&!s.orbed){s.orbed=1;s.orb=1.4;s.oa=Math.atan2(s.y-G.y,s.x-G.x);s.hc=0;s.dmg*=.45;s.t=1;used('halo')}}}}
     else{s.x+=Math.cos(s.a)*s.sp*dt;s.y+=Math.sin(s.a)*s.sp*dt}}
   if(s.src!=='moon')return;
-  if(has('torch')){if(s.lit===undefined&&inFire(s.x,s.y,1,1.35)){s.lit=.6;s.lt=0;used('torch')}if(s.lit>0){s.lit-=dt;if((s.lt-=dt)<=0){s.lt=.2;const F=st('flask');fire(s.x,s.y,30*F.area,F.dmg*.7,1.4,'x:torch')}}}
-  if(has('escort')){const d=st('ring').dmg*.7;for(const[x,y]of escorts(s))near(x,y,11,e=>{if(G.t-(e.eAt||0)>.35){e.eAt=G.t;used('escort');hurt(e,d,'x:escort',s.vx,s.vy,40)}})}}
+  if(has('torch')){if(s.lit===undefined&&inFire(s.x,s.y,1,1.35)){s.lit=.6;s.lt=0;used('torch')}if(s.lit>0){s.lit-=dt;if((s.lt-=dt)<=0){s.lt=.2;const F=st('flask');fire(s.x,s.y,30*F.area,F.blow*.34,1.4,'x:torch')}}}
+  if(has('escort')){const d=st('ring').blow*.15;for(const[x,y]of escorts(s))near(x,y,11,e=>{if(G.t-(e.eAt||0)>.35){e.eAt=G.t;used('escort');hurt(e,d,'x:escort',s.vx,s.vy,40)}})}}
 const pairAt=(x,y,r,a)=>[0,Math.PI].map(o=>[x+Math.cos(a+o)*r,y+Math.sin(a+o)*r]);
 const escorts=s=>pairAt(s.x,s.y,s.r+16,G.t*9),strays=z=>pairAt(z.x,z.y,z.r*1.12,G.t*3.4+z.m);
 function trickStep(dt,moving){
   for(const k of['surge','oil','hatch','quick'])G[k]=Math.max(0,G[k]-dt);
   if(moving&&has('slip')){G.slip+=dt*2;used('slip')}
   if(has('lampoil')&&inFire(G.x,G.y,0,1.6)){G.oil=.3;used('lampoil')}
-  if(moving&&ready('prints',.28)&&G.zones.length<44)G.zones.push({x:G.x,y:G.y+14,r:26*G.area,r0:26,dmg:st('glow').dmg,t:2,m:2,tick:.15,src:'x:prints',pale:1});
-  if(has('beat')&&ready('beat',G.hp<G.max/2?2.2:4)){const g=st('glow'),r=165*g.area;wave(r,'#ff8a80');sfx('heart',.3);near(G.x,G.y,r,(e,dx,dy)=>hurt(e,g.dmg*3.5,'x:beat',dx,dy,330))}
+  if(moving&&ready('prints',.28)&&G.zones.length<44)G.zones.push({x:G.x,y:G.y+14,r:26*G.area,r0:26,dmg:st('glow').blow*.3,t:2,m:2,tick:.15,src:'x:prints',pale:1});
+  if(has('beat')&&ready('beat',G.hp<G.max/2?2.2:4)){const g=st('glow'),r=165*g.area;wave(r,'#ff8a80');sfx('heart',.3);near(G.x,G.y,r,(e,dx,dy)=>hurt(e,g.blow*1.05,'x:beat',dx,dy,330))}
   if(has('breath')&&G.hp<G.max*.35){heal(2*dt);used('breath')}
   if(has('weather')&&G.foes.length&&ready('weather',14)){const S=st('storm'),F=st('flask'),t=G.foes.filter(e=>!e.dead&&seen(e));sfx('bomb');
-    for(let i=0;i<9;i++)after(i*.09,()=>{const e=t.length&&Math.random()<.8?pick(t):{x:G.x+rnd(AW*.8,-AW*.8),y:G.y+rnd(AH*.8,-AH*.8),r:14},x=e.x,y=e.y;bolt(e,S.dmg*1.2,46*S.area,'x:weather');fire(x,y,34*F.area,F.dmg*.8,2,'x:weather')})}
-  if(has('sky')&&G.foes.length&&ready('sky',11)){const d=st('ring').dmg*2;sfx('lure');wave(120,'#9fe8ff');for(let i=0;i<16;i++)after(i*.04,()=>{const a=i/16*TAU*2;G.shots.push({k:'star',x:G.x,y:G.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,w:1.5,r:10*G.area,dmg:d,p:5,t:1.8,hit:new Set(),src:'x:sky'})})}
-  if(has('hold')&&G.hp<G.max*.4&&ready('hold',30)){const P=st('pole');G.fx.push({k:'sweep',a:0,full:true,r:270,t:.4,m:.4});G.inv=Math.max(G.inv,1.2);G.shake=.4;sfx('swing');sfx('land');say('Hold the road.');near(G.x,G.y,270,(e,dx,dy)=>hurt(e,P.dmg*3,'x:hold',dx,dy,800))}}
+    for(let i=0;i<9;i++)after(i*.09,()=>{const e=t.length&&Math.random()<.8?pick(t):{x:G.x+rnd(AW*.8,-AW*.8),y:G.y+rnd(AH*.8,-AH*.8),r:14},x=e.x,y=e.y;bolt(e,S.blow*2.9,46*S.area,'x:weather');fire(x,y,34*F.area,F.blow*.4,2,'x:weather')})}
+  if(has('sky')&&G.foes.length&&ready('sky',11)){const d=st('ring').blow*.45;sfx('lure');wave(120,'#9fe8ff');for(let i=0;i<16;i++)after(i*.04,()=>{const a=i/16*TAU*2;G.shots.push({k:'star',x:G.x,y:G.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,w:1.5,r:10*G.area,dmg:d,p:5,t:1.8,hit:new Set(),src:'x:sky'})})}
+  if(has('hold')&&G.hp<G.max*.4&&ready('hold',30)){const P=st('pole');G.fx.push({k:'sweep',a:0,full:true,r:270,t:.4,m:.4});G.inv=Math.max(G.inv,1.2);G.shake=.4;sfx('swing');sfx('land');say('Hold the road.');near(G.x,G.y,270,(e,dx,dy)=>hurt(e,P.blow*1.7,'x:hold',dx,dy,800))}}
 // Hits that a trick turns aside.
 function dodged(){if(Math.random()<(HEROES[G.hero].dodge||0)){G.inv=.45;puff(G.x,G.y+10,7);sfx('toss');return true}
   if(has('sidestep')&&Math.random()<(G.mx||G.my?.18:.08)){used('sidestep');G.inv=.45;puff(G.x,G.y+10,7);sfx('toss');return true}

@@ -1,4 +1,4 @@
-/** Takes the pictures for the front page from the game itself: bun dev/shoot.ts (build first) */
+/** Takes the pictures for the front page from the game itself: bun dev/shoot.ts (build first), or only the title: bun dev/shoot.ts title */
 import { mkdir } from 'node:fs/promises';
 import { appIcon, LOGO } from '../src/web/logo.ts';
 import { edge } from './edge.ts';
@@ -15,6 +15,7 @@ const art = await b.run<Record<string, string>>(`Object.fromEntries([...HERO_IDS
 await Bun.write('src/web/art.json', JSON.stringify(art, null, 1) + '\n');
 await b.run(`$('#about').remove();1`); await Bun.sleep(400); await b.shot(out + 'title.webp');
 await b.size(1200, 630); await Bun.sleep(900); await b.shot(out + 'share.jpg');
+if (process.argv[2] === 'title') { await b.close(); web.stop(true); process.exit(0); }
 // One real moment from each place.
 const who: Record<string, string> = { marsh: 'wren', town: 'bram', wood: 'posy', yard: 'morrow', ice: 'alder', shore: 'ines', vault: 'odile', cinder: 'tock', glass: 'sable', throne: 'corin' };
 // Plays `secs` seconds as fast as it can, then stops the clock. Every place gets a hidden window of its own, so they run side by side.

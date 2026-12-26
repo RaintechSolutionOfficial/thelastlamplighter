@@ -42,7 +42,8 @@ const canEvolve=w=>w.lv>=6&&!w.evo&&!!G.pas[WEAPONS[w.id].evo.need];
 function rollRarity(luck=0){let s=0;const w=RARITIES.map((r,i)=>{const v=RARITY[r].weight*(1+luck*i*.8);s+=v;return v});s*=Math.random();for(let i=0;i<w.length;i++)if((s-=w[i])<0)return RARITIES[i];return'common'}
 const luckNow=()=>(G.lucky||0)+Math.min(.5,G.t/1200);
 // A modification for one of the tools in hand.
-function modCard(r=rollRarity(luckNow()),w=pick(G.weps)){if(!w)return null;const m=pick(MOD_IDS.filter(m=>fits(w.id,m))),v=modValue(m,r),d=WEAPONS[w.id],q=RARITY[r];return{t:'m',id:w.id,mod:m,v,rar:r,ic:w.id+(w.evo?'*':''),name:`${MODS[m].name} ${(w.evo?d.evo.name:d.name).toLowerCase()}`,desc:MODS[m].text(v)[0].toUpperCase()+MODS[m].text(v).slice(1)+' for this tool',tag:q.name,g:q.col,wt:1.5}}
+const roomFor=(w,m)=>m!=='count'?9:TWIN_MOST-(w.mods?.count||0); // how much of it still goes in
+function modCard(r=rollRarity(luckNow()),w=pick(G.weps)){if(!w)return null;const m=pick(MOD_IDS.filter(m=>fits(w.id,m)&&roomFor(w,m)>0)),v=Math.min(modValue(m,r),roomFor(w,m)),d=WEAPONS[w.id],q=RARITY[r];return{t:'m',id:w.id,mod:m,v,rar:r,ic:w.id+(w.evo?'*':''),name:`${MODS[m].name} ${(w.evo?d.evo.name:d.name).toLowerCase()}`,desc:MODS[m].text(v)[0].toUpperCase()+MODS[m].text(v).slice(1)+' for this tool',tag:q.name,g:q.col,wt:1.5}}
 // The best combination a card would start.
 function starts2(c){if(c.t!=='w'&&c.t!=='p')return null;const have=G.weps.find(w=>w.id===c.id),tools=G.weps.map(w=>({id:w.id,lv:w.lv+(w===have&&!w.evo?1:0),evo:!!w.evo})),charms={...G.pas};if(c.t==='w'&&!have)tools.push({id:c.id,lv:first(c.id),evo:false});if(c.t==='p')charms[c.id]=(charms[c.id]||0)+1;
   const l=activeCombos(kitOf(G.hero,tools,charms)).filter(q=>!G.combo[q.id]&&q.tier!=='fitting');return l.length?[l[0],l.length]:null}
@@ -50,6 +51,11 @@ const grows=id=>G.weps.filter(w=>!w.evo&&WEAPONS[w.id].evo.need===id); // the to
 // "Ember at level 6 + Long wick = Comet", saying what you already have.
 function mix(id){const d=WEAPONS[id],n=d.evo.need,w=G?.weps.find(w=>w.id===id),l=w?.lv||0,p=G?.pas[n];
   if(d.from)return joinText(id);return`<small class="mix"><img src="${ICS[id]}" alt=""><span class="${l>5?'ok':''}">${d.name} at level six${G?l>5?' (done)':l?` (now ${l})`:'':''}</span><i>+</i><img src="${ICS[n]}" alt=""><span class="${p?'ok':''}">${PASSIVES[n].name}${p?' (carried)':''}</span><i>=</i><b>${d.evo.name}</b></small>`}
+const listed=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'';
+// Seconds as they are said: whole ones from ten up, otherwise to the tenth.
+// How long a round really takes: some tools add a breath or a turn of their own to the wait.
+const lasts=(id,s,lv)=>id==='hand'?s.cd/s.spd:id==='pipe'?s.cd+.28*(lv>2?7:5):id==='threshing'?3:s.cd;
+const secs=s=>`${s<9.95?+s.toFixed(1):Math.round(s)}s`;
 const powers=(id,l)=>[3,5].filter(n=>l>=n).map(n=>WEAPONS[id].perks[n]).join('. ');
 const upText=(id,u)=>{const t=Object.entries(u).map(([k,v])=>({dmg:`+${v} damage`,n:`+${v} ${WEAPONS[id].unit}`,cd:`${Math.round(v*100)}% faster`,area:`+${Math.round(v*100)}% area`,spd:id==='ring'||id==='kite'?'circles faster':'turns faster',pierce:id==='coil'?`leaps to ${v} more`:`passes through ${v} more`,dur:`lasts ${v}s longer`}[k])).join(', ');return (t?t+', ':'')+('cd' in u?'':'10% faster')}
 const MAXW=5,MAXP=5;
@@ -57,9 +63,9 @@ const MAXW=5,MAXP=5;
 const mates=id=>joinsOf(id).filter(f=>G.weps.some(w=>w.id===WEAPONS[f].from.find(k=>k!==id)));
 function newWeight(id,n){return(G.weps.length>2?.55:.8)*Math.min(1,11/n)*(mates(id).length?3.5:1)*(G.weps.some(w=>WEAPONS[w.id].el===WEAPONS[id].el)?1.5:1)}
 function pool(){const o=[],n=WEAPON_IDS.filter(id=>!held(id)).length;for(const id of[...WEAPON_IDS,...FUSION_IDS]){const w=G.weps.find(w=>w.id===id),d=WEAPONS[id];if(!w&&(d.from||held(id)))continue;
-    if(w?.evo){if((w.plus||0)<MORE)o.push({t:'w',id,ic:id+'*',name:d.evo.name,tag:'+'+((w.plus||0)+1),desc:'+12% damage, 3% faster',wt:1.2,g:GRADE[6],pip:pips((w.plus||0)+1,MORE,1)})}
+    if(w?.evo){if((w.plus||0)<MORE)o.push({t:'w',id,ic:id+'*',name:d.evo.name,tag:'+'+((w.plus||0)+1),desc:'+15% damage, 3% faster',wt:1.2,g:GRADE[6],pip:pips((w.plus||0)+1,MORE,1)})}
     else if(w?w.lv<6:G.weps.length<MAXW){const l=w?w.lv+1:first(id);o.push({t:'w',id,ic:id,name:d.name,tag:w?l>5?'Top level':'Level '+l:'New',desc:w?upText(id,d.ups[w.lv-1]):d.desc,perk:w&&d.perks[l],wt:w?1.7:newWeight(id,n),g:grade(l),pip:pips(l,6),mix:mix(id)+mates(id).slice(0,2).map(joinText).join('')})}}
-  for(const id in PASSIVES){const l=G.pas[id]||0,d=PASSIVES[id];if(l?l<d.max:Object.keys(G.pas).length<MAXP){const l1=grows(id);o.push({t:'p',id,ic:id,name:d.name,tag:l?'Level '+(l+1):'New',desc:d.desc,wt:(l?1.5:.7)*(l1.length&&!l?2.4:1),g:grade(l+1),pip:pips(l+1,d.max),mix:l1.slice(0,2).map(w=>mix(w.id)).join('')})}}
+  for(const id in PASSIVES){const l=G.pas[id]||0,d=PASSIVES[id];if(l?l<d.max:Object.keys(G.pas).length<MAXP){const l1=grows(id);const two=id==='twin'?G.weps.filter(w=>TWINS.includes(w.id)):0;o.push({t:'p',id,ic:id,name:d.name,tag:l?'Level '+(l+1):'New',desc:two?two.length?`One more each time from ${listed(two.map(w=>(w.evo?WEAPONS[w.id].evo:WEAPONS[w.id]).name))}`:'One more each time from tools that throw. You carry none yet':d.desc,wt:(l?1.5:.7)*(l1.length&&!l?2.4:1)*(two&&!two.length?.3:1),g:grade(l+1),pip:pips(l+1,d.max),mix:l1.slice(0,2).map(w=>mix(w.id)).join('')})}}
   if(G.lv>3&&G.weps.length)o.push(modCard());
   for(const c of o){c.done=completes(c);c.new=starts2(c);if(c.done.length)c.wt*=1.3}
   return o}

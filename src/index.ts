@@ -12,7 +12,7 @@ import { checkRun, readRun, RUN_KEY } from './services/run.ts';
 import { RARITIES } from './game/types/index.ts';
 import { COMBO, COMBOS, HERO_TOOL, REACTIONS, TIERS, activeCombos, comboMods, kitOf, needText } from './game/weapons/combos.ts';
 import { FUSION_IDS, joinable, joinsOf } from './game/weapons/fusions.ts';
-import { MODS, MOD_IDS, RARITY, addMods, fits, modText, modValue } from './game/weapons/mods.ts';
+import { MODS, MOD_IDS, RARITY, TWINS, TWIN_MOST, addMods, fits, modText, modValue, settle } from './game/weapons/mods.ts';
 import { CHARM_IDS, ELEMENTS, PASSIVES, WEAPONS, WEAPON_IDS } from './game/weapons/weapons.ts';
 import { SAVE_KEY, claim, mergeSaves, readSave } from './services/save.ts';
 import { toFilipino } from './services/language.ts';
@@ -22,7 +22,7 @@ import { cloudConfigured, cloudCreateEmail, cloudErrorText, cloudHint, cloudInit
 export const api = {
   ANIMS, HERO_H, HERO_W, HERO_X, HERO_Y, LOOKS, drawFigure: drawHero, lampAt, shapeP: P, shapeE: E, INK, canvas, dyed, flat, pix,
   HEROES, HERO_IDS, MOTT, MOTTS, RARITIES, COMBO, COMBOS, HERO_TOOL, REACTIONS, TIERS, activeCombos, comboMods, kitOf, needText, FUSION_IDS, joinable, joinsOf,
-  MODS, MOD_IDS, RARITY, addMods, fits, modText, modValue, CHARM_IDS, ELEMENTS, PASSIVES, WEAPONS, WEAPON_IDS,
+  MODS, MOD_IDS, RARITY, TWINS, TWIN_MOST, addMods, fits, modText, modValue, settle, CHARM_IDS, ELEMENTS, PASSIVES, WEAPONS, WEAPON_IDS,
   MOTT_H, MOTT_W, MOTT_X, MOTT_Y, drawMott,
   CODEX, CREDITS, ROAD_LINES, SHELVES, RUN_KEY, checkRun, readRun,
   BLESSINGS, EVENTS, MAPS, RELIC, RELICS, RITUAL_GLASS,

@@ -2,6 +2,52 @@
 export interface Devlog { readonly at: string; readonly title: string; readonly tag: string; readonly img?: string; readonly body: readonly string[] }
 export const DEVLOGS: readonly Devlog[] = [
   {
+    at: '2026-12-27T01:45:00', title: 'He noticed you', tag: 'The menu', img: 'roar',
+    body: [
+      'The first thing you see is new. The main menu used to be a plain list. Now one big button starts the night, or takes up the one you left, and six tiles show your lamplighters, Motts, weapons, maps, collections and your best night, with a bar for how much you have found.',
+      'Your lamplighter no longer has their back to you. They <b>face whoever that is in front of the moon</b>, lantern held out and weapon pointed, and all twelve do it in their own way.',
+      'And when you light the lantern, he answers. The lamplighter runs, the lamp goes out behind them, and he <b>roars</b>. If you have heard it often enough, any key or a touch takes you straight to the road.',
+    ],
+  },
+  {
+    at: '2026-12-27T00:50:00', title: 'Every creature, drawn again', tag: 'Creatures', img: 'foes',
+    body: [
+      'All fifty-two creatures and bosses have new drawings, and this time they were drawn to move. Each has eight poses for walking or flying, four for standing and breathing, and others for drawing back, striking and being hit. The toad king squashes flat before he leaps, the drowned knight lifts his sword over his shoulder, and the gravedigger brings his spade down on you.',
+      'They also get about the way they should. Feet keep pace with the road instead of sliding over it. Toads and mudlings only travel while they are in the air. Wings beat, and the body rises with them. The goblin darts in, stabs and runs off again, the wyvern circles, climbs and dives, and the archer has to stand still to draw his bow.',
+      'Most important on a crowded road: <b>you can see an attack coming</b>. Creatures draw back before they lunge, a troll only lifts his club over a ring on the ground, and arrows, hexes, slime and embers each have a shape of their own, with the same pink in them that has always meant danger.',
+    ],
+  },
+  {
+    at: '2026-12-27T00:45:00', title: 'Levels that take the whole night', tag: 'Balance', img: 'bosses',
+    body: [
+      'Levels came too quickly. After five minutes there was a new one every seven seconds, and good nights went past level seventy before the last boss had arrived. The first eight levels cost what they always did, because they decide whether you live. After that the price climbs, so that a strong night reaches <b>level 60 shortly before the ten minutes are up</b>.',
+      'Fewer levels would have made the end harsher, so the last boss hits less hard than he did: one touch no longer costs a hundred health. The night bot has played it through dozens of times, and it sees the morning a little more often than before, because attacks can now be seen coming.',
+      'And a small thing from the maps: <b>Set out</b> now sits at the bottom of the window, next to Done, where it stays in sight on a phone too.',
+    ],
+  },
+  {
+    at: '2026-12-26T23:50:00', title: 'Every weapon weighed again', tag: 'Weapons', img: 'town',
+    body: [
+      'Every weapon was measured in the game and set again. At level six the strongest did sixteen times the damage of the weakest; now it is less than three times. Weapons act more often and hit less hard, the longest wait is six seconds instead of fifteen, and size tapers off, so a giant stone no longer hides the whole road.',
+      'One more each time from the <b>Twin flame</b> now goes only to weapons that throw or call small things, such as the ember, the storm jar and the rooks. The others get something they can use.',
+      'It should also feel better to land a hit. Explosions burn, tear open and turn to smoke in real pixels, every element has a hit effect and a sound of its own, and there are thirty-two new weapon sounds.',
+    ],
+  },
+  {
+    at: '2026-12-26T20:55:00', title: 'Six new enemies and six mythic Motts', tag: 'Creatures', img: 'yard',
+    body: [
+      'New on the road: the <b>skeleton archer</b>, the <b>bog mage</b>, the <b>wyvern</b>, the <b>zombie</b>, the <b>goblin</b> and the <b>troll</b>. They keep their distance, come in packs, swoop or stamp, so standing still in a good spot works less often than it used to.',
+      'To make up for it, six mythic Motts are out there as well: Solace, Hex, Rift, Aegis, Grimoire and Eclipse. None of them is easy to find: they ask for twenty nights won, thirty bosses beaten, or a morning in the last places of the road.',
+    ],
+  },
+  {
+    at: '2026-12-26T19:35:00', title: 'The three legendary places are open', tag: 'Places', img: 'throne',
+    body: [
+      '<b>The Cinder Fen</b>, <b>the Glass Wastes</b> and <b>the Sunken Throne</b> can be walked now. Each has ground, creatures and traps of its own, three tasks for the night, and a hidden place to look for.',
+      'The way in is long on purpose. It starts with a win at the drowned observatory, fifteen minutes there and seven hidden places. The maps show what is still missing for each one, even while it is closed.',
+    ],
+  },
+  {
     at: '2026-12-26T18:30:00', title: 'Three legendary places are coming', tag: 'Roadmap', img: 'cinder',
     body: [
       'Beyond the drowned observatory the road does not end — it gets worse. <b>The Cinder Fen</b> is a village that burned down and kept burning: ember fields that hurt to stand in, ash vents that breathe fire, and ash falling like snow. <b>The Glass Wastes</b> are slippery and sharp in equal measure, a maze of shelves and pillars where the ground itself cuts. And at the end, <b>The Sunken Throne</b>: a cathedral with the sea inside it.',

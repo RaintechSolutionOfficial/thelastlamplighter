@@ -109,7 +109,7 @@ const opened=k=>goalsMet(MAPS[k].open,save.n)||(save.maps[k]?.best||0)>0;
 const opens=k=>MAPS[k].open.map(g=>goalState(g,save.n)).map(s=>s.text+(s.goal>1&&!s.done?` (${s.goal>=300?mmss(s.now):N(s.now)+' of '+N(s.goal)})`:'')).join('. ');
 const bossName=k=>(G&&P.names?.[k])||FOES[k].name;
 // Creatures wear the colours of the place.
-const spr=k=>P.dye?once('s-'+P.id+k,()=>{const el=k.endsWith('+'),b=el?k.slice(0,-1):k;return dyed(P.dye,()=>sprite(ART[b],el?1.7:BIG[b]||1))}):SPR[k];
+const spr=k=>P.dye?once('s-'+P.id+k,()=>{const el=k.endsWith('+'),b=el?k.slice(0,-1):k;return dyed(P.dye,()=>castOf(b,el))}):SPR[k];
 const ground0=()=>once('g-'+P.id,P.tile),yard0=()=>once('y-'+P.id,P.yard),slab=n=>once('r-'+P.id+n,()=>P.road.art(n));
 function prep(id){P=PLACES[id]||PLACES.marsh;LAND.clear();wayAt=-9;ground0();if(P.yard)yard0();if(P.road)for(let n=0;n<P.road.n;n++)slab(n);for(const a of[...P.kit,'shrine','menhir']){look(a);if(THINGS[a].home)look(a,1)}rubble(0);rubble(1);
   for(const k of P.flats)for(const r of SIZES[k])for(const s of[1,2,3])blobArt(k,r,s);const seen=new Set(P.waves.flatMap(w=>Object.keys(w)));for(const k of[...seen,'bat',P.ring,MINI_AT[P.id],...P.bosses.map(b=>b[1])])spr(k)}

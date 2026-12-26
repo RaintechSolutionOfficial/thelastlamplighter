@@ -146,7 +146,7 @@ const HERO_NAME: Readonly<Record<HeroId, string>> = { wren: 'Wren', bram: 'Bram'
 const scale = (m: Mods, k: number): Mods => { const o: Mods = {}; for (const i of MOD_IDS) { const v = m[i]; if (v) o[i] = Math.round(v * k * 1000) / 1000; } return o; };
 const WORDS: Readonly<Record<ModId, (v: number) => string>> = {
   damage: v => `+${pc(v)} damage`, speed: v => `${pc(v)} faster`, crit: v => `+${pc(v)} critical chance`, critDamage: v => `+${pc(v)} critical damage`, element: v => `+${pc(v)} elemental damage`,
-  count: v => `+${v} thrown`, pierce: v => `passes through ${v} more`, blast: v => `+${pc(v)} reach`, cooldown: v => `${pc(v)} less waiting`, leech: v => `heals ${pc(v)} of its damage`, chain: v => `${pc(v)} chance to leap`,
+  count: v => `+${v} thrown`, pierce: v => `passes through ${v} more`, blast: v => `+${pc(v)} reach`, cooldown: v => `${pc(v)} more often`, leech: v => `heals ${pc(v)} of its damage`, chain: v => `${pc(v)} chance to leap`,
 };
 const pc = (v: number): string => `${Math.round(v * 1000) / 10}%`;
 const say = (m: Mods): string => MOD_IDS.filter(k => m[k]).map(k => WORDS[k](m[k] as number)).join(', ');
