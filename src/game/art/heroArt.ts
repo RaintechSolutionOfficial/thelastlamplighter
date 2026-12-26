@@ -8,14 +8,14 @@ import { E, INK, P, TAU, at, limb, type Ctx } from './pixel.ts';
 export type Facing = 's' | 'n' | 'e';
 export type Anim = 'idle' | 'walk' | 'run' | 'attack' | 'cast' | 'hurt' | 'death' | 'victory';
 export const ANIMS: Readonly<Record<Anim, { frames: number; fps: number; loop: boolean }>> = {
-  idle: { frames: 6, fps: 5, loop: true },
-  walk: { frames: 6, fps: 10, loop: true },
-  run: { frames: 6, fps: 14, loop: true },
-  attack: { frames: 4, fps: 18, loop: false },
-  cast: { frames: 5, fps: 11, loop: false },
+  idle: { frames: 24, fps: 8, loop: true },
+  walk: { frames: 12, fps: 20, loop: true },
+  run: { frames: 12, fps: 28, loop: true },
+  attack: { frames: 8, fps: 36, loop: false },
+  cast: { frames: 10, fps: 22, loop: false },
   hurt: { frames: 2, fps: 9, loop: false },
-  death: { frames: 7, fps: 6, loop: false },
-  victory: { frames: 6, fps: 8, loop: true },
+  death: { frames: 14, fps: 12, loop: false },
+  victory: { frames: 12, fps: 16, loop: true },
 };
 
 /** Size of one hero frame, and where the feet are in it. */
@@ -30,17 +30,21 @@ interface Pose {
   sway: number; shut: boolean; lamp: boolean; slide: number; shout: boolean;
 }
 
+/** A value between the key poses in `l`, `t` poses along. */
+const between = (l: readonly number[], t: number): number => { const i = Math.min(l.length - 1, Math.floor(t)), a = l[i] ?? 0, b = l[Math.min(l.length - 1, i + 1)] ?? a; return a + (b - a) * (t - i); };
+
 export function poseAt(anim: Anim, frame: number): Pose {
   const n = ANIMS[anim].frames, f = Math.max(0, Math.min(n - 1, frame)), u = f / n, s = Math.sin(u * TAU), c = Math.cos(u * TAU);
   const p: Pose = { bob: 0, turn: 0, sx: 1, sy: 1, a: [0, 0], b: [0, 0], arm: .5, wep: .12, off: 1.3, sway: 0, shut: false, lamp: true, slide: 0, shout: false };
   switch (anim) {
-    case 'idle': p.bob = f > 2 ? 0 : 1; p.arm += f > 2 ? .06 : 0; p.off += f > 2 ? -.05 : .03; p.sway = f > 3 ? 1 : 0; break;
+    // two slow breaths, and a blink at the end of the second; the coat and the lantern follow a little late
+    case 'idle': { const w = u * 2 * TAU, late = Math.sin(w - .9); p.bob = .7 - Math.cos(w) * .7; p.arm += .05 - late * .06; p.off += late * .07; p.wep += late * .03; p.sway = .6 + late * .9; p.shut = f === 21 || f === 22; break; }
     case 'walk': p.a = [s * 3.6, Math.max(0, c) * 2.4]; p.b = [-s * 3.6, Math.max(0, -c) * 2.4]; p.bob = -Math.abs(c) * 1.2; p.arm = .5 - s * .35; p.off = 1.25 + s * .16; p.sway = 1.5 + s; p.wep = .16 + s * .08; break;
     case 'run': p.a = [s * 5.4, Math.max(0, c) * 4]; p.b = [-s * 5.4, Math.max(0, -c) * 4]; p.bob = -Math.abs(c) * 2.4; p.turn = .14; p.arm = .8 - s * .6; p.off = 1.4 + s * .22; p.sway = 4 + s; p.wep = .55; break;
-    case 'attack': { const k = f; p.arm = [2.7, 2.1, .95, .5][k] ?? .5; p.wep = [-.9, .35, 1.75, 1.2][k] ?? 0; p.turn = [-.12, .06, .17, .08][k] ?? 0; p.a = [[-1, 0, 3, 3][k] ?? 0, 0]; p.b = [-2, 0]; p.bob = [0, -1, 1, 1][k] ?? 0; p.sway = [0, 2, 4, 2][k] ?? 0; p.shout = k === 1 || k === 2; break; }
-    case 'cast': { const k = f; p.off = [1.4, 2.4, 2.9, 2.9, 1.6][k] ?? 1; p.arm = [.9, 1.5, 2.2, 2.2, 1][k] ?? 1; p.wep = [.1, -.2, -.4, -.4, 0][k] ?? 0; p.bob = [1, -1, -2, -2, 0][k] ?? 0; p.shut = k < 2; p.shout = k > 1 && k < 4; p.sway = [0, 2, 3, 4, 1][k] ?? 0; break; }
+    case 'attack': { const t = f / (n - 1) * 3, k = Math.round(t); p.arm = between([2.7, 2.1, .95, .5], t); p.wep = between([-.9, .35, 1.75, 1.2], t); p.turn = between([-.12, .06, .17, .08], t); p.a = [between([-1, 0, 3, 3], t), 0]; p.b = [-2, 0]; p.bob = between([0, -1, 1, 1], t); p.sway = between([0, 2, 4, 2], t); p.shout = k === 1 || k === 2; break; }
+    case 'cast': { const t = f / (n - 1) * 4, k = Math.round(t); p.off = between([1.4, 2.4, 2.9, 2.9, 1.6], t); p.arm = between([.9, 1.5, 2.2, 2.2, 1], t); p.wep = between([.1, -.2, -.4, -.4, 0], t); p.bob = between([1, -1, -2, -2, 0], t); p.shut = k < 2; p.shout = k > 1 && k < 4; p.sway = between([0, 2, 3, 4, 1], t); break; }
     case 'hurt': p.turn = f ? -.12 : -.24; p.arm = 1.2; p.off = 1.4; p.shut = true; p.a = [2, 0]; p.b = [-3, 0]; p.bob = f ? 0 : 1; p.sway = -2; break;
-    case 'death': { const k = f; p.shut = true; p.turn = [-.22, .1, .2, .75, 1.45, 1.52, 1.52][k] ?? 1.5; p.bob = [0, 3, 5, 3, 0, 0, 0][k] ?? 0; p.sy = [1, .92, .86, .95, 1, 1, 1][k] ?? 1; p.slide = [0, 0, 0, -6, -13, -14, -14][k] ?? 0; p.arm = [1.6, .8, .3, .2, .2, .1, .1][k] ?? 0; p.wep = [.6, .9, 1.4, 1.2, .2, .1, .1][k] ?? 0; p.off = [1.5, .7, .4, .6, .3, .2, .2][k] ?? 0; p.lamp = k < 5; p.shout = k === 0; break; }
+    case 'death': { const t = f / (n - 1) * 6, k = Math.round(t); p.shut = true; p.turn = between([-.22, .1, .2, .75, 1.45, 1.52, 1.52], t); p.bob = between([0, 3, 5, 3, 0, 0, 0], t); p.sy = between([1, .92, .86, .95, 1, 1, 1], t); p.slide = between([0, 0, 0, -6, -13, -14, -14], t); p.arm = between([1.6, .8, .3, .2, .2, .1, .1], t); p.wep = between([.6, .9, 1.4, 1.2, .2, .1, .1], t); p.off = between([1.5, .7, .4, .6, .3, .2, .2], t); p.lamp = k < 5; p.shout = k === 0; break; }
     case 'victory': p.off = 2.95; p.arm = 2.5 + s * .25; p.wep = -.5 + s * .3; p.bob = -Math.max(0, s) * 4; p.a = [1, Math.max(0, s) * 1.5]; p.b = [-1, Math.max(0, s) * 1.5]; p.sway = 2 + c * 2; p.shout = true; break;
   }
   return p;

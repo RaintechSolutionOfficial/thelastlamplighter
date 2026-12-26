@@ -33,17 +33,18 @@ function palStep(dt){const m=MOTT.get(save.mott);if(!m)return;const p=G.pal||(G.
     p.x+=p.vx*dt; p.y+=p.vy*dt;
     p.spd+=(spd-p.spd)*(1-Math.exp(-8*dt));
     if(Math.abs(p.vx)>6)p.f=p.vx>0?1:-1; else if(moving&&Math.abs(G.mx||0)>.05)p.f=(G.mx||0)>0?1:-1;
-    p.mv+=p.spd*dt*0.035;
+    p.mv+=Math.min(3.4,p.spd*.022)*dt; // one for every hop
   }
   const aimLean=clamp(p.vx/220,-1,1); p.lean+=(aimLean-p.lean)*(1-Math.exp(-8*dt));
   if(p.spd<12)p.bob+=(0-p.bob)*(1-Math.exp(-6*dt)); else p.bob=p.mv;
   if(p.help>0)p.help-=dt;if(m.every&&(p.t-=dt)<=0){p.t=HELPS[m.help](p)===false?.6:m.every;if(p.t===m.every)p.help=.5}}
 function palDraw(){const p=G.pal,m=MOTT.get(save.mott);if(!p||!m||G.room&&!p)return;const moving=(p.spd||0)>12;
-  const f=p.help>0?2:moving?((p.mv*7|0)%2):(clock*.4+p.x*.01)%1<.05?3:0;
+  const f=p.help>0?2:moving?((p.mv|0)%2):(clock*.4+p.x*.01)%1<.05?3:0;
+  const up=Math.abs(Math.sin(p.mv*Math.PI)),breath=Math.sin(clock*2.7);
   const flyBody=m.look.body==='ghost'||m.look.body==='star'||m.look.body==='mask';
-  const hop=calm?0:moving?Math.abs(Math.sin(p.mv*11))*Math.min(7,2+(p.spd||0)*.03):Math.abs(Math.sin(clock*2.4))*2;
+  const hop=calm?0:moving?up*Math.min(10,4+(p.spd||0)*.04):0;
   const fly=flyBody?8+Math.sin(clock*3)*3:0;
-  const squish=moving?1+Math.min(.08,(p.spd||0)*.0004):1;
+  const squish=calm?1:moving?1.1-up*.17:1-breath*.035; // flat as it lands, long as it leaps, and breathing while it waits
   const im=mottPic(m.id,f);
   X.globalAlpha=.35;oval(p.x,p.y+14,13-Math.min(3,hop*.25),5,'#06161a');X.globalAlpha=1;
   const x=R(p.x),y=R(p.y+16-hop-fly);

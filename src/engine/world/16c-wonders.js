@@ -16,6 +16,15 @@ const siteOf=type=>[...G.sites.values()].filter(s=>s.type===type);
 const note1=(k,n=1)=>{G.cnt[k]=(G.cnt[k]||0)+n};
 function noteDown(e){if(e.t==='kill'){note1('kill:'+e.kind);if(e.elite)note1('elite')}else note1(e.t)}
 const FEW={shrine:1,ritual:1,secret:1}; // a night has only so many of these, so earlier ones count for a later task
+// How to do each kind of task, in the maps, the pause screen and beside the list during a night.
+const HOWTO={lamp:'Walk up to a dark street lamp to light it',shrine:'Stand still beside a shrine until it answers',barrel:'Walk into barrels, crates and jars to break them',salvage:'Pick up the pale blue pieces. Lamps and elite creatures leave them, and some barrels',elite:'They are larger, with a coloured ring at their feet',miniboss:'One comes after about four and a half minutes, and another every three and a half'};
+function taskHow(map,t){if(HOWTO[t.count])return HOWTO[t.count];const k=t.count.slice(5),n=PLACES[map].waves.findIndex(w=>w[k]);return(n>0?`They come from minute ${n} on`:'They are out from the start')+(FOES[k].fuse?'. Only the ones you stop before they burst count':'')}
+const TASKGIFT=['a big healing light and coins','a chest','a golden chest']; // what each of the three leaves
+// The three tasks of a night: what is done, what is wanted now, and what comes after.
+const taskList=()=>MAPS[G.map].tasks.map((t,i)=>({t,i,is:i<G.task?'done':i===G.task?'now':'next',n:i<G.task?t.goal:i===G.task?Math.floor(taskDone()):0}));
+// What this night can still open: the place, how far along, and how far it has to go.
+const HIDDEN=()=>!save.n['secret.'+MAPS[G.map].secret.id];
+function gateNow(){for(const k of ROUTE){if(opened(k))continue;for(const g of MAPS[k].open)if(g.stat==='best.'+G.map&&(save.n[g.stat]||0)<g.goal)return{k,goal:g.goal,only:MAPS[k].open.length<2}}return null}
 const taskNow=()=>MAPS[G.map].tasks[G.task];
 const taskDone=()=>{const t=taskNow();return t?Math.min(t.goal,(G.cnt[t.count]||0)-(G.from||0)):0};
 function taskStep(){const t=taskNow();if(!t||G.t<G.taskAt||taskDone()<t.goal)return;tell({t:'objective',id:t.id});G.task++;G.taskAt=G.t+6;const n=taskNow();G.from=n&&!FEW[n.count]?G.cnt[n.count]||0:0;
@@ -102,5 +111,5 @@ const TROUBLE={
 function troubleStep(dt){for(const b of G.bad)if(b.wisp){const dx=G.x-b.x,dy=G.y-b.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,dt*1.6);b.vx+=(dx/l*b.wisp-b.vx)*k;b.vy+=(dy/l*b.wisp-b.vy)*k}
   for(const f of G.fx)if(f.k==='cart'){const q=(1-f.t/f.m)*f.len,x=f.x+Math.cos(f.a)*q,y=f.y+Math.sin(f.a)*q;near(x,y,34,(e,dx,dy)=>{if(f.hit.has(e))return;f.hit.add(e);hurt(e,60*hpScale(G.t),'x:trouble',Math.cos(f.a),Math.sin(f.a),600)});if(!f.hit.has(G)&&Math.hypot(G.x-x,G.y-y)<38){f.hit.add(G);strike(f.dmg)}}
   if(G.arena||G.t<G.trAt)return;const T=MAPS[P.id].trouble;if(!G.trSaid){G.trSaid=1;toast(T.text)}G.trAt=G.t+rnd(19,13)-Math.min(5,G.t/120);TROUBLE[T.id](13*harsh(P.dmg)*grim().dmg*(1+G.t/60*HARD.dmg+(G.t/60)**2*HARD.late))}
-function wonderStep(dt){const b=G.bless;if(b&&(b.t-=dt)<=0){G.bless=null;G.vigil=0;stats()}siteStep(dt);if(mode!=='play'||G.room)return;happenStep(dt);troubleStep(dt);taskStep()}
+function wonderStep(dt){const b=G.bless;if(b&&(b.t-=dt)<=0){G.bless=null;G.vigil=0;stats()}siteStep(dt);if(mode!=='play'||G.room)return;happenStep(dt);troubleStep(dt);taskStep();waspStep(dt)}
 

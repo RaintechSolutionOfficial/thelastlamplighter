@@ -5,6 +5,37 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### New: closed places show their missions
+- The maps list the missions of places that are still closed, below what opens them and how far you are,
+  with a button to the place you have to walk first.
+- During a night, the to-do list shows how long you still have to last to open the next place.
+
+### New: guides for what is hard to find
+- The wasp now leads to shrines from anywhere, and to lamps, barrels and glass from much further away.
+- A fairy leads to the hidden place once the tasks are done, a shrine has marked it, or you are close, and
+  then to the summoning circle when you carry enough glass. Both are marked on the small map.
+
+### Smoother movement
+- Heroes ease into a walk and out of it, lean into a run and rock back when they stop. Walking and running
+  have twice as many drawings, and standing still is a slow breath with a blink.
+- Creatures turn in a curve, hop and squash with each step, and have five poses instead of three.
+- Motts hop at a natural pace, which used to be far too fast, stretch as they leap and breathe while they wait.
+- The hero no longer shivers by a pixel while the road goes by.
+
+### New: the to-do list is always in sight
+- All three tasks of the night show under your weapons: done ones are ticked, the current one shows its
+  count and how to do it, and the next ones are listed. Phones held sideways and very narrow ones show
+  the current task only.
+- The maps and the pause screen list all three as well, with how to do each and what it leaves.
+- The descriptions now say what really counts: "large ones" were elite creatures in most places but
+  mini-bosses in the Glass Wastes, and creatures are called by the names they have in the collections.
+- The small map marks what the wasp is leading you to.
+
+### New: a lamp wasp shows the way to the task
+- When something the current task asks for is close by (an unlit lamp, a shrine, a barrel, lamp glass
+  or the right creature), a glowing wasp flies ahead of you towards it and circles over it once you
+  are there. It leaves when the task is done. It is harmless, and nothing can hit it.
+
 ### Fixed: the game did not start, and three places froze
 - The game stopped before its first screen, because of a mistake in the drawing of the goblin.
 - The Cinder Fen, the Glass Wastes and the Sunken Throne froze as soon as sound was running. They

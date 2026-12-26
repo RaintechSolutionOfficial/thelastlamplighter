@@ -14,6 +14,29 @@ firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
 
+## 2026-12-26 — Closed maps, the fairy, smoother movement
+
+- `atlas()` builds the mission list once, as `todo(heading)`, for open and closed places. `gateNow()` feeds the night list.
+- `guide(kind, …)` in `16e-wasp.js` moves both guides; `GUIDES` holds their words and distance, `fairyFind` what she knows.
+- `ANIMS` in `heroArt.ts` has more frames at the same length of movement; key poses are joined by `between`. Never write
+  a frame count elsewhere: use `ANIMS[…].frames`. `lean(dt)` in `04b-figures.js` holds the two springs (`G.lean`, `G.puff`).
+- `walked()` eases `G.vx/vy`, so a check that measures speed has to walk for a moment first. `turn()` does it for creatures.
+- `sprite()` draws each pose when first wanted. `dev/checks-fluid.js` guards all of this.
+
+## 2026-12-26 — The to-do list
+
+- `taskList()`, `taskHow(map, task)`, `HOWTO` and `TASKGIFT` in `src/engine/world/16c-wonders.js` feed the night screen
+  (`hudGoal`, `#todo`), the pause screen and the maps. A new `count` needs a line in `HOWTO`, or is `kill:<creature>`.
+- The minute in a creature's hint comes from the place's `waves`, so it follows them when they change.
+
+## 2026-12-26 — The guiding wasp
+
+- `src/engine/world/16e-wasp.js`: `waspFind(count)` finds the closest target for a task's `count` within
+  `WASP.near` (900), `waspStep` runs at the end of `wonderStep`, `waspDraw` in `wonderSky`. State is in `G.wasp`.
+- A new kind of task `count` needs a line in `waspFind`: `checks-wonders.js` goes through every task of
+  every place and fails without one.
+- `save.n.wasp` remembers that the wasp has been introduced. No wasp in a hidden room or a ring of fire.
+
 ## 2026-12-26 — Start-up crash, frozen places, lost positions
 
 - `goblin()` (`render/04a-beasts.js`) used an undefined `h`. Sprites are drawn while the script loads,

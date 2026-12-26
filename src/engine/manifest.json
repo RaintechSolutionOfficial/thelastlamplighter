@@ -25,6 +25,7 @@
   "world/16b-rites.js",
   "world/16c-wonders.js",
   "world/16d-motts.js",
+  "world/16e-wasp.js",
   "run/17-tick.js",
   "render/18-picture.js",
   "render/18b-wonders.js",

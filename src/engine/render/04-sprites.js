@@ -7,7 +7,7 @@ const ART={
     P2(c,'M-1 -9Q-4 -16 -8 -16M1 -9Q4 -16 8 -16',0,a,1.6);El(c,0,0,4,9,'#6a4d8c',INK);eyes(c,0,-6,2.4,2.2)},
   mud(c,f){const h=4*f;P2(c,`M-17 14Q-19 ${-2+h} -8 ${-12+h}Q0 ${-17+h} 9 ${-11+h}Q19 ${-2+h} 17 14Q9 11 4 15Q-3 10 -8 15Q-13 11 -17 14Z`,'#c79374',INK);
     P2(c,`M-15 11Q-16 ${-2+h} -7 ${-10+h}Q-10 2 -8 12Z`,'#94614f');El(c,6,-7+h,4,2,'#e8c0a0',0,0,.4);eyes(c,2,-1+h,5.5,3.6);P2(c,`M-2 ${7+h}Q3 ${4+h} 8 ${7+h}`,0,INK,2)},
-  bat(c,f){for(const s of[-1,1]){c.save();c.scale(s,1);P2(c,['M3 0Q9 -14 21 -13Q17 -6 21 -1Q13 -2 11 4Q7 2 3 5Z','M3 -1Q12 -7 23 -4Q18 0 21 5Q13 1 10 5Q6 3 3 5Z','M3 0Q10 12 20 10Q15 4 19 -1Q11 -5 3 -3Z'][f*2],'#a86fc4',INK);c.restore()}
+  bat(c,f){f=Math.round(f*2)/2;for(const s of[-1,1]){c.save();c.scale(s,1);P2(c,['M3 0Q9 -14 21 -13Q17 -6 21 -1Q13 -2 11 4Q7 2 3 5Z','M3 -1Q12 -7 23 -4Q18 0 21 5Q13 1 10 5Q6 3 3 5Z','M3 0Q10 12 20 10Q15 4 19 -1Q11 -5 3 -3Z'][f*2],'#a86fc4',INK);c.restore()}
     P2(c,'M-7 -6L-6 -14L-1 -8L1 -8L6 -14L7 -6Q8 7 0 8Q-8 7 -7 -6Z','#7f4b9e',INK);eyes(c,0,-2,3,2.3,'#ffdf94');P2(c,'M-2 4L-1 7L0 4L1 7L2 4','#fff')},
   hollow(c,f){const k=4*f-2;P2(c,`M-12 15Q-15 -6 -8 -14Q0 -22 8 -14Q15 -6 12 15L${7+k} 10L${3+k} 17L${-2+k} 11L${-7+k} 17Z`,'#e6ecdf',INK);
     P2(c,'M-11 12Q-13 -6 -6 -13Q-9 0 -7 13Z','#a9bdb8');El(c,-3,-6,3,4.5,INK);El(c,5,-6,3,4.5,INK);El(c,1,4,3,2.5+1.5*f,INK)},
@@ -33,11 +33,12 @@ const ART={
     El(c,0,-5,6,5,'#120b16');El(c,-2.4,-4,1.4,1.4,'#ff6258');El(c,2.4,-4,1.4,1.4,'#ff6258');
     P2(c,'M-10 -7Q-4 -12 -1 -22H1Q4 -12 10 -7Q0 -4 -10 -7Z','#c9a45c',INK,1.4);P2(c,'M-8 -8Q-3 -12 -1 -21Q-2 -12 -3 -7Z','#8b6a38')}
 };
-const SEQ=[0,1,2,1],BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function sprite(fn,k=1,poses=[0,.5,1]){ // frames, white copies for hits, and four steps of crumbling away
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function sprite(fn,k=1,poses=[0,.25,.5,.75,1]){ // frames, white copies for hits, and four steps of crumbling away
   const p=2*Math.ceil(15*k),o={s:p*2,n:[],f:[],d:[]};
-  for(const f of poses){const a=pix(p,p,.5*k,p/2,p/2,c=>fn(c,f)),b=canvas(p),d=b.getContext('2d');d.drawImage(a,0,0);d.globalCompositeOperation='source-in';d.fillStyle='#fff';d.fillRect(0,0,p,p);o.n.push(a);o.f.push(b)}
-  for(let i=1;i<5;i++){const a=canvas(p),c=a.getContext('2d');c.drawImage(o.n[0],0,0);for(let y=0;y<p;y++)for(let x=0;x<p;x++)if((BAYER[(y&3)*4+(x&3)]+1)/17<i/4.6+(.5-y/p)*.5)c.clearRect(x,y,1,1);o.d.push(a)}
+  // each is drawn when it is first wanted, because all of them together would hold up the start
+  poses.forEach((f,i)=>{later(o.n,i,()=>pix(p,p,.5*k,p/2,p/2,c=>fn(c,f)));later(o.f,i,()=>flat(o.n[i],'#fff'))});
+  for(let i=0;i<4;i++)later(o.d,i,()=>{const a=canvas(p),c=a.getContext('2d');c.drawImage(o.n[0],0,0);for(let y=0;y<p;y++)for(let x=0;x<p;x++)if((BAYER[(y&3)*4+(x&3)]+1)/17<(i+1)/4.6+(.5-y/p)*.5)c.clearRect(x,y,1,1);return a});
   return o}
 // Lights fall off in flat steps, like the rest of the art.
 function glow(col,top,steps){const n=128,a=canvas(n),c=a.getContext('2d');for(let i=1;i<=steps;i++){const r=n/2*(1-(i-1)/steps);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.beginPath();for(let y=-r;y<r;y++){const h=Math.round(Math.sqrt(r*r-(y+.5)**2));c.rect(n/2-h,n/2+Math.round(y),h*2,1)}c.fill();c.globalCompositeOperation='source-over';c.globalAlpha=top*i/steps;c.fillStyle=col;c.fill()}return a}

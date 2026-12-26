@@ -78,6 +78,8 @@ const SFX={
   spit:p=>{note(330,.1,{v:.11,to:720,type:'sine',pan:p});hiss(.06,{v:.05,f:1500,pan:p})},
   lamp:()=>{hiss(.35,{v:.15,f:300,to:1800,a:.05});run([7,12,16,19],.07,.5,{v:.055,rv:.6})},
   food:()=>run([0,4,7],.06,.2,{v:.07,type:'sine'}),
+  wasp:p=>{for(let i=0;i<3;i++)note(rnd(235,215),.16,{v:.035,to:rnd(290,260),type:'sawtooth',lp:1400,a:.03,at:i*.17,pan:p})},
+  fairy:()=>run([19,24,28,31],.07,.4,{v:.03,type:'sine',rv:.6}),
   lure:()=>run([12,14,16,19,21,24,26],.035,.25,{v:.04,type:'sine',rv:.5}),
   bomb:()=>{SFX.boom(0);note(60,1,{v:.3,to:24,type:'sine'});hiss(1.1,{v:.24,f:900,to:60,type:'lowpass',rv:.6})},
   level:()=>{run([3,7,10,15],.065,.35,{v:.075,rv:.45});hiss(.5,{v:.07,f:1200,to:6500,a:.25})},

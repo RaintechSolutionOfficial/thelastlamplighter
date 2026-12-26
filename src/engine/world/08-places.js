@@ -170,7 +170,7 @@ const GAS=6.4,ventAt=v=>(G.t+v.ph)%GAS;
 function ventStep(dt){eachLand(VW/2+80,VH/2+80,c=>{for(const v of c.vents){const p=ventAt(v);if(p<4.6){v.lit=0;continue}if(p<5.6){if(Math.random()<dt*14)G.bits.push({x:v.x+rnd(26,-26),y:v.y+rnd(12,-12),vx:0,vy:rnd(-30,-70),g:0,t:.5,col:pick(P.ventCol?P.ventCol.slice(1):['#b4ff9a','#8fd0ff'])});continue}
   if(!v.lit){v.lit=1;sfx('gas',.1,v.x);near(v.x,v.y,60,(e,dx,dy)=>hurt(e,16*hpScale(G.t),'gas',dx,dy,140));if(Math.hypot(G.x-v.x,G.y+8-v.y)<62){strike(9);if(mode!=='play')return}}}})}
 function walked(mx,my,pace,dt){const g=G.gr=groundAt(G.x,G.y+14),v=pace*(PACE[g]||1);
-  if(g==='ice'||g==='shards'){const k=1-Math.exp(-2.3*dt);G.vx+=(mx*v*1.1-G.vx)*k;G.vy+=(my*v*1.1-G.vy)*k}else{G.vx=mx*v;G.vy=my*v}
+  if(g==='ice'||g==='shards'){const k=1-Math.exp(-2.3*dt);G.vx+=(mx*v*1.1-G.vx)*k;G.vy+=(my*v*1.1-G.vy)*k}else{const k=1-Math.exp(-(mx||my?17:22)*dt);G.vx=(G.vx||0)+(mx*v-(G.vx||0))*k;G.vy=(G.vy||0)+(my*v-(G.vy||0))*k;if(!mx&&!my&&Math.hypot(G.vx,G.vy)<4)G.vx=G.vy=0} // a moment to get going, and a shorter one to stop
   if((g==='thorn'||g==='ember'||g==='shards')&&(mx||my)){const dm=g==='ember'?4:g==='shards'?1.5:2.5;G.hp=Math.max(Math.min(G.hp,1),G.hp-dm*dt);if(Math.random()<dt*7)G.bits.push({x:G.x+rnd(10,-10),y:G.y+16,vx:rnd(50,-50),vy:rnd(-20,-70),g:260,t:.35,col:g==='ember'?'#ffb45c':g==='shards'?'#dfe9f2':pick(['#79bd7c','#ff6f7d'])})}
   G.x+=G.vx*dt;G.y+=G.vy*dt;G.bump=shove(G,12,11);if(G.bump){const n=G.vx*NX+G.vy*NY;if(n<0){G.vx-=n*NX;G.vy-=n*NY}G.wallX=NX;G.wallY=NY}}
 const STEPCOL={water:'#8fd6d3',snow:'#f4fafc',ice:'#dff4fb',road:'#8fa8a4',tar:'#5c4a72',mud:'#7f6650',thorn:'#5a9a5c',ember:'#ff9a4d',shards:'#e8f2fa'};

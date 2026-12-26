@@ -8,7 +8,8 @@ function wonderGround(){for(const s of G.sites.values()){if(Math.abs(s.x-G.x)>VW
   const a=G.arena;if(a){const n=54,k=Math.min(1,a.t*1.5);for(let i=0;i<n*k;i++){const b=i/n*TAU;put(FLAMES[0][(clock*9+i|0)%2],a.x+Math.cos(b)*a.r,a.y+Math.sin(b)*a.r*.8-8)}X.globalAlpha=.5;oval(a.x,a.y,a.r,a.r*.8,0,'#ff7a4d',2);X.globalAlpha=1}}
 // Over the dark, so they can be seen from far off.
 function wonderSky(){for(const s of G.sites.values())if(s.type==='secret'&&!G.used[s.key]&&Math.abs(s.x-G.x)<VW/2+100&&Math.abs(s.y-G.y)<VH/2+160)doorGlow(s.x,s.y+30,.9);
-  const e=G.ev;if(e?.id==='stray'){const y=e.y-8+Math.sin(clock*6)*5;X.globalAlpha=.8;gl(GL.warm,e.x,y,44);X.globalAlpha=1;orb(e.x,y,8,'#ffdf94','#fff')}}
+  const e=G.ev;if(e?.id==='stray'){const y=e.y-8+Math.sin(clock*6)*5;X.globalAlpha=.8;gl(GL.warm,e.x,y,44);X.globalAlpha=1;orb(e.x,y,8,'#ffdf94','#fff')}
+  waspDraw()}
 FX.cart=(f,k)=>{const q=(1-k)*f.len;put(look('cart'),f.x+Math.cos(f.a)*q,f.y+Math.sin(f.a)*q-14+(calm?0:Math.sin(clock*50)*3));if(!calm&&Math.random()<.8)puff(f.x+Math.cos(f.a)*q,f.y+Math.sin(f.a)*q+12,1)};
 FX.star=(f,k)=>{const h=k*k*420,x=R(f.x+h*.35),y=R(f.y-h);if(k<.75)for(let i=0;i<9;i++){X.globalAlpha=1-i/9;X.fillStyle=i<3?'#fff':'#ffcf5c';const z=i<3?6:4;X.fillRect(R(x+i*4),R(y-i*12),z,z)}X.globalAlpha=1};
 // A hidden room is drawn instead of the land.

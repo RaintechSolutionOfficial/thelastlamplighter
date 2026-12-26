@@ -53,47 +53,47 @@ export const MAPS: Readonly<Record<MapId, MapInfo>> = {
   },
   town: {
     open: [g('best.marsh', 600, 'Last 10:00 on the causeway')], ritual: 'queen', trouble: { id: 'cart', text: 'A cart has lost its brake' }, reward: 'Moth silk, and a minute from the clock',
-    tasks: [t('t1', 'Break open 15 barrels and crates', 'barrel', 15), t('t2', 'Put down 200 rats', 'kill:rat', 200), t('t3', 'Bring down a mini-boss', 'miniboss', 1)],
+    tasks: [t('t1', 'Break open 15 barrels and crates', 'barrel', 15), t('t2', 'Put down 200 gutter rats', 'kill:rat', 200), t('t3', 'Defeat a mini-boss', 'miniboss', 1)],
     secret: { id: 'clock', name: 'Inside the town clock', hint: 'The clock has stopped, but something in the tower still ticks.', found: 'Behind the clock face somebody has been living on tea and minutes.' },
   },
   wood: {
     open: [g('best.town', 600, 'Last 10:00 in Tallowmere')], ritual: 'king', trouble: { id: 'boughs', text: 'The old boughs are giving way' }, reward: 'The briar crown, and the heartwood acorn',
-    tasks: [t('w1', 'Fell 12 walking stumps', 'kill:stump', 12), t('w2', 'Gather 15 pieces of lamp glass', 'salvage', 15), t('w3', 'Put down 3 large ones', 'elite', 3)],
+    tasks: [t('w1', 'Put down 12 walking stumps', 'kill:stump', 12), t('w2', 'Gather 15 pieces of lamp glass', 'salvage', 15), t('w3', 'Put down 3 elite creatures', 'elite', 3)],
     secret: { id: 'hollowoak', name: 'The hollow oak', hint: 'One of the old oaks hums when you lean on it.', found: 'Inside the oak the rings go round and round, and in the middle there is a room.' },
   },
   yard: {
     open: [g('best.shore', 600, 'Last 10:00 on the far shore')], ritual: 'warden', trouble: { id: 'hands', text: 'The ground is reaching for you' }, reward: 'A stone feather, and the gardener’s shears',
-    tasks: [t('y1', 'Lay 150 hollows to rest', 'kill:hollow', 150), t('y2', 'Light 4 street lamps', 'lamp', 4), t('y3', 'Quiet 25 mourners', 'kill:mourner', 25)],
+    tasks: [t('y1', 'Put down 150 hollows', 'kill:hollow', 150), t('y2', 'Light 4 street lamps', 'lamp', 4), t('y3', 'Put down 25 mourners', 'kill:mourner', 25)],
     secret: { id: 'garden', name: 'The garden behind the crypt', hint: 'Behind one of the crypts something is still in flower.', found: 'It is summer in here. Somebody has been watering.' },
   },
   ice: {
     open: [g('best.wood', 600, 'Last 10:00 in the drowned wood')], ritual: 'queen', trouble: { id: 'cracks', text: 'The ice is cracking' }, reward: 'A winter wing, and the keeper’s cap',
-    tasks: [t('i1', 'Put down 30 ice hounds', 'kill:hound', 30), t('i2', 'Kneel at 2 wayside shrines', 'shrine', 2), t('i3', 'Bring down a mini-boss', 'miniboss', 1)],
+    tasks: [t('i1', 'Put down 30 ice hounds', 'kill:hound', 30), t('i2', 'Kneel at 2 wayside shrines', 'shrine', 2), t('i3', 'Defeat a mini-boss', 'miniboss', 1)],
     secret: { id: 'wreck', name: 'The hold of the wreck', hint: 'One of the boats in the ice has smoke coming out of it.', found: 'The hold is dry, and laid for supper. The plates are warm.' },
   },
   shore: {
     open: [g('best.ice', 600, 'Last 10:00 on the frozen mere')], ritual: 'snuffer', trouble: { id: 'gas', text: 'The gas is rising' }, reward: 'The Snuffer’s cap, and the last abbey candle',
-    tasks: [t('s1', 'Put out 40 corpse candles', 'kill:candle', 40), t('s2', 'Light 4 street lamps', 'lamp', 4), t('s3', 'Put down 4 large ones', 'elite', 4)],
+    tasks: [t('s1', 'Put down 40 corpse candles', 'kill:candle', 40), t('s2', 'Light 4 street lamps', 'lamp', 4), t('s3', 'Put down 4 elite creatures', 'elite', 4)],
     secret: { id: 'belfry', name: 'The belfry', hint: 'In the ruined abbey one arch still has a door in it.', found: 'The bell is here. It was never lost. It was hidden.' },
   },
   vault: {
     open: [g('best.yard', 900, 'Last 15:00 in the forgotten cemetery')], ritual: 'astrarch', trouble: { id: 'stars', text: 'The stars are coming loose' }, reward: 'A caught star, and the lens of Orrin',
-    tasks: [t('v1', 'Bring down 25 loose orreries', 'kill:orrery', 25), t('v2', 'Gather 20 pieces of lamp glass', 'salvage', 20), t('v3', 'Banish 60 shades', 'kill:shade', 60)],
+    tasks: [t('v1', 'Put down 25 loose orreries', 'kill:orrery', 25), t('v2', 'Gather 20 pieces of lamp glass', 'salvage', 20), t('v3', 'Put down 60 shades', 'kill:shade', 60)],
     secret: { id: 'dome', name: 'Under the dome', hint: 'One of the telescopes is pointing down.', found: 'The dome is below the water, and the stars on it are moving.' },
   },
   cinder: {
     open: [g('won.vault', 1, 'Win a night at the drowned observatory'), g('best.vault', 900, 'Last 15:00 in the drowned observatory'), g('secrets', 7, 'Find all seven hidden places')], ritual: 'cinder', trouble: { id: 'ashfall', text: 'Ash is falling, and it catches fire' }, reward: 'Ashen lace, and the kiln-heart',
-    tasks: [t('c1', 'Put down 40 cinder imps', 'kill:cinderimp', 40), t('c2', 'Light 4 street lamps', 'lamp', 4), t('c3', 'Put down 3 large ones', 'elite', 3)],
+    tasks: [t('c1', 'Put down 40 cinder imps', 'kill:cinderimp', 40), t('c2', 'Light 4 street lamps', 'lamp', 4), t('c3', 'Put down 3 elite creatures', 'elite', 3)],
     secret: { id: 'kiln', name: 'The kiln under the ash', hint: 'Behind a burnt hut the ground is warm, and hollow-sounding.', found: 'Under the fen a kiln is still lit, banked down with forty years of coals.' },
   },
   glass: {
     open: [g('won.cinder', 1, 'Win a night in the Cinder Fen'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('boss.astrarch.vault', 1, 'Defeat the Last Astrarch at the observatory'), g('unhurt', 480, 'Go 8:00 without being hit')], ritual: 'astrarch', trouble: { id: 'shatter', text: 'The glass is shattering' }, reward: 'The starchain, and a mirror heart',
-    tasks: [t('g1', 'Bring down 40 loose orreries', 'kill:orrery', 40), t('g2', 'Gather 25 pieces of lamp glass', 'salvage', 25), t('g3', 'Bring down 2 large ones', 'miniboss', 2)],
+    tasks: [t('g1', 'Put down 40 loose orreries', 'kill:orrery', 40), t('g2', 'Gather 25 pieces of lamp glass', 'salvage', 25), t('g3', 'Defeat 2 mini-bosses', 'miniboss', 2)],
     secret: { id: 'lensbed', name: 'The lens bed', hint: 'One armillary in the wastes is polished by hands that are not yours.', found: 'Under the glass lies a bed of lenses, and every one of them shows a different year.' },
   },
   throne: {
     open: [g('won.glass', 1, 'Win a night in the Glass Wastes'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('best.glass', 900, 'Last 15:00 in the Glass Wastes'), g('secrets', 9, 'Find nine hidden places')], ritual: 'snuffer', trouble: { id: 'tide', text: 'The tide surges in, and it brought company' }, reward: 'The drowned crown, and the throne key',
-    tasks: [t('h1', 'Put down 5 large ones', 'elite', 5), t('h2', 'Quiet 15 singers', 'kill:singer', 15), t('h3', 'Light 5 street lamps', 'lamp', 5)],
+    tasks: [t('h1', 'Put down 5 elite creatures', 'elite', 5), t('h2', 'Put down 15 marsh singers', 'kill:singer', 15), t('h3', 'Light 5 street lamps', 'lamp', 5)],
     secret: { id: 'vestry', name: 'The drowned vestry', hint: 'Behind the abbey the water is warm, and the bells are muffled.', found: 'The vestry is dry. Forty lanterns hang here, lit, waiting for their bearers.' },
   },
 };

@@ -7,6 +7,7 @@ const suites: [string, string[], string, [number, number, number?, number[]?]?][
   ...([[1240, 800], [390, 780], [812, 375]] as [number, number][]).map(s => [`dialogs${s[0]}`, ['ui', 'checks-new', 'checks-dialogs'], 'await checkDialogs()', s] as [string, string[], string, [number, number]]),
   // phones and tablets with a finger instead of a mouse; the last four numbers are how far the notch and the bar at the foot reach in: top, right, bottom, left
   ...([[320, 568, 2, [0, 0, 0, 0]], [390, 844, 3, [47, 0, 34, 0]], [568, 320, 2, [0, 0, 0, 0]], [844, 390, 3, [0, 47, 21, 47]], [768, 1024, 2, [24, 0, 20, 0]]] as [number, number, number, number[]][]).map(s => [`phone${s[0]}`, ['ui', 'checks-new', 'checks-phones'], `await checkPhones({top:${s[3][0]},right:${s[3][1]},bottom:${s[3][2]},left:${s[3][3]}})`, s] as [string, string[], string, [number, number, number, number[]]]),
+  ['fluid', ['ui', 'checks-new', 'checks-fluid'], 'checkFluid()'],
   ['endless', ['ui', 'checks-new', 'checks-endless'], 'await checkEndless()', [1366, 768]],
   ['review', ['ui', 'checks-review'], 'await checkReview()'], ['final', ['ui', 'checks-new', 'checks-final'], 'await checkFinal()'], ['new', ['ui', 'checks-new'], 'await checkNew()'], ['foes', ['ui', 'checks-new', 'checks-foes'], 'await checkFoes()'],
   ['wonders', ['ui', 'checks-wonders'], 'await checkWonders()'], ['core', ['ui', 'checks'], 'await checks()'], ['places', ['ui', 'checks-places'], 'await checkPlaces()'], ['fixes', ['ui', 'checks-fixes'], '[...await checkFixes(),...await checkSecond()]'],
