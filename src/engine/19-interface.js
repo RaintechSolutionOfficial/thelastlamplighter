@@ -25,7 +25,7 @@ function panel(html,a,name){const e=$('#panel'),was=$('#panel>.body');if(dialog&
 const closePanel=()=>{if(crate1){crate1=null;if(G)hudSlots()}stage=null;$('#veil').hidden=true;document.body.classList.remove('dialog');dialog='';spots={};acts={};shown={};document.activeElement?.blur()};
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&performance.now()>lockT)acts[b.dataset.a]?.()});
 // Shows whether there is more above or below, but only touches the page when that changes.
-function edges(){for(const s of document.querySelectorAll('#panel>.body,#panel .tiles,#panel .sheet')){const y=s.scrollHeight-s.clientHeight,x=s.scrollWidth-s.clientWidth;s.classList.toggle('more',s.scrollTop<y-6||s.scrollLeft<x-6);s.classList.toggle('past',s.scrollTop>4)}}
+function edges(){for(const s of document.querySelectorAll('#panel>.body,#panel .tiles,#panel .sheet')){const y=s.scrollHeight-s.clientHeight,x=s.scrollWidth-s.clientWidth;s.classList.toggle('more',s.scrollTop<y-6||s.scrollLeft<x-6);s.classList.toggle('past',s.scrollTop>4)}for(const t of document.querySelectorAll('#panel .tabs'))t.classList.toggle('more',t.scrollLeft<t.scrollWidth-t.clientWidth-6)}
 let edging=0;const edgeSoon=()=>{if(!edging)edging=requestAnimationFrame(()=>{edging=0;edges()})};
 $('#veil').addEventListener('scroll',()=>{scrolledAt=performance.now();edgeSoon()},{capture:true,passive:true});
 $('#veil').addEventListener('toggle',edgeSoon,true);addEventListener('resize',edgeSoon);

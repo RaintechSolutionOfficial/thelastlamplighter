@@ -5,6 +5,27 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### Atlas redrawn
+- The world map (Maps screen) was redrawn in the spirit of a hand-drawn campsite map:
+  a thick winding road looping through every place, a river along the south shore with
+  a stream from the frozen mere, plank bridges where the road crosses the water, sandy
+  clearings under each place, denser pine clusters, a tent camp by the marsh hut, and
+  small wildlife accents (a deer on the northern hills, a bear in the wood). Locked-place
+  markers and click targets are unchanged.
+
+### Lighter drawing, and a layout for phones and tablets
+- **Long nights run smoother**: nothing outside the picture is drawn, and circles that keep
+  coming back are kept as small pictures. At minute 30 on a phone-sized screen the game draws
+  about 65 pictures a second instead of 35.
+- **During a night**: the boss is a strip along the edge, hints and announcements no longer lie on
+  each other or on the hero, and nothing runs under a notch or the bar at the foot of a phone.
+- **Phones on their side**: map, ultimate button and boss have their own places; upgrade cards
+  stand side by side and a chest shows what you won beside it.
+- **Menus**: tabs slide sideways in one row, lists and buttons fit from 280 pixels wide, and the
+  largest text size no longer pushes the night's display off the screen.
+- **Fixed**: with several prizes in a chest, the tips were drawn on top of them.
+- Medal news waits until the name of an arriving boss has gone.
+
 ### New bosses and boss attack pass
 - **5 new bosses** added to the game, each with its own art, stats, phases, intro, defeat
   text, codex entry and a signature attack:

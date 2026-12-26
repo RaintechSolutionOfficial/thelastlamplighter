@@ -2,7 +2,7 @@
 const BRIGHT={ember:1,star:1,fly:1,rocket:1,cinder:1,mote:1,swirl:1};
 // A picture turned to face where it is going, in sixteen steps. `off` is where the drawing points by itself.
 const turned=(k,n,a,off,draw)=>{const i=(Math.round((a-off)/TAU*16)%16+16)%16;n=Math.max(10,Math.round(n/4)*4);return once(k+n+'@'+i,()=>pix(n,n,n/32,n/2,n/2,c=>{c.rotate(i/16*TAU);if(draw)draw(c);else{c.translate(-16,-16);ICON[k](c)}}))};
-const star2=s=>s.c>2?'*':'',wide=(s,k=.72)=>Math.max(12,Math.round(s.r*k)*2),dot=(x,y,q,col)=>{X.fillStyle=col;X.fillRect(R(x-q/2),R(y-q/2),q,q)},shade1=(x,y,a)=>{X.globalAlpha=.4;oval(x,y,a,a*.4,'#06161a');X.globalAlpha=1};
+const star2=s=>s.c>2?'*':'',wide=(s,k=.72)=>Math.max(12,Math.round(s.r*k)*2),dot=(x,y,q,col)=>{if(outside(x,y,q,q))return;X.fillStyle=col;X.fillRect(R(x-q/2),R(y-q/2),q,q)},shade1=(x,y,a)=>{X.globalAlpha=.4;oval(x,y,a,a*.4,'#06161a');X.globalAlpha=1};
 const tail=(s,n,gap,q,col)=>{const c=Math.cos(s.a),d=Math.sin(s.a);for(let i=n;i>0;i--){X.globalAlpha=1-i/(n+1);dot(s.x-c*i*gap,s.y-d*i*gap,q,col)}X.globalAlpha=1};
 const birdShape=(f,A,B,blade)=>c=>{P2(c,f?'M13 0L4 -3L-4 -6L-10 -4L-6 -2L-13 0L-6 2L-10 4L-4 6L4 3Z':'M13 0L5 -3L0 -14L-7 -11L-5 -3L-13 0L-5 3L-7 11L0 14L5 3Z',A,INK,1.6);P2(c,'M8 0H-4',0,B,2);if(blade)P2(c,f?'M4 -3L-4 -6M4 3L-4 6':'M5 -3L0 -14M5 3L0 14',0,'#ff5c6a',2)};
 const waspArt=(f,c)=>once('wasp1'+f+c,()=>pix(16,14,1,8,8,x=>{const[A]=HUE.wasp[c];P2(x,f?'M-1 -2L-6 -7L-1 -6ZM1 -2L6 -7L2 -6Z':'M-1 -1L-7 -3L-2 -5ZM1 -1L7 -3L2 -5Z','#dff4fb',INK,.8);El(x,0,0,5,3.6,A,INK,1.2);P2(x,'M-2 -3V3M1 -3V3',0,INK,1.4);P2(x,'M-5 0H-7',0,INK,1.4)}));

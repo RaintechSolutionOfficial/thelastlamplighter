@@ -14,6 +14,28 @@ firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
 
+## 2026-12-26 — Lighter drawing, phones and tablets
+
+- `src/engine/18-picture.js`: `viewAt`/`outside` skip what lies outside the picture, `mirrored`
+  keeps mirrored copies, `OVALS`/`ovalOf` keep circles that were used 12 times (limit `full`).
+- `src/engine/10-run.js`: `INSET` (how far a notch reaches in) and `hudSize`, the largest text size
+  that fits a night on this screen (`--hud`; dialogs keep `--ui`).
+- `src/styles.css`: small-screen rules are together at the end; `--st --sr --sb --sl` are the safe
+  edges.
+- `dev/checks-phones.js`: every screen on five sizes, with a notch, a thumb on either side and
+  letters of 80 and 150%. Run it with `bun dev/checks-all.ts phone`.
+- `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
+- Not checked: a real phone.
+
+## 2026-12-26 — Atlas redrawn (`chartArt` in `21-book.js`)
+
+- River along the south shore + stream from the ice, with wave dashes; plank bridges at the
+  shore crossing and on the marsh spur; main route thickened (7/4.5 two-pass strokes so it
+  reads at a glance); sandy clearing pads under every place node; extra pine/oak clusters;
+  tent by the marsh hut; deer silhouette on the northern hills and a bear in the wood.
+  Coordinates reuse the existing node/icon layout, so `atlas()` click handling is untouched.
+  Minimap (`09-landview.js` `chart()`) and ground generation intentionally unchanged.
+
 ## 2026-12-26 — Boss roster and boss attack pass
 
 ### 5 new bosses

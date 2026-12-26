@@ -79,10 +79,22 @@ function prologue(){swap(`<h2>The last lantern</h2><div class="prose"><p>A hundr
 
 // The map: seven places along one road, each opened by what you did in the ones before.
 const chartArt=n=>once('atlas'+n,()=>pix(290,140,1,0,0,c=>{c.fillStyle='#d8c498';c.fillRect(0,0,290,140);const L=[[84,100,62,26,'#8fb8a4'],[128,40,46,28,'#a8bd84'],[196,42,44,24,'#c4dbe0'],[262,106,44,40,'#a99bb4'],[150,128,120,20,'#8fb8a4'],[36,92,30,22,'#cdb27c'],[52,38,34,24,'#a8a58c'],[262,34,34,24,'#8f9cb8']];for(const[x,y,a,b,k]of L)El(c,x,y,a,b,k);
+  // the river: along the south shore, with a stream down from the frozen mere
+  for(const[w,k]of[[11,'#5f9eb8'],[7,'#8fc8dd']]){P2(c,'M-4 112Q40 100 78 112Q120 126 168 116Q214 106 240 112Q268 118 294 108',0,k,w);P2(c,'M196 58Q208 80 224 96Q238 106 244 112',0,k,w*.55)}
+  for(let i=0;i<12;i++){const x=hash(i,7)*288+1,y=104+hash(i,8)*20;P2(c,`M${x} ${y}q3 -2 6 0q3 2 6 0`,0,'#dff4fb',1.2)}
+  // sandy clearings under the places, so each one reads as a camp on the road
+  for(const[x,y,a,b]of[[84,94,19,11],[38,90,17,10],[128,42,17,10],[196,44,16,9],[250,100,17,10],[52,42,15,9],[262,38,15,9]])El(c,x,y,a,b,'#ead9ac');
   for(let i=0;i<26;i++){const x=hash(i,1)*290,y=hash(i,2)*140;P2(c,`M${x} ${y}h${4+hash(i,3)*8}`,0,'#b9a274',1)}for(const[x,y]of[[60,114],[108,108],[134,122],[176,124],[90,120]])P2(c,`M${x} ${y}q3 -3 6 0q3 3 6 0`,0,'#5f8f84',1);
-  for(const[w,k]of[[4,'#7a5538'],[1.6,'#e8d8b0']]){P2(c,'M38 98Q60 104 84 98Q112 92 128 60Q150 34 196 58Q232 70 250 104',0,k,w);P2(c,'M38 98Q34 70 52 42M196 58Q236 60 262 38',0,k,w)}
+  for(const[w,k]of[[7,'#7a5538'],[4.5,'#e8d8b0']]){P2(c,'M38 98Q60 104 84 98Q112 92 128 60Q150 34 196 58Q232 70 250 104',0,k,w);P2(c,'M38 98Q34 70 52 42M196 58Q236 60 262 38',0,k,w*.8);P2(c,'M84 98Q88 108 92 114',0,k,w*.7)}
+  // plank bridges where the road crosses the water
+  for(const[x,y,a]of[[250,106,.5],[90,113,.15]]){c.save();c.translate(x,y);c.rotate(a);for(let i=-2;i<3;i++){P2(c,`M${i*4} -6L${i*4} 6`,0,'#8a5f3a',2.4)}P2(c,'M-9 -6H9M-9 6H9',0,'#6b4529',1.6);c.restore()}
   const at=(a,x,y,k,on)=>{const t=THINGS[a];c.save();c.translate(x,y);c.scale(k,k);t.f(c,on);c.restore()};for(const[x,y]of[[16,84],[56,82],[20,106]])at(x>50?'houseC':'houseB',x,y,.13);at('houseA',38,92,.24);at('deadtree',110,104,.18);at('deadtree',62,112,.16);at('hut',84,94,.24);
   for(const[x,y]of[[104,30],[146,24],[158,44],[112,52],[140,50]])at(x%4?'oak':'pine',x,y,.16);at('oak',128,40,.26);for(const[x,y]of[[172,34],[222,40],[214,56]])at('snowpine',x,y,.17);at('boat',178,58,.13);at('lighthouse',196,52,.22);for(const[x,y]of[[232,92],[270,90],[276,116]])at(x>272?'broken':'column',x,y,.18);at('crypt',250,102,.27);at('chapel',52,38,.2);for(const[x,y]of[[34,36],[70,34],[66,50],[38,50]])at(x%4?'graveA':'graveB',x,y,.2);at('willow',78,46,.15);at(PLACES.vault.em,262,36,.24);for(const[x,y]of[[242,38],[282,36]])at('pillar',x,y,.18);
+  // a camp by the marsh hut, and the wanderers of the wood
+  P2(c,'M96 106L104 94L112 106Z','#c98a4a',INK,1.2);P2(c,'M101 106L104 100L107 106Z','#6b4a2e');
+  for(const[x,y,k]of[[24,60,.15],[70,66,.14],[116,66,.15],[150,18,.16],[210,86,.14],[286,64,.15],[16,40,.15],[96,26,.14]])at(x%4?'pine':'oak',x,y,k);
+  P2(c,'M218 20Q224 12 230 20M224 16L222 8M224 16L227 8M222 14L219 10M227 14L230 10',0,'#8a5f3a',1.4);P2(c,'M220 22Q226 16 232 22L230 28H222Z','#a87848',INK,1);P2(c,'M223 28V33M229 28V33',0,'#8a5f3a',1.4);
+  El(c,158,76,8,5,'#7a5a3c',INK,1.2);El(c,153,72,2.4,2.4,'#7a5a3c',INK,1);El(c,163,72,2.4,2.4,'#7a5a3c',INK,1);El(c,165,78,1.8,1.4,'#a88a64');
   ROUTE.forEach((k,i)=>{if(+n[i])return;const[x,y]=PLACES[k].at;for(let q=0;q<34;q++){const a=q*2.4,d=Math.sqrt(q/34)*30;El(c,x+Math.cos(a)*d,y-6+Math.sin(a)*d*.75,7,5,q%3?'#cbbd9c':'#bfae88')}P2(c,`M${x-5} ${y-12}Q${x-4} ${y-18} ${x} ${y-18}Q${x+6} ${y-17} ${x+4} ${y-11}Q${x} ${y-8} ${x} ${y-4}M${x} ${y+1}v1`,0,'#6b4a3c',3)});
   P2(c,'M3 3H287V137H3Z',0,'#6b4a3c',2);P2(c,'M6 6H284V134H6Z',0,'#a8895a',1)}));
 function atlas(back=leave,k=save.map){const p=PLACES[k],on=opened(k),m=save.maps[k]||{},q=MAPS[k],n=ROUTE.filter(opened).length,a={back,go:()=>{save.map=k;store();back===ready1?ready1():setOut()}};for(const j of ROUTE)a[j]=()=>atlas(back,j);

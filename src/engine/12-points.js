@@ -72,6 +72,7 @@ const badges=[];let badgeOn=false;
 function badge(ic,name,sub,face,desc){badges.push({ic:face?BOOK:ICO[ic],name,sub,desc});if(!badgeOn)nextBadge()}
 function nextBadge(){const e=$('#badge');if(mode==='title'||mode==='over')while(badges[0]?.desc)badges.shift();
   if(badges[0]?.desc&&mode!=='play'){badgeOn=true;e.classList.remove('on');setTimeout(nextBadge,250);return} // tricks are announced once the menu closes
+  if(badges[0]&&mode==='play'&&$('#intro').classList.contains('on')){badgeOn=true;e.classList.remove('on');setTimeout(nextBadge,250);return} // the name of a boss goes first
   const b=badges.shift();e.classList.toggle('tr',!!b?.desc);badgeOn=!!b;e.classList.remove('on');if(!b)return;e.innerHTML=`<img src="${b.ic}" alt=""><span><small>${b.sub}</small><b>${esc(b.name)}</b>${b.desc?`<small>${b.desc}</small>`:''}</span>`;void e.offsetWidth;e.classList.add('on');sfx(b.desc?'trick':'medal');setTimeout(nextBadge,badges.length>3?1500:b.desc?3400:3000)}
 const BOOK=pix(24,24,.75,0,0,c=>{P2(c,'M5 4H25Q28 4 28 7V28H8Q5 28 5 25Z','#a8303d',INK);P2(c,'M8 23H27V27H9Q6 26 8 23Z','#f6eeda',INK,1.5);P2(c,'M9 4V22',0,INK,1.5);P2(c,'M14 9H22V18H14Z','#ffdf94',INK,1.5);P2(c,'M16 9V6H20V9',0,'#ffdf94',2)}).toDataURL();
 let sayT;function say(s){const e=$('#say');e.textContent=s;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('on'),6000)}

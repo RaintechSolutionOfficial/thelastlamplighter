@@ -7,10 +7,15 @@ let readMove=()=>{let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowL
   if(!x&&!y&&stick.on){const f=save.set.feel/4600;x=stick.dx*f;y=stick.dy*f}const l=Math.hypot(x,y);return l<.15?[0,0]:l>1?[x/l,y/l]:[x,y]};
 let PX=2; // one art pixel, in screen pixels: always a whole number, so pixels stay square
 const ZOOM=2,WIDER=.4; // how big that pixel wants to be on an ordinary screen, and the share of it given up to show more of the road. The game was balanced for WIDER=0
-function resize(){shownAt=-9;cw=innerWidth||1;ch=innerHeight||1;dpr=devicePixelRatio||1;const k=dpr*clamp(Math.sqrt(cw*ch/640000),.55,2),size=w=>{const z=Math.max(2,Math.round(ZOOM*k)),a=Math.max(2,z-Math.round(z*w)),s=Math.max(1,Math.round(a*.3));return Math.max(2,a+({fine:-s,chunky:s}[save.set.pixels]||0))},was=size(0);PX=Math.max(1,Math.round(size(WIDER)*(save?.set?.view||100)/100)); // View setting: 100 is the usual pixel size, lower is wider
+// A dialog scrolls, so it takes any text size. What shows during a night does not: on a small screen it grows only as far as it fits.
+const hudSize=ui=>Math.min(ui,Math.max(1,ch<=480?Math.min(cw/560,ch/355):cw<=760?Math.min(cw/340,ch/560):cw<=1100?cw/760:9));
+function resize(){shownAt=-9;cw=innerWidth||1;ch=innerHeight||1;document.documentElement.style.setProperty('--hud',hudSize((save?.set?.scale||100)/100));dpr=devicePixelRatio||1;const k=dpr*clamp(Math.sqrt(cw*ch/640000),.55,2),size=w=>{const z=Math.max(2,Math.round(ZOOM*k)),a=Math.max(2,z-Math.round(z*w)),s=Math.max(1,Math.round(a*.3));return Math.max(2,a+({fine:-s,chunky:s}[save.set.pixels]||0))},was=size(0);PX=Math.max(1,Math.round(size(WIDER)*(save?.set?.view||100)/100)); // View setting: 100 is the usual pixel size, lower is wider
   cv.width=Math.max(1,Math.ceil(cw*dpr/PX));cv.height=Math.max(1,Math.ceil(ch*dpr/PX));cv.style.width=cv.width*PX/dpr+'px';cv.style.height=cv.height*PX/dpr+'px';VW=cv.width*2;VH=cv.height*2;WIDE=was/PX;AW=VW/2/WIDE+20;AH=VH/2/WIDE+20; // tools and creatures aim as far as they did in the narrower view
   light.width=Math.max(1,Math.ceil(cv.width/2));light.height=Math.max(1,Math.ceil(cv.height/2))}
-addEventListener('resize',resize);resize();
+// How far the notch, the round corners and the bar at the foot of a phone reach into the page.
+const INSET={l:0,r:0,b:0},touch1=()=>matchMedia('(pointer:coarse)').matches;
+function safe1(){const s=getComputedStyle(document.documentElement),v=k=>parseFloat(s.getPropertyValue(k))||0;INSET.l=v('--sl');INSET.r=v('--sr');INSET.b=v('--sb')}
+addEventListener('resize',()=>{safe1();resize()});addEventListener('orientationchange',()=>setTimeout(()=>{safe1();resize()},300));safe1();resize(); // some phones tell their new size only a moment after they are turned
 
 const need=l=>Math.floor(3+l*3.2+l**1.4);
 const forged=id=>clamp(save.forge[id]|0,0,5),first=id=>forged(id)>4?2:1; // workshop rank, and the level a tool starts at

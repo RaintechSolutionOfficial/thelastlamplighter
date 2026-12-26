@@ -21,7 +21,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false});
 const lift=()=>{stick.on=false;stick.dx=stick.dy=0};
 // The stick floats to where you touch, or stays in a corner. A finger on the other half does nothing then.
-const stickAt=()=>{const q=save.set.stick;return q==='float'?null:[q==='left'?104:cw-104,ch-112]};
+const stickAt=()=>{const q=save.set.stick;return q==='float'?null:[q==='left'?104+INSET.l:cw-104-INSET.r,ch-112-INSET.b]};
 const stickUI=()=>{document.body.dataset.stick=save.set.stick};
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||stick.on)return;const at=stickAt(),touch=e.pointerType!=='mouse';if(touch&&at&&(e.clientX<cw/2)!==(at[0]<cw/2))return;stick.on=true;stick.id=e.pointerId;stick.touch=touch;[stick.x,stick.y]=touch?at||[e.clientX,e.clientY]:[cw/2,ch/2];stick.dx=stick.dy=0;try{cv.setPointerCapture(e.pointerId)}catch{}drag(e)});
 $('#ult').addEventListener('pointerdown',e=>{e.preventDefault();ultimate()});$('#ult').addEventListener('click',e=>{if(!e.detail)ultimate();$('#ult').blur()});
