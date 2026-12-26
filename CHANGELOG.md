@@ -5,6 +5,19 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### Fixed: newer creatures left nothing behind when they fell
+- The 15 newer creatures had no sound for falling. That was an error, even with the sound muted:
+  the creature left no spark, an elite one left no chest, and the picture stuttered. Each now
+  falls with the voice of the older creature it is related to, and one sound of its own on top.
+
+### Fluid fire and ice motions (Old Smoky, Glacier's Tooth)
+- Dragon Pipe breath now ticks fast while breathing (0.28 s) so the flame jet is continuous
+  instead of flashing every 2 s; breath lengthened to 6–8 ticks, rest unchanged in shape.
+  Old Smoky's ground fire now actually triggers (mid-breath, once per breath — the old
+  trigger could never fire under the new cadence). Pipe damage rescaled ×¼ to keep cycle DPS.
+- Glacier's Tooth (evolved Icicle) leaves a swaying frost wake, draws a long tapered
+  ice streak behind the spear, and bursts frost sparks where it freezes a creature.
+
 ### Balance scan and adjustment
 - A full weapon scan (theoretical DPS at level 1/6/evolved under the current cooldown rules)
   found a long tail and a heavy head. Trimmed the outliers by damage only — Sparklock,

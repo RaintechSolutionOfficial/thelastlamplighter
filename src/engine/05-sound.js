@@ -38,6 +38,22 @@ const SFX={
   mourner:p=>{note(rnd(480,430),.7,{v:.08,to:210,type:'sine',rv:.7,pan:p});note(rnd(500,450),.6,{v:.05,to:200,type:'triangle',rv:.7,pan:p})},
   shade:p=>{hiss(.3,{v:.18,f:2600,to:240,q:1.4,rv:.5,pan:p});note(140,.24,{v:.08,to:60,type:'sine',pan:p})},
   orrery:p=>{for(let i=0;i<4;i++)note(rnd(2200,1100),.14,{v:.05,type:'sine',at:i*.03,rv:.4,pan:p});hiss(.12,{v:.16,f:2400,to:700,q:2,pan:p})},
+  // The newer creatures are relatives of the ones above: they fall with the family's voice, and one thing of their own on top.
+  cinderimp:p=>{SFX.moth(p);hiss(.22,{v:.13,f:700,to:3000,a:.03,pan:p})},
+  mirefrog:p=>{SFX.toad(p);note(rnd(520,440),.12,{v:.07,to:150,type:'sine',at:.11,pan:p})},
+  rimebat:p=>{SFX.bat(p);note(rnd(2600,2200),.16,{v:.035,type:'sine',at:.05,rv:.3,pan:p})},
+  ashfang:p=>{SFX.rat(p);note(rnd(300,250),.16,{v:.08,to:110,type:'sawtooth',lp:900,at:.03,pan:p})},
+  thornling:p=>{SFX.stump(p);note(rnd(260,220),.18,{v:.07,to:420,type:'sawtooth',lp:900,at:.05,pan:p})},
+  duskbat:p=>{SFX.bat(p);note(rnd(420,360),.3,{v:.06,to:150,type:'sine',at:.04,rv:.5,pan:p})},
+  reedling:p=>{SFX.mud(p);hiss(.2,{v:.1,f:4200,to:1800,q:1.6,at:.04,pan:p})},
+  frostling:p=>{SFX.mud(p);hiss(.09,{v:.15,f:6000,to:2600,q:1.6,at:.03,pan:p})},
+  sparkimp:p=>{SFX.candle(p);hiss(.05,{v:.14,f:5200,to:1600,at:.05,pan:p})},
+  graveimp:p=>{SFX.hollow(p);note(rnd(690,640),.5,{v:.035,type:'sine',at:.05,rv:.6,pan:p})},
+  brambletoad:p=>{SFX.toad(p);hiss(.06,{v:.18,f:2400,to:900,q:2,at:.13,pan:p})},
+  frostspitter:p=>{SFX.toad(p);hiss(.16,{v:.09,f:6200,to:2600,q:1.4,at:.06,pan:p})},
+  starspitter:p=>{SFX.orrery(p);note(rnd(1900,1600),.4,{v:.045,to:420,type:'sine',at:.1,rv:.5,pan:p})},
+  ashspitter:p=>{SFX.candle(p);note(rnd(230,190),.18,{v:.09,to:80,type:'sawtooth',lp:700,pan:p})},
+  gloomspitter:p=>{SFX.shade(p);note(rnd(330,290),.35,{v:.06,to:120,type:'triangle',at:.05,rv:.5,pan:p})},
   smash:p=>{hiss(.12,{v:.32,f:2000,to:420,q:1.1,pan:p});for(const a of[0,.05,.09])note(rnd(320,190),.06,{v:.1,to:90,type:'square',lp:1300,at:a,pan:p})},
   crash:p=>{note(90,.6,{v:.34,to:28,type:'sine',pan:p});hiss(.8,{v:.34,f:1100,to:120,type:'lowpass',rv:.3,pan:p});for(let i=0;i<5;i++)hiss(.06,{v:.16,f:rnd(2400,900),q:2,at:.08+i*.07,pan:p})},
   gas:p=>{hiss(.7,{v:.26,f:300,to:2600,a:.05,pan:p});note(98,.5,{v:.2,to:42,type:'sine',pan:p})},
@@ -93,8 +109,8 @@ const SFX={
   unlock:()=>{for(const[n,a]of[[0,0],[4,.18],[7,.36],[12,.6],[16,.6],[19,.62]])note(semi(392,n),n>7?1.8:.5,{v:.07,at:a,rv:.7});note(98,1.8,{v:.16,at:.6});hiss(1.2,{v:.08,f:800,to:7000,a:.7})},
   tick:()=>note(640,.03,{v:.022,type:'square',lp:2200})
 };
-// x is a world position: sounds come from the side they happen on.
-function sfx(k,gap=.05,x){const n=performance.now()/1000;if(!AC||n-(last[k]||0)<gap)return;last[k]=n;SFX[k](x===undefined||!G?0:clamp((x-G.x)/(VW/2),-1,1)*.75)}
+// x is a world position: sounds come from the side they happen on. A sound that does not exist stays silent: it must never stop the game.
+function sfx(k,gap=.05,x){const n=performance.now()/1000;if(!AC||n-(last[k]||0)<gap)return;last[k]=n;SFX[k]?.(x===undefined||!G?0:clamp((x-G.x)/(VW/2),-1,1)*.75)}
 // Music builds with the night: arpeggio and pad, then bass, drums, melody; bosses get their own chords.
 const CHORDS=[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],DREAD=[[0,3,7],[1,5,8],[0,3,7],[-1,4,8]],TUNE=[12,,,15,,14,12,,10,,,7,,,,,8,,,12,,10,8,,7,,,,3,,5,,7,,,10,,12,15,,14,,,10,,,,,12,,14,,10,,7,,5,,,,7,,,,];
 function bar16(b,at,m,boss){const i=b&15,c=(boss?DREAD:CHORDS)[(b>>4)&3],o={bus:musBus,at},A=semi(220,G?P.key:0);

@@ -14,6 +14,19 @@ firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
 
+## 2026-12-26 — Sounds for the newer creatures
+
+- Cause: `kill()` (`src/engine/15-combat.js`) plays `sfx(e.kind)`, and `SFX` had no entry for the
+  15 creatures of 4b91faa: `SFX[k] is not a function`, so the rest of that step was skipped: the
+  spark, an elite's chest, and the picture of that frame.
+- `src/engine/05-sound.js`: an entry for each of them, and `SFX[k]?.(…)`, so a missing sound is
+  only silent.
+- It hit muted players too: the sound is set up on the first button press, muted or not. The checks
+  never set it up, so they never noticed. New: `tests/sounds.test.ts` (every creature and
+  every sound asked for by name has an entry) and, in `dev/checks-foes.js`, every creature falls
+  with the sound set up and leaves a spark.
+- Only measured (length, level against the older creatures), not listened to.
+
 ## 2026-12-26 — Lighter drawing, phones and tablets
 
 - `src/engine/18-picture.js`: `viewAt`/`outside` skip what lies outside the picture, `mirrored`
@@ -26,6 +39,18 @@ vercel deploy --cwd dist --prod --yes
   letters of 80 and 150%. Run it with `bun dev/checks-all.ts phone`.
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
+
+## 2026-12-26 — Fluid pipe breath and icicle flight
+
+- `pipe()` in `15c-arms.js`: breath ticks at a fixed 0.28 s while `br > 0` (6/8 ticks by level),
+  so the additive flame jet stays continuous between ticks instead of flashing; the rest
+  interval still scales with the weapon cooldown (`s.cd*2`). Breath fx life raised to 0.45 s
+  so successive ticks overlap. Old Smoky's ground fire now triggers mid-breath (`br===4`, once
+  per breath) — the previous `br%5` condition could never fire under the 3-tick cycle.
+  Pipe damage in `weapons.ts` divided by four (base 109 → 27) to hold cycle DPS.
+- Icicle: dedicated frost trail in the shot loop (`17-tick.js`) spawning swaying frost motes;
+  `SHOT.icicle` in `18d-arms.js` draws a long tapered streak behind the spear; evolved hits
+  add a frost burst via the existing `on` callback.
 
 ## 2026-12-26 — Balance scan (all 50 weapons)
 
