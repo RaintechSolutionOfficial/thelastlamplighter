@@ -51,7 +51,7 @@ const grows=id=>G.weps.filter(w=>!w.evo&&WEAPONS[w.id].evo.need===id); // the to
 function mix(id){const d=WEAPONS[id],n=d.evo.need,w=G?.weps.find(w=>w.id===id),l=w?.lv||0,p=G?.pas[n];
   if(d.from)return joinText(id);return`<small class="mix"><img src="${ICS[id]}" alt=""><span class="${l>5?'ok':''}">${d.name} at level six${G?l>5?' (done)':l?` (now ${l})`:'':''}</span><i>+</i><img src="${ICS[n]}" alt=""><span class="${p?'ok':''}">${PASSIVES[n].name}${p?' (carried)':''}</span><i>=</i><b>${d.evo.name}</b></small>`}
 const powers=(id,l)=>[3,5].filter(n=>l>=n).map(n=>WEAPONS[id].perks[n]).join('. ');
-const upText=(id,u)=>{const t=Object.entries(u).map(([k,v])=>({dmg:`+${v} damage`,n:`+${v} ${WEAPONS[id].unit}`,cd:`${Math.round(v*100)}% faster`,area:`+${Math.round(v*100)}% area`,spd:id==='ring'||id==='kite'?'circles faster':'turns faster',pierce:id==='coil'?`leaps to ${v} more`:`passes through ${v} more`,dur:`lasts ${v}s longer`}[k])).join(', ');return (t?t+', ':'')+('cd' in u?'':'5% faster')}
+const upText=(id,u)=>{const t=Object.entries(u).map(([k,v])=>({dmg:`+${v} damage`,n:`+${v} ${WEAPONS[id].unit}`,cd:`${Math.round(v*100)}% faster`,area:`+${Math.round(v*100)}% area`,spd:id==='ring'||id==='kite'?'circles faster':'turns faster',pierce:id==='coil'?`leaps to ${v} more`:`passes through ${v} more`,dur:`lasts ${v}s longer`}[k])).join(', ');return (t?t+', ':'')+('cd' in u?'':'10% faster')}
 const MAXW=5,MAXP=5;
 // There are three times as many tools as there used to be, so what you do not have shares one weight between them, and what goes with your own tools comes up more often.
 const mates=id=>joinsOf(id).filter(f=>G.weps.some(w=>w.id===WEAPONS[f].from.find(k=>k!==id)));
