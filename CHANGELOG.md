@@ -5,6 +5,13 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### New creatures
+- **15 new enemies**: ten small ones (Cinder Imp, Mire Frog, Rime Bat, Ashfang, Thornling,
+  Duskbat, Reedling, Frostling, Spark Imp, Grave Imp) and five more ranged shooters
+  (Bramble Toad, Frostspitter, Starspitter, Ashspitter, Gloomspitter), each with its own
+  art tint, stats, weakness, codex tale and point value, joining each place's waves from
+  the middle of the night onward.
+
 ### Atlas redrawn
 - The world map (Maps screen) was redrawn in the spirit of a hand-drawn campsite map:
   a thick winding road looping through every place, a river along the south shore with

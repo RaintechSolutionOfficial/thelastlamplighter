@@ -37,4 +37,15 @@ describe('the bosses', () => {
   test('every boss is weak to an element that exists', () => {
     for (const k of bosses) { expect(typeof FOES[k].weak).toBe('string'); expect(['fire', 'storm', 'frost', 'venom', 'light', 'shadow', 'steel']).toContain(FOES[k].weak as string); }
   });
+  test('fifteen new creatures joined the night: ten small ones and five more shooters', () => {
+    const mini = ['cinderimp', 'mirefrog', 'rimebat', 'ashfang', 'thornling', 'duskbat', 'reedling', 'frostling', 'sparkimp', 'graveimp'];
+    const ranged = ['brambletoad', 'frostspitter', 'starspitter', 'ashspitter', 'gloomspitter'];
+    for (const k of [...mini, ...ranged]) {
+      expect(FOE_IDS).toContain(k as never);
+      expect(FOES[k as keyof typeof FOES].cls).not.toBe('boss');
+      expect(FOES[k as keyof typeof FOES].note.length).toBeGreaterThan(10);
+    }
+    for (const k of ranged) expect(FOES[k as keyof typeof FOES].shoot).toBeGreaterThan(0);
+    expect(FOE_IDS.filter(k => FOES[k].cls === 'ranged').length).toBe(8);
+  });
 });

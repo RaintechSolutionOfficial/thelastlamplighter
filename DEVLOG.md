@@ -27,6 +27,23 @@ vercel deploy --cwd dist --prod --yes
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
 
+## 2026-12-26 — Fifteen new creatures and the cooldown pass
+
+- `FOES` gained 10 small creatures and 5 ranged ones (`cinderimp` … `gloomspitter`), each with
+  an `ART` entry in `04a-beasts.js` (variants of existing art through `dyed()` or param colors),
+  plus `TINT`, `WORTH` and `TALES` rows.
+- `WAVEADD` in `08-places.js` injects them into each place's waves from the middle of the night
+  onward; early waves are unchanged.
+- `wstat()` (`10-run.js`): every level without an explicit `cd` entry now multiplies cooldown by
+  0.95 (evolution likewise), on top of existing cd ups, `plus` −3%, charms and the 55% mod cap.
+  The 0.05 s floor still applies, so nothing reaches zero. Fusions (no ups) only get the
+  evolution shave.
+- Cooldown text: level-up cards append "5% faster" for plain levels (`upText`), the Weapons
+  sheet shows `base → level 6 evolved` seconds, and the pause screen lists each tool's current
+  `Every Xs`.
+- Slowest base cooldowns trimmed: Spare lamp post 3.8 → 3.4 s, Basilisk 4.2 → 3.8 s,
+  Lighthouse 4.2 → 3.8 s.
+
 ## 2026-12-26 — Atlas redrawn (`chartArt` in `21-book.js`)
 
 - River along the south shore + stream from the ice, with wave dashes; plank bridges at the

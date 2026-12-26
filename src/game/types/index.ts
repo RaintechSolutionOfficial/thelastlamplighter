@@ -10,7 +10,7 @@ export type CharmId = 'wick' | 'bellows' | 'lens' | 'boots' | 'coat' | 'salve' |
 export type HeroId = 'wren' | 'bram' | 'hollis' | 'ines' | 'odile' | 'posy' | 'fenn' | 'tock' | 'sable' | 'alder' | 'morrow' | 'corin';
 export type MapId = 'marsh' | 'town' | 'wood' | 'yard' | 'ice' | 'shore' | 'vault';
 export type BossId = 'queen' | 'king' | 'warden' | 'astrarch' | 'snuffer' | 'chorister' | 'cinder' | 'drowned' | 'harrower' | 'gloam';
-export type FoeId = 'moth' | 'mud' | 'bat' | 'hollow' | 'beetle' | 'toad' | 'rat' | 'stump' | 'hound' | 'candle' | 'singer' | 'mourner' | 'shade' | 'orrery' | BossId | 'widow' | 'crier' | 'stag' | 'digger' | 'bear' | 'abbot' | 'sentry';
+export type FoeId = 'moth' | 'mud' | 'bat' | 'hollow' | 'beetle' | 'toad' | 'rat' | 'stump' | 'hound' | 'candle' | 'singer' | 'mourner' | 'shade' | 'orrery' | BossId | 'widow' | 'crier' | 'stag' | 'digger' | 'bear' | 'abbot' | 'sentry' | 'cinderimp' | 'mirefrog' | 'rimebat' | 'ashfang' | 'thornling' | 'duskbat' | 'reedling' | 'frostling' | 'sparkimp' | 'graveimp' | 'brambletoad' | 'frostspitter' | 'starspitter' | 'ashspitter' | 'gloomspitter';
 export const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type Rarity = typeof RARITIES[number];
 

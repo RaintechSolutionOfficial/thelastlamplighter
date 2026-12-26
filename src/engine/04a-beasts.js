@@ -76,6 +76,21 @@ Object.assign(ART,{
     P2(c,`M-4 ${1+h}Q0 ${4+h} 4 ${1+h}`,0,'#b8e0ff',1.4);
     for(const[x,y]of[[-17,-3],[17,-5],[-9,-17],[7,-19]]){El(c,x,y,2.6,2.2,'#7a5cb8',INK,1);El(c,x,y,1,1.2,'#b8e0ff')}
     P2(c,'M-14 12Q-18 17 -12 19M14 12Q18 17 12 19',0,'#2f2552',2.4)},
+  cinderimp(c,f){ART.moth(c,f,'#ffb45c','#e06a2e','#ffe27a')},
+  mirefrog(c,f){ART.toad(c,f,'#7fb8a4','#4a7a68')},
+  rimebat(c,f){dyed({'#a86fc4':'#a8d8f0','#7f4b9e':'#5f8fb8','#ffdf94':'#dff4ff'},()=>ART.bat(c,f))},
+  ashfang(c,f){dyed({'#a58a9a':'#b0a49a','#755e70':'#5c5248','#e0a09a':'#c9a05c'},()=>ART.rat(c,f))},
+  thornling(c,f){dyed({'#8a5b3c':'#5f7a4a','#5f3c2a':'#3f5a34','#e0ba84':'#a8c48a','#a87848':'#6f9a52','#8fc46a':'#ff8f6a'},()=>ART.stump(c,f))},
+  duskbat(c,f){dyed({'#a86fc4':'#7a5cb8','#7f4b9e':'#4a3470','#ffdf94':'#c9b8ff'},()=>ART.bat(c,f))},
+  reedling(c,f){dyed({'#c79374':'#9ab86a','#94614f':'#6a8a44','#e8c0a0':'#c4d88f'},()=>ART.mud(c,f))},
+  frostling(c,f){dyed({'#c79374':'#cfe4f0','#94614f':'#9ab8cc','#e8c0a0':'#eaf6ff'},()=>ART.mud(c,f))},
+  sparkimp(c,f){dyed({'#efe3c8':'#ffe9a8','#fffaf0':'#fff6d8','#c9b795':'#d9a23f','#4f8cff':'#ffdf94','#e0f4ff':'#fff2b8'},()=>ART.candle(c,f))},
+  graveimp(c,f){dyed({'#e6ecdf':'#b8c8d8','#a9bdb8':'#7a8a9a'},()=>ART.hollow(c,f))},
+  brambletoad(c,f){ART.toad(c,f,'#9ac48a','#5f7a3a')},
+  frostspitter(c,f){ART.toad(c,f,'#cfe8f4','#7fb0c8')},
+  starspitter(c,f){dyed({'#c9922e':'#a888c8','#ffdf94':'#e6d8ff','#0d2a30':'#2c1c4a','#7df0de':'#b8e0ff','#e0a63c':'#8f7ad0','#a87848':'#6a5aa8','#ff8f6a':'#ff9ad8','#6fc8f0':'#8ff0ff','#d9c4f2':'#ffffff'},()=>ART.orrery(c,f))},
+  ashspitter(c,f){dyed({'#efe3c8':'#e8d4c8','#fffaf0':'#ffe8d8','#c9b795':'#a86a4a','#4f8cff':'#ff7a4d','#e0f4ff':'#ffd8a8'},()=>ART.candle(c,f))},
+  gloomspitter(c,f){dyed({'#1a1026':'#12323a','#7a5cb8':'#4fa8a0','#b48cf0':'#8ff0e0'},()=>ART.shade(c,f))},
 });
 const BIG={queen:2.7,king:2.9,snuffer:3,warden:3.1,astrarch:3,chorister:2.7,cinder:2.9,drowned:3,harrower:2.7,gloam:2.8,widow:2.1,crier:2,stag:2.1,digger:2,bear:2.2,abbot:2.05,sentry:2.1};
 const SPR={};

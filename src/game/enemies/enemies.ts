@@ -48,6 +48,21 @@ export const FOES: Readonly<Record<FoeId, Foe>> = {
   drowned: { name: 'The Drowned Knight', cls: 'boss', hp: 6200, spd: 54, dmg: 19, r: 46, xp: 96, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'storm', safe: 'steel', note: 'He still keeps the ford. Nobody told him the water got there first.' },
   harrower: { name: 'The Harrower', cls: 'boss', hp: 5200, spd: 74, dmg: 16, r: 44, xp: 88, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'fire', safe: 'shadow', note: 'A scarecrow the crows elected. He has been running the field ever since.' },
   gloam: { name: 'The Gloam', cls: 'boss', hp: 5400, spd: 64, dmg: 17, r: 46, xp: 90, heavy: 0, boss: 1, see: 999, reach: 999, weak: 'light', safe: 'shadow', note: 'What the marsh forgives itself for. It has no shape you could name.' },
+  cinderimp: { name: 'Cinder imp', cls: 'flying', hp: 16, spd: 118, dmg: 9, r: 11, xp: 2, see: 540, reach: 95, wings: 1, weak: 'frost', note: 'A moth that caught the forge fire and liked it.' },
+  mirefrog: { name: 'Mire frog', cls: 'ranged', hp: 55, spd: 48, dmg: 10, r: 16, xp: 4, see: 460, reach: 260, shoot: 3, weak: 'storm', safe: 'venom', note: 'Spits pond water that burns going down.' },
+  rimebat: { name: 'Rime bat', cls: 'flying', hp: 11, spd: 172, dmg: 7, r: 11, xp: 1, see: 950, reach: 60, wings: 1, weak: 'fire', note: 'Sleeps hanging from the underside of the ice.' },
+  ashfang: { name: 'Ashfang', cls: 'fast', hp: 18, spd: 124, dmg: 8, r: 11, xp: 2, see: 480, reach: 80, weak: 'light', note: 'A rat the ash changed. It hunts by the smell of lamps.' },
+  thornling: { name: 'Thornling', cls: 'tank', hp: 150, spd: 36, dmg: 14, r: 20, xp: 6, heavy: .2, see: 430, reach: 95, weak: 'fire', safe: 'frost', note: 'A stump that never got to be a tree. It resents the size of things.' },
+  duskbat: { name: 'Duskbat', cls: 'flying', hp: 14, spd: 152, dmg: 9, r: 12, xp: 2, see: 900, reach: 70, wings: 1, weak: 'light', note: 'Comes out at the hour the lamps are lit, to watch.' },
+  reedling: { name: 'Reedling', cls: 'melee', hp: 26, spd: 50, dmg: 10, r: 14, xp: 2, see: 440, reach: 45, weak: 'storm', safe: 'frost', note: 'A mudling that grew up in the reeds and learned patience.' },
+  frostling: { name: 'Frostling', cls: 'melee', hp: 30, spd: 46, dmg: 11, r: 15, xp: 2, see: 430, reach: 45, weak: 'fire', safe: 'frost', note: 'A mudling the mere froze mid-lurch. It kept the lurch.' },
+  sparkimp: { name: 'Spark imp', cls: 'explosive', hp: 34, spd: 84, dmg: 21, r: 12, xp: 3, fuse: 1, see: 280, reach: 60, weak: 'frost', safe: 'fire', note: 'A candle that learned to run. Do not let it get close.' },
+  graveimp: { name: 'Grave imp', cls: 'melee', hp: 44, spd: 62, dmg: 11, r: 14, xp: 4, see: 420, reach: 60, wings: 1, weak: 'light', safe: 'shadow', note: 'A hollow that stayed small on purpose. It likes the quiet graves.' },
+  brambletoad: { name: 'Bramble toad', cls: 'ranged', hp: 72, spd: 46, dmg: 11, r: 17, xp: 6, see: 470, reach: 280, shoot: 3, weak: 'frost', safe: 'venom', note: 'A toad that ate a bramble bush and kept both tempers.' },
+  frostspitter: { name: 'Frostspitter', cls: 'ranged', hp: 62, spd: 50, dmg: 11, r: 16, xp: 5, see: 470, reach: 270, shoot: 2.8, weak: 'fire', safe: 'frost', note: 'Spits snow that arrives already frozen.' },
+  starspitter: { name: 'Starspitter', cls: 'ranged', hp: 78, spd: 68, dmg: 12, r: 15, xp: 7, see: 540, reach: 340, shoot: 2.2, wings: 1, weak: 'shadow', safe: 'light', note: 'Throws little planets. It is worse at catching than throwing.' },
+  ashspitter: { name: 'Ashspitter', cls: 'ranged', hp: 44, spd: 66, dmg: 12, r: 13, xp: 4, see: 430, reach: 240, shoot: 2.6, weak: 'frost', safe: 'fire', note: 'Spits cinders from the abbey fire it will not leave.' },
+  gloomspitter: { name: 'Gloomspitter', cls: 'ranged', hp: 58, spd: 82, dmg: 12, r: 14, xp: 6, see: 520, reach: 360, shoot: 3.4, wings: 1, weak: 'light', safe: 'shadow', note: 'The dark, spitting. It is usually aiming at the light.' },
 };
 export const FOE_IDS = Object.keys(FOES) as FoeId[];
 export const CLASS_NAME: Readonly<Record<FoeClass, string>> = { melee: 'Fighter', fast: 'Quick', ranged: 'Shooter', tank: 'Heavy', flying: 'Flyer', explosive: 'Exploder', summoner: 'Summoner', miniboss: 'Mini-boss', boss: 'Boss' };

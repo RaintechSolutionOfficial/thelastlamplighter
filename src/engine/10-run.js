@@ -44,7 +44,8 @@ const held=id=>G.weps.find(w=>w.id===id)||G.weps.find(w=>WEAPONS[w.id].from?.inc
 const tier=w=>w.evo?3:w.lv>4?2:w.lv>2?1:0,tierOf=id=>{const w=held(id);return w?tier(w):0};
 const MORE=5; // times an evolved tool can still be improved
 function wstat(w){const d=WEAPONS[w.id],s={dmg:0,cd:1,n:1,area:1,spd:0,pierce:0,dur:0,...d.base};
-  const add=u=>{for(const k in u)k==='cd'?s.cd*=1-u.cd:s[k]+=u[k]};for(let i=0;i<w.lv-1;i++)add(d.ups[i]);if(w.evo)add(d.evo.add);
+  const add=(u,plain)=>{let hasCd=false;for(const k in u){if(k==='cd'){s.cd*=1-u.cd;hasCd=true}else s[k]+=u[k]}if(plain&&!hasCd)s.cd*=.95}; // every level shaves a little waiting; the floor under (0.05s) stops it reaching nothing
+  for(let i=0;i<w.lv-1;i++)if(d.ups[i])add(d.ups[i],true);if(w.evo)add(d.evo.add,true);
   s.dmg*=G.might*(1+.12*(w.plus||0))*(1+.05*rankOf(w.id));s.cd*=1-.03*(w.plus||0);{const own=HEROES[G.hero].wep;if(w.id===own||d.from?.includes(own))s.n+=HEROES[G.hero].plus?.[own]||0}s.cd*=G.cdr;s.area*=G.area;if(w.id!=='hand')s.n+=G.twin;
   const a=w.mods||{},b=G.boon[w.id]||{},m=k=>(a[k]||0)+(b[k]||0);
   s.dmg*=1+m('damage')+(d.el==='steel'?0:G.element)+m('element');s.cd*=1-Math.min(.55,m('speed')+m('cooldown'));s.n+=m('count');s.pierce+=m('pierce')+G.nails;s.area*=1+m('blast');s.crit=Math.min(.75,d.crit+G.crit+m('crit'));s.cm=d.cm+G.cruel+m('critDamage');s.leech=G.leech+m('leech');s.chain=Math.min(.4,G.leap+m('chain'));

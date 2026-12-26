@@ -66,6 +66,9 @@ const PLACES={
       lots(['starjar'],1+q(4))},
     waves:[{moth:4,mud:1},{moth:3,shade:.4,mud:2},{shade:.8,orrery:.25,moth:3},{shade:1.2,orrery:.6,hollow:2},{hollow:3,orrery:.9,shade:1.2},{shade:1.6,orrery:1.2,beetle:1,singer:.3},{shade:2,mourner:1.4,orrery:1.3,singer:.3},{beetle:2,shade:2,orrery:1.6,candle:1},{beetle:3,shade:2,orrery:1.8,mourner:2,singer:.4},{shade:3,orrery:2.6,beetle:3,mourner:2,singer:.6}],bosses:[[180,'king'],[360,'warden'],[600,'astrarch']]}
 };
+// The newer creatures join the procession partway through each night (minute index, weight).
+const WAVEADD={marsh:[['reedling',3,1.2],['cinderimp',4,.8],['ashspitter',8,.5]],town:[['ashfang',5,1.5],['sparkimp',7,1],['ashspitter',9,.8]],wood:[['mirefrog',5,1],['reedling',6,1.2],['brambletoad',7,.8]],ice:[['rimebat',4,2],['frostling',5,1.5],['frostspitter',6,.8]],shore:[['sparkimp',4,1.2],['ashfang',6,1.5],['ashspitter',8,1]],yard:[['graveimp',4,2],['brambletoad',6,.7],['gloomspitter',8,.8]],vault:[['duskbat',4,2],['starspitter',4,.5],['gloomspitter',6,.8]]};
+for(const k in WAVEADD)for(const[kind,from,w]of WAVEADD[k])for(let i=from;i<PLACES[k].waves.length;i++)PLACES[k].waves[i][kind]=(PLACES[k].waves[i][kind]||0)+w;
 const ROUTE=Object.keys(PLACES);let P=PLACES.marsh; // the place being walked
 for(const k in PLACES){PLACES[k].id=k;ICO['@'+k]=emblem(PLACES[k].em).toDataURL()}for(const a of['barrel','houseA'])ICO[a]=emblem(a).toDataURL();ICO.beam=emblem('lighthouse').toDataURL();
 const opened=k=>goalsMet(MAPS[k].open,save.n)||(save.maps[k]?.best||0)>0;
