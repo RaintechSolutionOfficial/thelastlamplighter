@@ -15,9 +15,37 @@ const HELPS={
   chime(p){let n=0;near(p.x,p.y,96,e=>{e.stun=Math.max(e.stun||0,.9);n++});if(!n)return false;G.fx.push({k:'ring',x:p.x,y:p.y,r:100,t:.4,m:.4,col:'#ffe9a8'});sfx('bell',.2,p.x)}
 };
 // Trots along behind, hops when it stops, and helps when its time comes.
-function palStep(dt){const m=MOTT.get(save.mott);if(!m)return;const p=G.pal||={x:G.x-30,y:G.y+16,t:m.every,f:1,help:0,mv:0};
-  const dx=G.x-(G.face||1)*34-p.x,dy=G.y+18-p.y,d=Math.hypot(dx,dy);if(d>520){p.x=G.x-30;p.y=G.y+16}else if(d>14){const v=Math.min(d*3.2,G.spd*1.7);p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;p.mv+=dt;if(Math.abs(dx)>6)p.f=dx>0?1:-1}else p.mv=0;
+function palStep(dt){const m=MOTT.get(save.mott);if(!m)return;const p=G.pal||(G.pal={x:G.x-30,y:G.y+16,t:m.every,f:1,help:0,mv:0,vx:0,vy:0,spd:0,lean:0,bob:0});
+  if(p.vx===undefined){p.vx=0;p.vy=0;p.spd=0;p.lean=0;p.bob=0}
+  const moving=Math.abs(G.mx||0)+Math.abs(G.my||0)>.05;
+  const ax=moving?(G.mx||0):(G.face||1),ay=moving?(G.my||0):0,al=Math.hypot(ax,ay)||1;
+  const tx=G.x-ax/al*34,ty=G.y+18-ay/al*14;
+  const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
+  if(d>520){p.x=tx;p.y=ty;p.vx=p.vy=0;p.spd=0}
+  else{
+    const want=Math.min(d*4.5,G.spd*1.9+(d>90?d*1.2:0));
+    const wx=d>1?dx/d*want:0,wy=d>1?dy/d*want:0;
+    const k=1-Math.exp(-10*dt); // smooth acceleration/deceleration
+    p.vx+=(wx-p.vx)*k; p.vy+=(wy-p.vy)*k;
+    // a little sideways sway while moving so it doesn't rail straight
+    const spd=Math.hypot(p.vx,p.vy);
+    if(spd>8&&d>6){const nx=-p.vy/spd,ny=p.vx/spd,w=Math.sin(G.t*6.5+p.x*.01)*Math.min(18,spd*.08);p.x+=nx*w*dt;p.y+=ny*w*dt}
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    p.spd+=(spd-p.spd)*(1-Math.exp(-8*dt));
+    if(Math.abs(p.vx)>6)p.f=p.vx>0?1:-1; else if(moving&&Math.abs(G.mx||0)>.05)p.f=(G.mx||0)>0?1:-1;
+    p.mv+=p.spd*dt*0.035;
+  }
+  const aimLean=clamp(p.vx/220,-1,1); p.lean+=(aimLean-p.lean)*(1-Math.exp(-8*dt));
+  if(p.spd<12)p.bob+=(0-p.bob)*(1-Math.exp(-6*dt)); else p.bob=p.mv;
   if(p.help>0)p.help-=dt;if(m.every&&(p.t-=dt)<=0){p.t=HELPS[m.help](p)===false?.6:m.every;if(p.t===m.every)p.help=.5}}
-function palDraw(){const p=G.pal,m=MOTT.get(save.mott);if(!p||!m||G.room&&!p)return;const f=p.help>0?2:p.mv>0?(p.mv*7|0)%2:(clock*.4+p.x*.01)%1<.05?3:0,hop=calm?0:p.mv>0?Math.abs(Math.sin(p.mv*11))*7:Math.abs(Math.sin(clock*2.4))*2,im=mottPic(m.id,f),fly=m.look.body==='ghost'||m.look.body==='star'||m.look.body==='mask'?8+Math.sin(clock*3)*3:0;X.globalAlpha=.35;oval(p.x,p.y+14,13,5,'#06161a');X.globalAlpha=1;const x=R(p.x),y=R(p.y+16-hop-fly);
-  X.save();X.translate(x,y);X.scale(p.f,1);X.drawImage(im,-MOTT_X*2,-MOTT_Y*2,MOTT_W*2,MOTT_H*2);X.restore()}
+function palDraw(){const p=G.pal,m=MOTT.get(save.mott);if(!p||!m||G.room&&!p)return;const moving=(p.spd||0)>12;
+  const f=p.help>0?2:moving?((p.mv*7|0)%2):(clock*.4+p.x*.01)%1<.05?3:0;
+  const flyBody=m.look.body==='ghost'||m.look.body==='star'||m.look.body==='mask';
+  const hop=calm?0:moving?Math.abs(Math.sin(p.mv*11))*Math.min(7,2+(p.spd||0)*.03):Math.abs(Math.sin(clock*2.4))*2;
+  const fly=flyBody?8+Math.sin(clock*3)*3:0;
+  const squish=moving?1+Math.min(.08,(p.spd||0)*.0004):1;
+  const im=mottPic(m.id,f);
+  X.globalAlpha=.35;oval(p.x,p.y+14,13-Math.min(3,hop*.25),5,'#06161a');X.globalAlpha=1;
+  const x=R(p.x),y=R(p.y+16-hop-fly);
+  X.save();X.translate(x,y);X.scale(p.f*squish,2-squish);X.transform(1,0,(p.lean||0)*.12*(flyBody?.6:1),1,0,0);X.drawImage(im,-MOTT_X*2,-MOTT_Y*2,MOTT_W*2,MOTT_H*2);X.restore()}
 
