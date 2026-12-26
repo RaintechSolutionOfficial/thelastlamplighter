@@ -15,6 +15,10 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 - Continuous effects keep a 2 s cadence where a longer wait would break them (Minute Hand's
   sweeping beam, Dragon pipe's breath, Bog ivy's tendrils); pulsing weapons (Lantern Glow,
   Sparklock) sit on the 4 s floor tier.
+- **Aura rule:** area/continuous effects tick per-second instead of on long tiers — Lantern
+  Glow (1 s), Milky Way, Great Kettle (1 s), Hive, Threshing Floor, Snow Globe, Marsh Broth,
+  Puffballs, Witch's Garden (2 s), Lighthouse and Spare Lamp Post (5 s, inside their
+  durations) — damage rescaled by the same ratio, so power is unchanged.
 - Cooldown text is shown in whole seconds: level-up cards, the Weapons sheet
   ("Every 4s → 2s at level 6 evolved"), and the pause screen's current "Every Xs".
 

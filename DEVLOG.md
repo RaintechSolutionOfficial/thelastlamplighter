@@ -41,6 +41,10 @@ vercel deploy --cwd dist --prod --yes
   waiting longer) followed in the same session: damage rescaled again by tier ratio.
   Continuous-sweep weapons keep a 2 s cadence (Minute Hand beam would flicker at 4 s;
   Dragon pipe breath and Bog ivy tendrils likewise tick internally).
+- Aura exception: weapons whose effect persists between firings (Glow, Galaxy, Hive,
+  Kettle, Threshing, Globe, Broth, Spore, Garden, Lighthouse, Post) were moved to 1–5 s
+  cadences (damage rescaled by the same ratio) so their areas stay continuously present
+  instead of pulsing with long gaps.
 
 ## 2026-12-26 — Fifteen new creatures and the cooldown pass
 
