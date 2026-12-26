@@ -40,6 +40,17 @@ vercel deploy --cwd dist --prod --yes
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
 
+## 2026-12-26 — Landing page polish and optimization
+
+- `site.css`: `.js section` starts dimmed/shifted and transitions in when the lamps
+  observer adds `.lit`; sections use `content-visibility:auto` with 460px intrinsic size so
+  off-screen sections cost no render; `.para` pages get `will-change` on the header columns.
+  Reduced-motion block forces sections fully visible.
+- `site.js`: `watch()` guarded against double-start; auto-start deferred to an
+  IntersectionObserver (600px root margin) with a 3s fallback instead of on-load, so the
+  ~620KB game downloads only when the window is near. Pointer parallax on the header via
+  rAF-throttled transform (fine pointers, no reduced motion), reset on leave.
+
 ## 2026-12-26 — Front page opening animation
 
 - `src/web/site.css`: `riseIn`/`winIn` entrance keyframes (staggered via nth-child delays on

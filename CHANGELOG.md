@@ -10,6 +10,14 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
   the creature left no spark, an elite one left no chest, and the picture stuttered. Each now
   falls with the voice of the older creature it is related to, and one sound of its own on top.
 
+### Landing page polish and optimization
+- Sections now **reveal as you scroll** (fade + rise, tied to the existing lamp-lighting
+  observer) and skip off-screen rendering with `content-visibility`. The header leans
+  gently with the pointer (text and game window drift in opposite directions, fine
+  pointers only). The self-playing game window no longer downloads the game on load:
+  it starts when it approaches the viewport (600 px margin, 3 s fallback), saving
+  bandwidth and CPU on mobile. Reduced-motion visitors get none of it.
+
 ### Front page opening animation
 - The site now opens with staggered entrances (title block, game window, pickers), a breathing
   lantern glow on the logo, drifting embers behind the first screen (canvas, paused offscreen

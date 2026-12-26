@@ -3,7 +3,7 @@ document.documentElement.classList.add('js');
 // The window: the game itself, in a frame that cannot be clicked or focused. It rests while nobody can see it.
 let frame=null,ready=false,seen=true;
 const tell=m=>{if(ready)frame.contentWindow.postMessage(m,location.origin)},rest=()=>tell(seen&&!document.hidden?'go':'hold');
-function watch(){$('#run').hidden=true;now.textContent='This is the real game, playing itself. Pick who walks, and where.';frame=document.createElement('iframe');frame.title='The game playing itself';frame.inert=true;frame.tabIndex=-1;frame.src='/play?watch&'+new URLSearchParams(choice);
+function watch(){if(frame)return;$('#run').hidden=true;now.textContent='This is the real game, playing itself. Pick who walks, and where.';frame=document.createElement('iframe');frame.title='The game playing itself';frame.inert=true;frame.tabIndex=-1;frame.src='/play?watch&'+new URLSearchParams(choice);
   frame.addEventListener('load',()=>{ready=true;frame.classList.add('on');rest()});box.append(frame)}
 const name=(k,v)=>$(`.pick [data-${k}="${v}"]`).title;
 const whoName=$('#whoName'),whereName=$('#whereName'),label=()=>{whoName.textContent=name('hero',choice.hero);whereName.textContent=name('map',choice.map)};label();
@@ -11,7 +11,9 @@ function choose(k,v){choice[k]=v;if(!frame)watch();else if(ready)tell(new URLSea
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hero],[data-map]');if(!b)return;const k=b.dataset.hero?'hero':'map';choose(k,b.dataset[k]);if(!b.closest('.pick'))box.scrollIntoView({block:'center'})});
 $('#run').addEventListener('click',watch);
 // Nothing moves by itself for people who asked for that, or who pay for every megabyte.
-if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)$('#run').hidden=false;else if(document.readyState==='complete')watch();else addEventListener('load',watch);
+// Otherwise the self-playing window only starts when it is near the screen: no iframe, no game download, until then.
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)$('#run').hidden=false;
+else{let started=false;const start=()=>{if(started)return;started=true;watch()};new IntersectionObserver((l,o)=>{if(l[0].isIntersecting){o.disconnect();start()}},{rootMargin:'600px'}).observe(box);setTimeout(start,3000)}
 new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;rest()}).observe(box);document.addEventListener('visibilitychange',rest);
 // Lamps are lit as you reach them, and stay lit.
 const lamps=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.classList.add('lit');lamps.unobserve(e.target)}},{rootMargin:'0px 0px -30% 0px'});for(const s of all('section'))lamps.observe(s);
@@ -31,3 +33,8 @@ if(ec&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connec
   document.addEventListener('visibilitychange',()=>{run=!document.hidden});
   let last=performance.now();
   (function tick(now){requestAnimationFrame(tick);const dt=Math.min(50,now-last)/16.7;last=now;if(!run||!W)return;c.clearRect(0,0,W,H);for(const p of parts){p.y-=p.v*dt;p.x+=Math.sin(now/900+p.ph)*.3*dt;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}c.globalAlpha=.22+.42*Math.abs(Math.sin(now/720+p.ph));c.fillStyle=p.c;c.fillRect(p.x,p.y,p.r*2,p.r*2)}c.globalAlpha=1})(performance.now())}
+// A gentle lean with the pointer over the first screen: text and game window drift in opposite,
+ // a few pixels only. Fine pointers only, and never for people who asked for calm.
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!matchMedia('(pointer:coarse)').matches){const say=$('header .say'),show=$('header .show'),head=$('header');document.documentElement.classList.add('para');let raf=0;
+  head.addEventListener('pointermove',e=>{const px=e.clientX/innerWidth-.5,py=e.clientY/innerHeight-.5;if(!raf)raf=requestAnimationFrame(()=>{raf=0;show.style.transform=`translate3d(${px*-10}px,${py*-6}px,0)`;say.style.transform=`translate3d(${px*6}px,${py*4}px,0)`})});
+  head.addEventListener('pointerleave',()=>{show.style.transform='';say.style.transform=''})}

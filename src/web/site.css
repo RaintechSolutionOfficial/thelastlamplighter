@@ -44,7 +44,10 @@ header p{color:var(--dim)}header .say p{font-size:25px;max-width:24em}header sma
 .pick{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:8px;padding:0 4px}.pick button{position:relative;height:50px;padding:6px;margin:0;display:grid;place-items:center}.pick.maps{display:flex;flex-wrap:wrap;justify-content:center}.pick.maps button{flex:0 0 72px;height:56px}.pick button[aria-pressed=true]{background:var(--on)}.pick button[aria-pressed=true]::after{content:"";position:absolute;left:5px;right:5px;bottom:3px;height:3px;background:var(--lamp)}
 
 /* every part of the page hangs on a lamp, and the lamp is lit when you get there */
-section{padding:clamp(56px,8vw,104px) 0 0;position:relative}
+section{padding:clamp(56px,8vw,104px) 0 0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 460px}
+.js section{opacity:.35;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+.js section.lit{opacity:1;transform:none}
+.js.para header .say,.js.para header .show{will-change:transform}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:20px}
 h2{font-size:clamp(34px,4.2vw,54px);line-height:1;text-wrap:balance}
 .lamp{flex:none;width:72px;height:72px;margin-left:-14px}.lamp svg{width:100%;height:100%;transition:filter .5s steps(6)}
@@ -68,4 +71,4 @@ footer{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:s
 @media(max-width:600px){.arms{grid-template-columns:1fr 1fr;gap:20px 12px}.arms li{grid-template-columns:48px 16px 48px;gap:6px}.arms span:last-child{grid-column:1/-1;margin:0}#window{aspect-ratio:4/5}h1 svg{width:84px;height:84px;margin-left:-14px}.places{grid-template-columns:1fr}.pick{grid-template-columns:repeat(6,1fr)}.pick.maps{gap:6px}.pick.maps button{flex:1 1 40px;height:52px}.keep{grid-template-columns:1fr}.lamp{width:56px;height:56px}}
 /* a phone on its side: the button to play is in view at once */
 @media(max-height:480px){header{padding-top:14px}header .say{gap:12px}h1{display:flex;align-items:center;gap:14px}h1 svg{width:60px;height:60px;margin:0}header .say p{font-size:21px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}section{opacity:1!important;transform:none!important}}
