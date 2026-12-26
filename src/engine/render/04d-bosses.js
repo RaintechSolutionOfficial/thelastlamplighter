@@ -129,9 +129,9 @@ Object.assign(ART,{
     const ex=x*1.2,ey=at1(-6),big=q.wind||hit;for(const k of[-1,1]){if(q.hurt||q.blink)P2(c,`M${ex+.5+k*4-2} ${ey}h4`,0,E,1.5);else{El(c,ex+.5+k*4,ey,big?3:2.4,big?3.2:2.8,E);El(c,ex+1+k*4,ey+.4,1.1,1.6,INK)}}const my=at1(2);if(big){El(c,ex+.5,my+1,5.5,hit?4.6:2.6,'#120b16',E,1.1);for(const k of[-3,0,3])P2(c,`M${ex+k-.5} ${my-(hit?3:1)}l1.2 2.6l1.2 -2.6Z`,E)}else P2(c,`M${ex-4} ${my}Q${ex+.5} ${my+3.5} ${ex+5} ${my}`,0,E,1.5);
     for(const[i,[X,Z]]of[[0,[-19,-6]],[1,[19,-8]],[2,[-10,-19]],[3,[9,-21]]]){const u=q.m?q.w*TAU+i*1.6:i+q.b*.5,k=big?1.15:1,a=X*k+Math.cos(u)*2.2+x*.5,b=at1(Z*k)+Math.sin(u)*2.2;P2(c,`M${X*.7+x*.6} ${at1(Z*.6)}L${a} ${b}`,0,A,2.4);El(c,a,b,2.9,2.6,P1,INK,1.1);if(q.hurt)P2(c,`M${a-1.2} ${b}h2.4`,0,E,.8);else El(c,a+.3,b,1.2,1.4,E)}},
 });
-Object.assign(ROOM,{widow:17,crier:21,stag:19,digger:24,bear:21,abbot:21,sentry:18,queen:15,king:18,warden:20,astrarch:18,snuffer:18,chorister:18,cinder:18,drowned:25,harrower:17,gloam:18});
+Object.assign(ROOM,{widow:17,crier:21,stag:19,digger:24,bear:21,abbot:21,sentry:18,queen:15,king:18,warden:20,astrarch:18,snuffer:18,chorister:18,cinder:18,drowned:25,harrower:17,gloam:18,unlit:64});
 const common=k=>FOES[k]&&!FOES[k].boss&&!FOES[k].mini; // not a boss of either size
-const castOf=(k,elite)=>sprite(ART[k],elite?1.7:BIG[k]||1,POSES,ROOM[k]||15,HURT);
+const castOf=(k,elite)=>sprite(ART[k],elite?1.7:BIG[k]||1,k==='unlit'?KINGP:POSES,ROOM[k]||15,HURT,k==='unlit'?lustre:undefined);
 const SPR={};for(const k in ART){SPR[k]=castOf(k);if(common(k))SPR[k+'+']=castOf(k,1)}
 
 /* ---------- what the shooters throw ---------- */
@@ -143,6 +143,10 @@ const HARM='#ff6fa8',THROWN={
   glob(c,i){const k=i%2?1:0;union(c,[[`M9 0Q8 ${7-k} 0 ${6.5-k}Q-6 ${5} -13 ${k?2:-2}Q-6 ${-5} 0 ${-6.5+k}Q8 ${-7+k} 9 0Z`,HARM]],2.4);El(c,3,-2,2.8,2.2,'#ffffff');El(c,-5,k?1:-1,1.5,1.2,'#ffc4dc')},
   ice(c){union(c,[['M13 0L2 -5.5L-10 -2L-6 0L-10 2L2 5.5Z',HARM]],2.4);P2(c,'M10 0L2 -3.5L-5 -1Z','#ffffff');P2(c,'M6 1.5L1 3.5L-4 1.5Z','#c8f0ff')},
   ember(c,i){const k=i%2?2:-2;union(c,[[`M8 0Q7 7 0 6.5Q-6 6 -14 ${k}Q-8 0 -13 ${-k*1.5}Q-6 -7 0 -6.5Q7 -7 8 0Z`,HARM]],2.4);P2(c,`M6 0Q5 4 0 4Q-4 3 -8 ${k*.5}Q-4 -4 0 -4Q5 -4 6 0Z`,'#ffb45c');El(c,2,0,2.4,2,'#ffffff')},
-  wisp(c,i){const k=[2,0,-2,0][i];union(c,[[`M8 0Q8 6.5 1 6.5Q-6 6 -14 ${k+2}Q-9 1 -12 ${-k-2}Q-5 -6.5 1 -6.5Q8 -6.5 8 0Z`,HARM]],2.4);El(c,1.5,-.500,5,4.6,'#2a1a3a');El(c,0,-1,1.3,1.6,'#8ff0e0');El(c,4,-1,1.3,1.6,'#8ff0e0')}};
+  wisp(c,i){const k=[2,0,-2,0][i];union(c,[[`M8 0Q8 6.5 1 6.5Q-6 6 -14 ${k+2}Q-9 1 -12 ${-k-2}Q-5 -6.5 1 -6.5Q8 -6.5 8 0Z`,HARM]],2.4);El(c,1.5,-.500,5,4.6,'#2a1a3a');El(c,0,-1,1.3,1.6,'#8ff0e0');El(c,4,-1,1.3,1.6,'#8ff0e0')},
+  dart(c){union(c,[['M15 0L4 -4.5L-10 -2.500V2.500L4 4.5Z',HARM]],2.4);P2(c,'M12 0L3 -2.2L-8 0Z','#ffffff');P2(c,'M-10 -5L-6 0L-10 5',0,'#c9a24a',2)},
+  // a feather out of the King's wing, and a drop out of his eye
+  plume(c,i){const k=i%2?1.6:-1.6;union(c,[[`M14 0Q2 ${-7+k} -13 ${-2+k}L-9 0L-14 ${3+k}Q2 ${6+k} 14 0Z`,HARM]],2.4);P2(c,`M12 0Q2 ${-3+k*.5} -8 ${k*.4}Q2 ${3+k*.5} 12 0Z`,'#5c101f');P2(c,'M10 0L-10 0',0,'#ffffff',1.6)},
+  drop(c,i){const k=i%2?1:0;union(c,[[`M9 0Q8 ${7-k} 0 ${6.5-k}Q-7 5 -14 0Q-7 -5 0 ${-6.5+k}Q8 ${-7+k} 9 0Z`,HARM]],2.4);El(c,1,.6,5.4,4.2,'#b8232f');El(c,3.4,-1.8,2,1.6,'#ffffff')}};
 // Drawn once for each of sixteen directions, and turned over in the air four times a second or so. Round ones need no direction.
 function missile(b){const still1=b.k==='hex'||b.k==='star',a=still1?0:(Math.round(Math.atan2(b.vy,b.vx)/TAU*16)+16)%16,i=(clock*10|0)&3;return once('throw'+b.k+a+'.'+i,()=>pix(16,16,.5,8,8,c=>{c.rotate(a/16*TAU);THROWN[b.k](c,i)}))}

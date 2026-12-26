@@ -9,7 +9,7 @@ window.checkFluid=()=>{const out=[],ok=(n,v,x='')=>out.push([v?'ok':'FAILED',n,x
     for(const id of HERO_IDS)for(const a of['idle','walk']){const s=new Set;for(let f=0;f<ANIMS[a].frames;f++)s.add(walker(id,'s',a,f).toDataURL());ok(`${id}: ${a} really moves`,s.size>=5,s.size)}
     // Creatures turn in a curve instead of on the spot.
     {G.foes.length=0;const e=foe('hollow',G.x+200,G.y);e.rise=0;G.foes=[e];go(.5,()=>{G.foes=[e]});e.x=G.x-200;e.hp=1e9;const h0=e.hx;step(1/60);ok('a creature turns in a curve',Math.abs(e.hx-h0)<.6,[h0.toFixed(2),e.hx.toFixed(2)]);go(.6,()=>{G.foes=[e]});ok('and still comes for you',e.hx>.6,e.hx.toFixed(2))}
-    for(const k in ART){const s=SPR[k];ok(`${k} has all its poses`,s.n.length===POSES.length&&s.f.length===POSES.length&&s.d.length===4&&!!s.n[3]&&!!s.f[4]&&!!s.d[3])}
+    for(const k in ART){const s=SPR[k];ok(`${k} has all its poses`,s.n.length===(k==='unlit'?KINGP:POSES).length&&s.f.length===s.n.length&&s.d.length===4&&!!s.n[3]&&!!s.f[4]&&!!s.d[3])}
     for(const m of MOTTS.slice(0,3)){save.mott=m.id;G.pal=null;mv=[1,0];let hops=0,lastF=0;go(.6);const a=G.pal.mv;go(1);ok(`${m.id} hops two to four times a second`,G.pal.mv-a>1.8&&G.pal.mv-a<4,(G.pal.mv-a).toFixed(1));mv=[0,0];go(.5);render()}
     // From east to west a hero turns through the front, for a few pictures only, and the lantern goes along.
     for(const id of['bram','wren']){quietNight(id);G.gr='';mv=[1,0];go(.6);mv=[-1,0];const d=[];go(.4,()=>d.push(faceNow()));const front=d.filter(x=>x==='s').length;ok(`${id} turns through the front`,front>2&&front<8&&/^e*s+w+$/.test(d.join('')),d.join(''));const[lx]=lampPos();ok(`${id} holds the lantern out in front`,lx<G.x-8,(lx-G.x).toFixed(1))}

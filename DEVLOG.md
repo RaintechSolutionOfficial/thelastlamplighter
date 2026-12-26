@@ -6,13 +6,36 @@ For the player-facing list see `CHANGELOG.md`.
 Build / test commands used throughout:
 
 ```powershell
-bun run check            # typecheck + 60 unit tests + build (writes index.html and dist/)
-bun dev/checks-all.ts    # 27 in-page browser suites (gameplay, weapons, bosses, menu, views…)
+bun run check            # typecheck + 77 unit tests + build (writes index.html and dist/)
+bun dev/checks-all.ts    # 29 in-page browser suites (gameplay, weapons, bosses, menu, views…)
 bun dev/checks-site.ts   # whole-site checks: phone, offline, saves, devlogs (58)
 bun dev/serve.ts         # local site at http://localhost:8742
 firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
+
+## 2026-12-27 — The final boss and ten places laid out again
+
+- **The Unlit King** (`unlit`, `final: true` in `enemies.ts`) is `P.bosses[2]` of `throne`. `16f-king.js` holds the fight, `04e-king.js` his
+  42 pictures (one unit is one pixel, `KINGP`), `18f-king.js` the marks and effects. `G.king` exists only while he is there; the ring
+  (`G.arena`), events, troubles, traps and small creatures all ask for it. Numbers: `KING` (times, what a broken shield costs),
+  `WARDS` (what has to be broken), `HARD.finalHp` (×20). What he does is a share of your health (`kingBite`) and grows after 150 s.
+- What feeds the shield is a creature with `prop` set, so every tool can aim at it. While `e.ward > 0` nothing aims at him.
+- **The ground** (`07b-terrain.js`): `depthOf`/`wet` say how deep the water is, `trail` where a footpath runs, `painting()` paints one
+  square in strips, and `paintNext` does one strip per frame ahead of you, so no frame has to paint a whole square.
+- **The layout** (`08b-country.js`): one entry per place in `COUNTRY` (soils, water, traps, lamps, four neighbourhoods). `quarterAt` says
+  which one a square belongs to. `G.id` changes the buildings, never the rivers.
+- **Traps** (`08c-traps.js`, drawn by `09b-trapview.js`), **landmarks** (`06c-landmarks.js`).
+- `dev/checks-king.js` has `checkKing()` and `checkLand()`; both are in `checks-all.ts`. The bot walks round traps, leaves marks, breaks
+  what feeds the shield and circles the King.
+- **Measured with the bot.** The first traps were far too hard: on the three hardest places it lasted 84 s with them and 261 s
+  without. Now they cost 35% at the start of a night and all from the fourth minute on, and there are fewer of them there. It lasts
+  180 s now; before this change it was 140 s. Over 30 whole nights on all ten
+  places it lasts about as long as before (301 s in the middle against 323 s, as many hits a minute) and, as before, wins none. Of 24
+  last fights with tools from whole nights it won 16, in 90 to 212 s; half of the lost ones arrived at level 30, the others came within 9% of it.
+- **Found on the way:** the game that plays itself on the front page lost its hero when a second night began, because `eye.at` still
+  remembered a wall from the first (`show.js`). `checks-site.ts` tests it now.
+- Still failing since `da17082`, and left alone: two checks in `fixes` expect level 60 to cost 17,500 to 20,500; it costs 34,745.
 
 ## 2026-12-27 — The main menu and the way into a night
 

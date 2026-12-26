@@ -11,6 +11,7 @@ const suites: [string, string[], string, [number, number, number?, number[]?]?][
   ...([[1366, 768], [390, 844], [640, 360]] as [number, number][]).map(s => [`menu${s[0]}`, ['ui', 'checks-menu'], 'await checkMenu()', s] as [string, string[], string, [number, number]]),
   ['endless', ['ui', 'checks-new', 'checks-endless'], 'await checkEndless()', [1366, 768]],
   ['review', ['ui', 'checks-review'], 'await checkReview()'], ['final', ['ui', 'checks-new', 'checks-final'], 'await checkFinal()'], ['new', ['ui', 'checks-new'], 'await checkNew()'], ['foes', ['ui', 'checks-new', 'checks-foes'], 'await checkFoes()'],
+  ['king', ['ui', 'checks-king'], 'await checkKing()'], ['land', ['ui', 'checks-king'], 'await checkLand()'],
   ['wonders', ['ui', 'checks-wonders'], 'await checkWonders()'], ['core', ['ui', 'checks'], 'await checks()'], ['places', ['ui', 'checks-places'], 'await checkPlaces()'], ['fixes', ['ui', 'checks-fixes'], '[...await checkFixes(),...await checkSecond()]'],
 ];
 let failed = 0; const only = process.argv[2]?.split(','), queue = suites.filter(s => !only || only.some(k => s[0].startsWith(k)));

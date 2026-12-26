@@ -52,7 +52,6 @@ const THINGS={
 };
 const RUBBLE=[c=>{for(const[x,y,r]of[[-14,4,9],[12,6,10],[0,-4,9],[-2,10,7]])P2(c,`M${x-r} ${y+r*.5}L${x-r*.7} ${y-r*.6}L${x+r*.3} ${y-r*.8}L${x+r} ${y+r*.4}Z`,'#77706c',INK,2)},
   c=>{El(c,0,6,66,15,'#3a3436');for(let i=0;i<15;i++){const x=-60+i*8.500,y=hash(i,3)*16-3,r=7+hash(i,5)*8;P2(c,`M${x-r} ${y+r*.5}L${x-r*.7} ${y-r*.6}L${x+r*.3} ${y-r*.9}L${x+r} ${y+r*.4}Z`,['#8a7a6a','#77706c','#9a6a50'][i%3],INK,2)}P2(c,'M-30 6L-6 -20M22 8L44 -14',0,INK,7);P2(c,'M-30 6L-6 -20M22 8L44 -14',0,'#7a5538',3.4)}];
-const look=(a,on)=>once('t-'+a+(on?1:0),()=>{const t=THINGS[a];return pix(t.W/2,t.H/2,.5,t.ox/2,t.oy/2,c=>t.f(c,on))});
 const rubble=big=>once('rubble'+big,()=>pix(big?76:28,big?28:18,.5,big?38:14,big?16:10,RUBBLE[big]));
 const emblem=(a,n=24)=>once('e-'+a+n,()=>{const t=THINGS[a],k=(n-1)/Math.max(t.W,t.H);return pix(n,n,k,n/2+(t.ox-t.W/2)*k,n/2+(t.oy-t.H/2)*k,c=>t.f(c,1))});
 

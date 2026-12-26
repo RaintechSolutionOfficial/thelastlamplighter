@@ -8,8 +8,8 @@ const places = await Bun.file('src/engine/world/08-places.js').text();
 const lists = [...places.matchAll(/bosses:(?:BOSSES|(\[\[[^\n}]*\]\]))/g)].map(m => m[1] ?? "[[180,'queen'],[360,'king'],[600,'snuffer']]");
 
 describe('the bosses', () => {
-  test('ten bosses, each with three phases of moves and two angry lines', () => {
-    expect(bosses.length).toBe(10);
+  test('eleven bosses, each with three phases of moves and two angry lines', () => {
+    expect(bosses.length).toBe(11);
     for (const k of NEW) expect(bosses).toContain(k);
     for (const k of bosses) {
       expect(MOVES[k].length).toBe(3);
