@@ -51,12 +51,33 @@ const MIND={
     if(d<240)go(-dx,-dy,.95);else if(d<340){const s=e.id&1?1:-1;go(-dy*s,dx*s,.5)}if(d<420&&(e.cd-=dt)<0){e.act=1;e.cd=1.15;e.atk=1.15;G.fx.push({k:'sigil',x:e.x,y:e.y+10,r:54,t:1.9,m:1.9,col:'#e08cff'});sfx('rite',2,e.x)}},
   mourner(e,dt,dx,dy,d){e.guard=d>190?.1:0;const s=Math.sin(e.ph*1.3)*.4;UX+=-dy/d*s;UY+=dx/d*s;if(d<150&&(e.cd-=dt)<0){e.cd=rnd(6,4.5);e.atk=.5;G.fx.push({k:'ring',x:e.x,y:e.y,r:150,t:.5,m:.5,col:'#6fc8f0'});sfx('hollow',.2,e.x);if(!(G.inv>0)){G.hold=1.3;toast('Her wail holds you')}}},
   shade(e,dt,dx,dy,d){dodge(e,dt,1.3);if(d>150&&d<400&&(e.cd-=dt)<0&&!(e.rise>0)){e.cd=rnd(6,4);burst(e.x,e.y,9,'#7a5cb8',150);const a=Math.atan2(G.my||dy,G.mx||dx)+Math.PI+rnd(.7,-.7);e.x=G.x+Math.cos(a)*105;e.y=G.y+Math.sin(a)*95;e.rise=e.riseM=.55;sfx('spit',.2,e.x)}},
-  orrery(e,dt,dx,dy,d){const s=e.id&1?1:-1,k=(d-215)/130;go(-dy*s+dx*k,dx*s+dy*k,1)}
+  orrery(e,dt,dx,dy,d){const s=e.id&1?1:-1,k=(d-215)/130;go(-dy*s+dx*k,dx*s+dy*k,1)},
+  cinderimp(e,dt,dx,dy,d){const s=Math.sin(e.ph*5.2)*1.1;UX+=-dy/d*s;UY+=dx/d*s;if(d<110&&(e.cd-=dt)<0){e.cd=rnd(2.4,1.4);e.atk=.25;e.kx+=dx/d*260;e.ky+=dy/d*260}},
+  rimebat(e,dt,dx,dy,d){const s=(e.id&1?1:-1)*(.5+Math.sin(e.ph*3.1)*.5);go(dx-dy*s,dy+dx*s,1.08)},
+  duskbat(e,dt,dx,dy,d){const s=(e.id&1?1:-1)*(.45+Math.sin(e.ph*2.8)*.45);go(dx-dy*s,dy+dx*s,1.05)},
+  ashfang(e,dt,dx,dy,d){if(e.hurtT>0){go(-dx,-dy,1.35);return}if(d>80){const s=(e.id&1?1:-1)*Math.min(1,.3+(e.id%5)*.16);go(dx-dy*s,dy+dx*s,1.12)}else{UX*=1.25;UY*=1.25}},
+  goblin(e,dt,dx,dy,d){if(e.hurtT>0){go(-dx,-dy,1.45);return}const zig=Math.sin(e.ph*7+e.id)*.75;if(d>90)go(dx-dy*zig,dy+dx*zig,1.15);else{go(dx+dy*zig*.6,dy-dx*zig*.6,1.35)}},
+  reedling(e){const k=.4+1.2*Math.max(0,Math.sin(e.ph*3.6));UX*=k;UY*=k},
+  frostling(e){const k=.3+1.1*Math.max(0,Math.sin(e.ph*3.1));UX*=k;UY*=k},
+  zombie(e,dt,dx,dy,d){const k=.35+1.4*Math.max(0,Math.sin(e.ph*2.6));const s=Math.sin(e.ph*1.4+e.id)*.18;go(dx-dy*s,dy+dx*s,k);if(d<70&&(e.cd-=dt)<0){e.cd=rnd(3.2,2.2);e.kx+=dx/d*180;e.ky+=dy/d*180;e.atk=.25}},
+  thornling(e,dt,dx,dy,d){const k=.7+.35*Math.max(0,Math.sin(e.ph*1.8));UX*=k;UY*=k;if(d<95&&(e.cd-=dt)<0){e.cd=rnd(4.5,3);e.sq=-.35;mark(e.x,e.y+e.r*.5,74,.75,e.dmg*.8,{own:e,pal:['#6b8a4a','#a8d46a'],s:'land'})}},
+  troll(e,dt,dx,dy,d){const k=.75+.25*Math.max(0,Math.sin(e.ph*1.5));UX*=k;UY*=k;if(d<110&&(e.cd-=dt)<0){e.cd=rnd(5,3.6);e.sq=-.45;e.atk=.5;mark(e.x,e.y+e.r*.5,96,.9,e.dmg,{own:e,pal:['#6b7a5a','#b8c89a'],s:'land'})}},
+  sparkimp(e,dt,dx,dy,d){const s=Math.sin(e.ph*9+e.id)*.9;go(dx-dy*s,dy+dx*s,1.1)},
+  graveimp(e,dt,dx,dy,d){if(d>320)return;const wait=(G.t*.35+e.id*.17)%1;if(wait<.5&&d<200){const a=(e.id*2.399)%TAU+G.t*.14,x=G.x+Math.cos(a)*145-e.x,y=G.y+Math.sin(a)*135-e.y;if(Math.hypot(x,y)<16){UX=UY=0}else go(x,y,1.08)}else{const s=Math.sin(e.ph*2.2)*.2;go(dx-dy*s,dy+dx*s,1)}},
+  mirefrog(e,dt,dx,dy,d){if(d<FOES.mirefrog.reach){const s=e.id&1?1:-1;if(d<170)go(-dx,-dy,.65);else go(-dy*s,dx*s,.5)}if(d<260&&(e.cd-=dt)<0){e.cd=rnd(3.8,2.6);e.kx+=-dx/d*120;e.ky+=-dy/d*120}},
+  brambletoad(e,dt,dx,dy,d){if(d<FOES.brambletoad.reach){const s=e.id&1?1:-1;if(d<180)go(-dx,-dy,.6);else go(-dy*s,dx*s,.5)}},
+  frostspitter(e,dt,dx,dy,d){if(d<FOES.frostspitter.reach){const s=e.id&1?1:-1;if(d<160)go(-dx,-dy,.6);else go(-dy*s,dx*s,.55)}},
+  ashspitter(e,dt,dx,dy,d){if(d<FOES.ashspitter.reach){const s=e.id&1?1:-1;if(d<150)go(-dx,-dy,.55);else go(-dy*s,dx*s,.6)}},
+  gloomspitter(e,dt,dx,dy,d){dodge(e,dt,1.4);const s=e.id&1?1:-1,k=(d-230)/140;go(-dy*s+dx*k,dx*s+dy*k,1)},
+  starspitter(e,dt,dx,dy,d){const s=e.id&1?1:-1,k=(d-250)/140;go(-dy*s+dx*k,dx*s+dy*k,1);if(d<120)go(-dx,-dy,.35)},
+  skarcher(e,dt,dx,dy,d){dodge(e,dt,1.8);const s=e.id&1?1:-1;if(d<190)go(-dx+(-dy*s)*.5,-dy+(dx*s)*.5,.85);else if(d<300)go(-dy*s,dx*s,.7);else go(dx-dy*s*.25,dy+dx*s*.25,1)},
+  mage(e,dt,dx,dy,d){const s=e.id&1?1:-1;if(d<220)go(-dx-dy*s*.4,-dy+dx*s*.4,.75);else if(d<340)go(-dy*s+dx*.15,dx*s+dy*.15,.6);else go(dx-dy*s*.2,dy+dx*s*.2,1);if(d<360&&(e.cd-=dt)<0&&Math.random()<.02){e.cd=rnd(5,3.5);const b=Math.atan2(dy,dx)+Math.PI+rnd(1.2,-1.2);e.kx+=Math.cos(b)*220;e.ky+=Math.sin(b)*220}},
+  wyvern(e,dt,dx,dy,d){const s=Math.sin(e.ph*2.8)*.9;UX+=-dy/d*s;UY+=dx/d*s;if(d<160&&(e.cd-=dt)<0){e.cd=rnd(3.4,2.2);e.atk=.35;e.kx+=dx/d*520;e.ky+=dy/d*520;sfx('leap',.15,e.x)}}
 };
 // One creature's step towards the player, once it has noticed them.
 function heed(e,dt,dx,dy,d){UX=dx/d;UY=dy/d;if(e.stun>0)return;
   if(e.lead){if(e.lead.dead||d<250)e.lead=0;else{const k=.96;UX*=k;UY*=k;return}}
-  const D=FOES[e.kind];if(d<=D.see*(e.elite?1.3:1))MIND[e.kind]?.(e,dt,dx,dy,d)}
+  const D=FOES[e.kind];if(d<=D.see*(e.elite?1.3:1)){const m=MIND[e.kind];if(m)m(e,dt,dx,dy,d);else{const s=Math.sin(e.ph*2.4+e.id*.7)*.32;UX+=-dy/d*s;UY+=dx/d*s}}}
 
 /* ---- the marked ground, beams and slow patches that large ones use ---- */
 // A circle that fills up, then goes off. `own` is who made it: if they fall first, nothing happens.

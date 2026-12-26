@@ -63,6 +63,12 @@ export const FOES: Readonly<Record<FoeId, Foe>> = {
   starspitter: { name: 'Starspitter', cls: 'ranged', hp: 78, spd: 68, dmg: 12, r: 15, xp: 7, see: 540, reach: 340, shoot: 2.2, wings: 1, weak: 'shadow', safe: 'light', note: 'Throws little planets. It is worse at catching than throwing.' },
   ashspitter: { name: 'Ashspitter', cls: 'ranged', hp: 44, spd: 66, dmg: 12, r: 13, xp: 4, see: 430, reach: 240, shoot: 2.6, weak: 'frost', safe: 'fire', note: 'Spits cinders from the abbey fire it will not leave.' },
   gloomspitter: { name: 'Gloomspitter', cls: 'ranged', hp: 58, spd: 82, dmg: 12, r: 14, xp: 6, see: 520, reach: 360, shoot: 3.4, wings: 1, weak: 'light', safe: 'shadow', note: 'The dark, spitting. It is usually aiming at the light.' },
+  skarcher: { name: 'Skeleton archer', cls: 'ranged', hp: 48, spd: 58, dmg: 11, r: 14, xp: 4, see: 520, reach: 320, shoot: 2.6, weak: 'fire', safe: 'frost', note: 'It has no eyes and does not miss. The bow remembers.' },
+  mage: { name: 'Bog mage', cls: 'ranged', hp: 56, spd: 46, dmg: 14, r: 15, xp: 6, see: 560, reach: 360, shoot: 3.2, weak: 'steel', safe: 'storm', note: 'A hollow that learned to read the old signs. It kept the worst ones.' },
+  wyvern: { name: 'Wyvern', cls: 'flying', hp: 110, spd: 96, dmg: 16, r: 20, xp: 8, heavy: .5, see: 700, reach: 140, lunge: 1, wings: 1, weak: 'frost', safe: 'fire', note: 'Bigger than a moth, meaner than a bat, and very proud of both.' },
+  zombie: { name: 'Zombie', cls: 'melee', hp: 90, spd: 34, dmg: 13, r: 16, xp: 4, heavy: .35, see: 360, reach: 50, weak: 'fire', safe: 'venom', note: 'It has forgotten being dead. It has not forgotten hungry.' },
+  goblin: { name: 'Goblin', cls: 'fast', hp: 24, spd: 132, dmg: 8, r: 12, xp: 2, see: 520, reach: 90, weak: 'light', note: 'Comes in a pack, steals your nerve, and runs off laughing.' },
+  troll: { name: 'Troll', cls: 'tank', hp: 220, spd: 38, dmg: 20, r: 24, xp: 10, heavy: .15, see: 460, reach: 110, weak: 'fire', safe: 'frost', note: 'Slow, enormous, and cross about the bridge question.' },
 };
 export const FOE_IDS = Object.keys(FOES) as FoeId[];
 export const CLASS_NAME: Readonly<Record<FoeClass, string>> = { melee: 'Fighter', fast: 'Quick', ranged: 'Shooter', tank: 'Heavy', flying: 'Flyer', explosive: 'Exploder', summoner: 'Summoner', miniboss: 'Mini-boss', boss: 'Boss' };
