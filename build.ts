@@ -5,7 +5,7 @@
  */
 import { cp, mkdir, readdir } from 'node:fs/promises';
 import { LOGO } from './src/web/logo.ts';
-import { HEAD, TITLE, frontPage, robots, sitemap, worker } from './src/web/site.ts';
+import { HEAD, TITLE, devlogsPage, frontPage, robots, sitemap, worker } from './src/web/site.ts';
 
 const bundle = await Bun.build({ entrypoints: ['src/index.ts'], target: 'browser', format: 'iife', minify: { syntax: true, whitespace: true } });
 if (!bundle.success) { for (const m of bundle.logs) console.error(m); process.exit(1); }
@@ -39,8 +39,10 @@ await Bun.write('index.html', game);
 // The site: front page, game, pictures, icons, and the worker that keeps a copy for playing offline.
 await mkdir('dist', { recursive: true });
 const front = await frontPage();
+const devlogs = await devlogsPage();
 await cp('src/web/img', 'dist/img', { recursive: true });
 await Bun.write('dist/index.html', front);
+await Bun.write('dist/devlogs.html', devlogs);
 await Bun.write('dist/play.html', play);
 await Bun.write('dist/logo.svg', LOGO);
 await Bun.write('dist/favicon.ico', Bun.file('src/web/img/icon-32.png')); // browsers ask for this name by themselves, and take a PNG
@@ -49,6 +51,6 @@ await Bun.write('dist/vercel.json', await Bun.file('src/web/vercel.json').text()
 await Bun.write('dist/robots.txt', robots());
 await Bun.write('dist/sitemap.xml', sitemap());
 const pictures = await Promise.all((await readdir('src/web/img')).sort().map(f => Bun.file('src/web/img/' + f).arrayBuffer()));
-await Bun.write('dist/sw.js', worker(Bun.hash(front + play + await Bun.file('src/web/manifest.webmanifest').text() + pictures.map(p => Bun.hash(p)).join()).toString(36), await Bun.file('src/web/worker.js').text(), front + play));
+await Bun.write('dist/sw.js', worker(Bun.hash(front + devlogs + play + await Bun.file('src/web/manifest.webmanifest').text() + pictures.map(p => Bun.hash(p)).join()).toString(36), await Bun.file('src/web/worker.js').text(), front + devlogs + play));
 const kb = (s: string): string => (s.length / 1024).toFixed(0);
-console.log(`index.html ${kb(game)} KB, ${files.length} engine files, ${names.length} names from the modules\ndist: front page ${kb(front)} KB, game ${kb(play)} KB`);
+console.log(`index.html ${kb(game)} KB, ${files.length} engine files, ${names.length} names from the modules\ndist: front page ${kb(front)} KB, devlogs ${kb(devlogs)} KB, game ${kb(play)} KB`);

@@ -12,7 +12,7 @@ import { DEVLOGS } from './devlogs.ts';
 const HOME = 'https://thelastlamplighter.vercel.app';
 const SITE = 'The last lamplighter';
 /** Titles for the <title> tag and social cards, by page. `plain` is the embedded, non-indexed copy. */
-export const TITLE = { home: `${SITE} — a free survival game in your browser`, play: `${SITE} — play for free in your browser`, plain: SITE };
+export const TITLE = { home: `${SITE} — a free survival game in your browser`, play: `${SITE} — play for free in your browser`, devlogs: `${SITE} — devlogs`, plain: SITE };
 const ABOUT = 'A pixel-art survival game in your browser. Walk the dark road, let your weapons do the rest, and last until morning. Free, no download.';
 const SHARE = `${HOME}/img/share.jpg`;
 
@@ -40,7 +40,7 @@ ${structured.map(jsonLd).join('\n')}`;
 export const HEAD = { play: head(TITLE.play, '/play', [GAME_SCHEMA]) + `\n<script>if('serviceWorker'in navigator&&!/[?&]watch/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>` };
 
 /** The two pages a search engine should find. */
-export const sitemap = (): string => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${HOME}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n<url><loc>${HOME}/play</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>\n</urlset>\n`;
+export const sitemap = (): string => `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>${HOME}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n<url><loc>${HOME}/play</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>\n<url><loc>${HOME}/devlogs</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>\n</urlset>\n`;
 export const robots = (): string => `User-agent: *\nAllow: /\n\nSitemap: ${HOME}/sitemap.xml\n`;
 
 /** Places in the order of the road. The names and notes live with the drawings, in the engine. */
@@ -56,6 +56,9 @@ const PLACES: Readonly<Record<MapId, readonly [name: string, note: string]>> = {
 export const placeNotes = PLACES;
 const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
 const word = (n: number): string => WORDS[n] ?? String(n), Word = (n: number): string => word(n).replace(/^./, c => c.toUpperCase());
+
+const when = (iso: string): string => { const d = new Date(iso); const mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'), yy = d.getFullYear(); let h = d.getHours(); const am = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; const mi = String(d.getMinutes()).padStart(2, '0'); return `${mm}/${dd}/${yy} ${String(h).padStart(2, '0')}:${mi} ${am}`; };
+const devlogItem = (d: typeof DEVLOGS[number], open = false): string => `<details class="devlog"${open ? ' open' : ''}><summary><div class="devtop"><time datetime="${d.at}">${when(d.at)}</time><span class="tag">${d.tag}</span></div><h3>${d.title}</h3><span class="chev" aria-hidden="true"></span></summary><div class="devbody">${d.img ? `<img src="/img/${d.img}.webp" width="960" height="600" loading="lazy" alt="">` : ''}${d.body.map(p => `<p>${p}</p>`).join('')}</div></details>`;
 
 export async function frontPage(): Promise<string> {
   const art = await Bun.file('src/web/art.json').json().catch(() => ({})) as Record<string, string>, css = await Bun.file('src/web/site.css').text(), js = await Bun.file('src/web/site.js').text();
@@ -73,10 +76,21 @@ export async function frontPage(): Promise<string> {
 <h3>Or make one out of two</h3><p class="lead">${Word(FUSION_IDS.length)} pairs belong together. Bring both to level six, and your next level offers to join them. The joined one does something new, still counts as both in every combination, and leaves a slot free.</p>
 <ul class="joins">${FUSION_IDS.map(k => { const f = FUSIONS[k], [a, b] = f.from!; return `<li>${pic(k + '*', 72)}<span><b>${f.name}</b><small>${WEAPONS[a]!.name} + ${WEAPONS[b]!.name}</small><span>${f.perks[3]}</span></span></li>`; }).join('')}</ul>`),
     motts: section('motts', 'Somebody small comes along', `<p class="lead"><i>${MOTTS.length}</i> Motts are out there in the dark. When one finds you, it brings a gift and helps in a fight.</p><div class="motts">${MOTTS.map(m => `<figure>${pic('?' + m.id, 72)}<figcaption>${m.name}</figcaption></figure>`).join('')}</div>`),
-    devlogs: section('devlogs', 'Devlogs from the road', `<p class="lead">Short notes from building the game — new places, boss trouble, and everything in between. The day-to-day posts are on Instagram: <a href="https://www.instagram.com/buttermufflesdev/">follow @buttermufflesdev</a>.</p><div class="devlogs">${DEVLOGS.map(d => `<article class="devlog"><div class="devtop"><time datetime="${d.date}">${d.date}</time><span class="tag">${d.tag}</span></div><h3>${d.title}</h3>${d.img ? `<img src="/img/${d.img}.webp" width="960" height="600" loading="lazy" alt="">` : ''}${d.body.map(p => `<p>${p}</p>`).join('')}</article>`).join('')}</div>`),
+    devlogs: section('devlogs', 'Devlogs from the road', `<p class="lead">Short notes from building the game — new places, boss trouble, and everything in between. The day-to-day posts are on Instagram: <a href="https://www.instagram.com/buttermufflesdev/">follow @buttermufflesdev</a>.</p><div class="devlogs">${DEVLOGS.slice(0, 3).map((d, i) => devlogItem(d, i === 0)).join('')}</div><p class="more"><a class="btn" href="/devlogs">Show more devlogs</a></p>`),
     install: section('install', 'Keep it on your phone', `<div class="keep"><div><p class="lead">Installed, it opens like any other app, fills the screen and works without a connection.</p><p id="how"></p><div class="row"><button id="add" class="go" hidden>Install the game</button><a class="btn" href="/play">Play in the browser</a></div></div><img class="phone" src="/img/phone.webp" width="780" height="1600" loading="lazy" alt="The game on a phone, held upright"></div>`),
     maps: String(Object.keys(MAPS).length),
   };
   return page.replace(/<!--(\w+)-->|\/\*(\w+)\*\//g, (all, a: string, b: string) => fill[a ?? b] ?? all);
 }
+export async function devlogsPage(): Promise<string> {
+  const css = await Bun.file('src/web/site.css').text(), js = await Bun.file('src/web/site.js').text();
+  const page = await Bun.file('src/web/devlogs.html').text();
+  const fill: Record<string, string> = {
+    head: head(TITLE.devlogs, '/devlogs', [SITE_SCHEMA]),
+    title: TITLE.devlogs, css: '\n' + css, js: '\n' + js, logo: LOGO,
+    items: DEVLOGS.map((d, i) => devlogItem(d, i === 0)).join(''),
+  };
+  return page.replace(/<!--(\w+)-->|\/\*(\w+)\*\//g, (all, a: string, b: string) => fill[a ?? b] ?? all);
+}
+
 export const worker = (version: string, code: string, pages: string): string => code.replace('/*version*/', version).replace('/*letters*/', [...new Set([...pages.matchAll(/https:\/\/fonts\.googleapis\.com\/css2[^"]+/g)].map(m => m[0].replaceAll('&amp;', '&')))].map(u => `'${u}'`).join(', '));

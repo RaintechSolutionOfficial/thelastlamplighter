@@ -23,14 +23,22 @@ button:hover,.btn:hover,[aria-pressed=true]{--e:var(--lamp)}
 .topbar .go{flex:none;margin:0;font-size:21px;min-height:44px;padding:7px 16px}
 
 /* devlogs */
-.devlogs{display:grid;gap:18px;max-width:880px}
-.devlog{background:var(--panel);box-shadow:-4px 0 var(--line),4px 0 var(--line),0 -4px var(--line),0 4px var(--line);padding:20px;display:grid;gap:10px}
-.devlog img{width:100%;height:auto;box-shadow:0 0 0 4px var(--deep)}
-.devtop{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.devtop time{color:var(--dim)}
+.devlogs{display:grid;gap:14px;max-width:880px}
+.devlog{background:var(--panel);box-shadow:-4px 0 var(--line),4px 0 var(--line),0 -4px var(--line),0 4px var(--line);padding:0}
+.devlog summary{list-style:none;cursor:pointer;padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+.devlog summary::-webkit-details-marker{display:none}
+.devlog summary h3{grid-column:1}
+.devtop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;grid-column:1}.devtop time{color:var(--dim);font-variant-numeric:tabular-nums}
 .tag{background:var(--on);color:var(--lamp);padding:2px 10px;box-shadow:-3px 0 var(--lamp),3px 0 var(--lamp),0 -3px var(--lamp),0 3px var(--lamp)}
+.chev{grid-column:2;grid-row:1/3;align-self:center;width:14px;height:14px;border-right:4px solid var(--lamp);border-bottom:4px solid var(--lamp);transform:rotate(45deg);margin:6px 6px 0 0;transition:transform .15s steps(3)}
+.devlog[open] .chev{transform:rotate(-135deg);margin-top:12px}
 .devlog h3{font-family:"Pixelify Sans","Courier New",monospace;color:var(--lamp);margin:0;font-size:28px;line-height:1.1}
-.devlog p{color:var(--dim);max-width:42em}.devlog p b{color:var(--ink)}
-.devlog a{color:var(--lamp)}
+.devbody{padding:0 20px 20px;display:grid;gap:10px}
+.devlog img{width:100%;height:auto;box-shadow:0 0 0 4px var(--deep)}
+.devlog p{color:var(--dim);max-width:42em;margin:0}.devlog p b{color:var(--ink)}
+.devlog a,.lead a{color:var(--lamp)}
+.more{margin-top:18px}
+.pagehead h1{font-size:clamp(34px,5vw,58px);color:var(--lamp);line-height:1;margin:0}
 
 /* the first screen: what it is, and the game itself */
 header{display:grid;grid-template-columns:minmax(300px,5fr) 8fr;gap:clamp(24px,4vw,56px);align-items:center;min-height:min(100vh,860px);padding:36px 0;position:relative}

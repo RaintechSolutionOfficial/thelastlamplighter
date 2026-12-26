@@ -25,9 +25,11 @@ describe('the front page', () => {
     const page = await frontPage();
     for (const id of ['heroes', 'places', 'weapons', 'motts', 'devlogs', 'install']) { expect(page).toContain(`href="#${id}"`); expect(page).toContain(`id="${id}"`); }
     expect(page).toContain('@buttermufflesdev');
-    const dates = DEVLOGS.map(d => d.date);
+    expect(page).toContain('/devlogs');
+    expect(page).toContain('Show more devlogs');
+    const dates = DEVLOGS.map(d => d.at);
     expect([...dates].sort().reverse()).toEqual(dates);
-    for (const d of DEVLOGS) { expect(d.title.length).toBeGreaterThan(4); expect(d.body.length).toBeGreaterThan(0); expect(d.date).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
+    for (const d of DEVLOGS) { expect(d.title.length).toBeGreaterThan(4); expect(d.body.length).toBeGreaterThan(0); expect(d.at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/); }
   });
   test('the app can be installed: every icon in the manifest is there', async () => {
     const m = await Bun.file('src/web/manifest.webmanifest').json() as { icons: { src: string }[]; screenshots: { src: string }[] };
