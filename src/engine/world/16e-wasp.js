@@ -38,14 +38,14 @@ function guide(kind,dt,id,find){let w=G[kind];const g=GUIDES[kind],at0=kind+'At'
   if(!w)return;
   if(!w.at){w.k-=dt*2;w.y-=90*dt;if(w.k<=0)G[kind]=null;return} // done here: up and away
   w.k=Math.min(1,w.k+dt*2.5);const o=w.at.o,dx=o.x-G.x,dy=o.y-w.at.up-G.y,l=Math.hypot(dx,dy)||1,c=G.t+g.turn;w.there=waspFar(w.at)<WASP.there;let x,y;
-  if(w.there){x=o.x+(calm?0:Math.cos(c*3.2)*24);y=o.y-w.at.up+(calm?0:Math.sin(c*6.4)*6)}
-  else{const q=g.lead+(calm?0:Math.sin(c*2.6)*22);x=G.x+dx/l*q;y=G.y+dy/l*q-10+(calm?0:Math.sin(c*(kind==='wasp'?9:4))*4)}
+  if(w.there){x=o.x+(Math.cos(c*3.2)*24);y=o.y-w.at.up+(Math.sin(c*6.4)*6)}
+  else{const q=g.lead+(Math.sin(c*2.6)*22);x=G.x+dx/l*q;y=G.y+dy/l*q-10+(Math.sin(c*(kind==='wasp'?9:4))*4)}
   const k=1-Math.exp(-7*dt);w.x+=(x-w.x)*k;w.y+=(y-w.y)*k;w.a=Math.atan2(o.y-w.at.up-w.y,o.x-w.x);
-  const side=w.there?calm?0:-Math.sin(c*3.2):dx/l;if(Math.abs(side)>.2)w.f=side>0?1:-1}
+  const side=w.there?-Math.sin(c*3.2):dx/l;if(Math.abs(side)>.2)w.f=side>0?1:-1}
 // Over the dark, with sparks running on towards the place.
 const FAIRIES=[0,1].map(f=>pix(24,28,1,12,15,c=>{
   for(const k of[-1,1]){P2(c,f?`M${k} -3Q${k*8} -13 ${k*10} -6Q${k*9} -1 ${k} 0Z`:`M${k} -3Q${k*5} -13 ${k*7} -9Q${k*7} -2 ${k} 0Z`,'#cfe8ff',INK,1);P2(c,f?`M${k} 0Q${k*8} 2 ${k*6} 6Q${k*3} 6 ${k} 2Z`:`M${k} 0Q${k*5} 3 ${k*4} 7Q${k*2} 6 ${k} 2Z`,'#c3a0ff',INK,1)}
   P2(c,'M0 -4L5 5Q2 7 0 6Q-2 7 -5 5Z','#ff8fc0',INK,1.2);P2(c,'M-1.500 6V10M1.500 6V10',0,'#f0c8a0',1.4);El(c,0,-7,4,3.8,'#f0c8a0',INK,1.2);P2(c,'M-4 -7Q-4 -12 0 -12Q4 -12 4 -7Q1 -10 -4 -7Z','#ffdf94',INK,1);El(c,-1.4,-6.4,.7,1,INK);El(c,1.6,-6.4,.7,1,INK)}));
 function waspDraw(){for(const w of[G.wasp,G.fairy]){if(!w||outside(w.x,w.y,60,60))continue;const fay=w.kind==='fairy',a=clamp(w.k,0,1);X.globalAlpha=a*.85;gl(fay?GL.pink:GL.warm,w.x,w.y,fay?34:40);
-  if(w.at&&!w.there)for(let i=0;i<4;i++){const u=calm?i/4:(clock*.9+i/4)%1,q=26+u*56;X.globalAlpha=a*(1-u*.8);X.fillStyle=fay?i%2?'#ffe0f0':'#c3a0ff':i%2?'#fff2b8':'#ffcf5c';X.fillRect(R(w.x+Math.cos(w.a)*q)-2,R(w.y+Math.sin(w.a)*q)-2,4,4)}
-  X.globalAlpha=a;const im=(fay?FAIRIES:WASPS)[calm?0:(clock*(fay?11:22)|0)%2];put(w.f<0?mirrored(im):im,w.x,w.y);X.globalAlpha=1}}
+  if(w.at&&!w.there)for(let i=0;i<4;i++){const u=(clock*.9+i/4)%1,q=26+u*56;X.globalAlpha=a*(1-u*.8);X.fillStyle=fay?i%2?'#ffe0f0':'#c3a0ff':i%2?'#fff2b8':'#ffcf5c';X.fillRect(R(w.x+Math.cos(w.a)*q)-2,R(w.y+Math.sin(w.a)*q)-2,4,4)}
+  X.globalAlpha=a;const im=(fay?FAIRIES:WASPS)[(clock*(fay?11:22)|0)%2];put(w.f<0?mirrored(im):im,w.x,w.y);X.globalAlpha=1}}

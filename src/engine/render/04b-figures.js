@@ -16,13 +16,13 @@ function act(a,ang){if(G.dead||ANIM_RANK[a]<ANIM_RANK[G.anim])return;G.anim=a;G.
   else if(ang!==undefined&&!(G.mx||G.my))G.dir=facing(ang,G.dir)}
 const ANIM_RANK={idle:0,walk:0,run:0,attack:1,cast:2,hurt:3,victory:4,death:5};
 // The body follows the feet: it leans into a run, and rocks back when it stops. Steps are as quick as the ground goes by.
-function lean(dt){const k=Math.min(dt,.05),to=calm?0:clamp((G.vx||0)/(G.spd||1),-1.2,1.2)*.1;G.lean=G.lean||0;G.leanV=(G.leanV||0)+((to-G.lean)*170-(G.leanV||0)*13)*k;G.lean+=G.leanV*k;
-  const go=Math.hypot(G.vx||0,G.vy||0)>30;if(go!==!!G.went){G.went=go;if(!calm)G.puffV=(G.puffV||0)+(go?.9:-1.3)}G.puff=G.puff||0;G.puffV=(G.puffV||0)+(-G.puff*260-(G.puffV||0)*16)*k;G.puff+=G.puffV*k}
+function lean(dt){const k=Math.min(dt,.05),to=clamp((G.vx||0)/(G.spd||1),-1.2,1.2)*.1;G.lean=G.lean||0;G.leanV=(G.leanV||0)+((to-G.lean)*170-(G.leanV||0)*13)*k;G.lean+=G.leanV*k;
+  const go=Math.hypot(G.vx||0,G.vy||0)>30;if(go!==!!G.went){G.went=go;G.puffV=(G.puffV||0)+(go?.9:-1.3)}G.puff=G.puff||0;G.puffV=(G.puffV||0)+(-G.puff*260-(G.puffV||0)*16)*k;G.puff+=G.puffV*k}
 function animate(dt){const A=ANIMS[G.anim];lean(dt);G.animT+=dt*(G.anim==='walk'||G.anim==='run'?clamp(Math.hypot(G.vx||0,G.vy||0)/(G.spd||1),.55,1.35):1);if(G.cheer>0)G.cheer-=dt;
   if(!A.loop&&G.animT*A.fps>=A.frames)G.anim='idle';
   const fighting=ANIM_RANK[G.anim]>0&&G.anim!=='victory';
   if(G.mx||G.my){if(!fighting)G.dir=facing(Math.atan2(G.my,G.mx),G.dir)}
-  else if(!fighting){const e=typeof closest==='function'?closest(1)[0]:null;if(e&&Math.hypot(e.x-G.x,e.y-G.y)<220)G.dir=facing(Math.atan2(e.y-G.y,e.x-G.x),G.dir)}
+  else if(!fighting&&!((G.turnT=(G.turnT||0)-dt)>0)){G.turnT=.3;const e=typeof closest==='function'?closest(1)[0]:null;if(e&&Math.hypot(e.x-G.x,e.y-G.y)<220)G.dir=facing(Math.atan2(e.y-G.y,e.x-G.x),G.dir)}
   if(fighting)return;
   const pace=Math.hypot(G.mx,G.my),go=pace>.02,slow=pace<.75||(PACE[G.gr]||1)<.8,to=G.cheer>0&&!go?'victory':!go?'idle':slow||G.walk<.12?'walk':'run';if(to!==G.anim){const on=(G.anim==='walk'||G.anim==='run')&&(to==='walk'||to==='run');G.animT=on?G.animT*ANIMS[G.anim].fps/ANIMS[to].fps:0;G.anim=to}}
 const frameNow=()=>{const A=ANIMS[G.anim],f=Math.floor(G.animT*A.fps);return A.loop?f%A.frames:Math.min(A.frames-1,f)};

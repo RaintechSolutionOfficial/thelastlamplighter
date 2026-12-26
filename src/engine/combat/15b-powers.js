@@ -89,5 +89,7 @@ const ULT={
   morrow(){G.fx.push({k:'sweep',a:0,full:true,r:Math.min(VW,VH)*.55,t:.6,m:.6,c:3,hv:1});sfx('harvest');const d=ultDmg(2.6);let fed=0;after(.15,()=>everyone(e=>{const weak=!e.boss&&e.hp<e.max*.34;hurt(e,weak?e.hp+1:d*(e.boss?2:1),'x:ult',e.x-G.x,e.y-G.y,160);if(weak&&fed<24){fed++;G.fx.push({k:'soul',x:e.x,y:e.y,t:.7,m:.7})}}));after(.8,()=>mend(Math.min(G.max*.35,fed*1.5+4)))},
   corin(){G.snuff=1.2;const z=well(G.x,G.y,150*G.area,ultDmg(3),1.3,'x:ult',{lv:0});z.big=1;z.r=170*G.area;after(1.32,()=>{blast(z.x,z.y,230*G.area,['#ffe08a','#ffffff']);sfx('bomb');near(z.x,z.y,230*G.area,(e,dx,dy)=>hurt(e,ultDmg(2),'x:ult',dx,dy,420,{el:'light'}));G.shake=.4})}
 };
-const shout=s=>{const e=$('#shout');e.textContent=s;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
+// Every big word goes away by the clock, never only by its animation: with animations turned off nothing else would take it down.
+let shoutT;const shout=s=>{const e=$('#shout');e.textContent=s;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(shoutT);shoutT=setTimeout(()=>e.classList.remove('on'),1500)};
+const noWords=()=>{for(const s of['#shout','#intro','#toast','#say'])$(s).classList.remove('on')}; // when a night starts or ends
 

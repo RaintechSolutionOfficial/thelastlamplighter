@@ -11,4 +11,8 @@ window.checkFluid=()=>{const out=[],ok=(n,v,x='')=>out.push([v?'ok':'FAILED',n,x
     {G.foes.length=0;const e=foe('hollow',G.x+200,G.y);e.rise=0;G.foes=[e];go(.5,()=>{G.foes=[e]});e.x=G.x-200;e.hp=1e9;const h0=e.hx;step(1/60);ok('a creature turns in a curve',Math.abs(e.hx-h0)<.6,[h0.toFixed(2),e.hx.toFixed(2)]);go(.6,()=>{G.foes=[e]});ok('and still comes for you',e.hx>.6,e.hx.toFixed(2))}
     for(const k in ART){const s=SPR[k];ok(`${k} has five poses`,s.n.length===5&&s.f.length===5&&s.d.length===4&&!!s.n[3]&&!!s.f[4]&&!!s.d[3])}
     for(const m of MOTTS.slice(0,3)){save.mott=m.id;G.pal=null;mv=[1,0];let hops=0,lastF=0;go(.6);const a=G.pal.mv;go(1);ok(`${m.id} hops two to four times a second`,G.pal.mv-a>1.8&&G.pal.mv-a<4,(G.pal.mv-a).toFixed(1));mv=[0,0];go(.5);render()}
+    // Less movement stops the shaking, but the characters still walk and breathe.
+    {setTo('calm',true);mv=[1,0];go(.5);ok('less movement keeps the lean of the hero',calm&&G.lean>.04,G.lean.toFixed(3));mv=[0,0];setTo('calm',false)}
+    // A big word is taken down by a clock, not only by its animation.
+    {const real=setTimeout;let t=0;window.setTimeout=(f,n,...a)=>{t=n;return real(f,n,...a)};try{shout('Test')}finally{window.setTimeout=real}ok('a shout is taken down after a second and a half',t===1500&&$('#shout').classList.contains('on'),t);noWords();ok('and at once when the night ends',!$('#shout').classList.contains('on'))}
   }catch(e){ok('ran to the end',false,e.stack.slice(0,400))}finally{readMove=old;Object.assign(save,JSON.parse(was));home()}return out};

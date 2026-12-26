@@ -14,6 +14,14 @@ firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
 
+## 2026-12-26 — The label that stayed, and a hunt for errors
+
+- `#shout` was hidden only by the end of its animation. With "Less movement" (`body.still`) or `prefers-reduced-motion`
+  there is no animation, so it stayed. `shout()` now has a timer like `toast` and `intro`, and `noWords()` clears all four when a night starts or ends.
+- `calm` stops shake, sliding pictures, sparks and slow motion. Never use it for the steps, hops and breaths of a character.
+- `bun dev/hunt.ts [seconds]` plays pieces of nights in every place, on five screen sizes, two on a device and one with the setting for less movement,
+  with sound on, every page in both languages, and looks for errors, broken numbers, broken words and labels that stay.
+
 ## 2026-12-26 — Six enemies, smoother enemy movement, mott and attack facing
 
 - `src/game/enemies/enemies.ts`: added `skarcher` (Skeleton archer, ranged), `mage` (Bog mage, ranged),

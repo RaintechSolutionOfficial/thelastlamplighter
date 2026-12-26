@@ -5,6 +5,13 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### Fixed: words that stayed on the screen
+- The name of an ultimate, such as "I told you so", stayed in the middle of the screen for the rest of the night
+  when "Less movement" was on, in the game's settings or on the device. It now goes away after a second and a half.
+- "Less movement" also made heroes, creatures and Motts move stiffly. They now lean, hop and breathe with it on
+  as well. It still stops the shaking, the sliding pictures, most of the sparks and the slow motion.
+- A standing hero no longer flicks from side to side between two creatures that are equally near.
+
 ### New: six enemies and livelier movement
 - New enemies: **Skeleton archer**, **Bog mage**, **Wyvern**, **Zombie**, **Goblin**, and **Troll** — each with
   its own look, stats, points, bestiary note, and map spawns.
