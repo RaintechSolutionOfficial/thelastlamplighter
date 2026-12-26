@@ -15,6 +15,23 @@ button:hover,.btn:hover,[aria-pressed=true]{--e:var(--lamp)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .lead{max-width:36em;color:var(--dim);margin-bottom:28px}.lead i{color:var(--lamp)}
 
+/* the modules bar: every part of the page, one tap away */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top,0px)) max(clamp(16px,4vw,40px),env(safe-area-inset-right,0px)) 8px max(clamp(16px,4vw,40px),env(safe-area-inset-left,0px));background:#0b1220f2;border-bottom:4px solid var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:"Pixelify Sans","Courier New",monospace;font-weight:700;font-size:21px;white-space:nowrap}.brand svg{width:32px;height:32px;flex:none}
+.modules{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}.modules::-webkit-scrollbar{display:none}
+.modules a{color:var(--dim);text-decoration:none;padding:8px 12px;white-space:nowrap}.modules a:hover{color:var(--ink)}.modules a.on{color:var(--lamp);background:var(--on);box-shadow:-4px 0 var(--lamp),4px 0 var(--lamp),0 -4px var(--lamp),0 4px var(--lamp)}
+.topbar .go{flex:none;margin:0;font-size:21px;min-height:44px;padding:7px 16px}
+
+/* devlogs */
+.devlogs{display:grid;gap:18px;max-width:880px}
+.devlog{background:var(--panel);box-shadow:-4px 0 var(--line),4px 0 var(--line),0 -4px var(--line),0 4px var(--line);padding:20px;display:grid;gap:10px}
+.devlog img{width:100%;height:auto;box-shadow:0 0 0 4px var(--deep)}
+.devtop{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.devtop time{color:var(--dim)}
+.tag{background:var(--on);color:var(--lamp);padding:2px 10px;box-shadow:-3px 0 var(--lamp),3px 0 var(--lamp),0 -3px var(--lamp),0 3px var(--lamp)}
+.devlog h3{font-family:"Pixelify Sans","Courier New",monospace;color:var(--lamp);margin:0;font-size:28px;line-height:1.1}
+.devlog p{color:var(--dim);max-width:42em}.devlog p b{color:var(--ink)}
+.devlog a{color:var(--lamp)}
+
 /* the first screen: what it is, and the game itself */
 header{display:grid;grid-template-columns:minmax(300px,5fr) 8fr;gap:clamp(24px,4vw,56px);align-items:center;min-height:min(100vh,860px);padding:36px 0;position:relative}
 #embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -44,7 +61,7 @@ header p{color:var(--dim)}header .say p{font-size:25px;max-width:24em}header sma
 .pick{display:grid;grid-template-columns:repeat(12,minmax(44px,1fr));gap:8px;padding:0 4px}.pick button{position:relative;height:50px;padding:6px;margin:0;display:grid;place-items:center}.pick.maps{display:flex;flex-wrap:wrap;justify-content:center}.pick.maps button{flex:0 0 72px;height:56px}.pick button[aria-pressed=true]{background:var(--on)}.pick button[aria-pressed=true]::after{content:"";position:absolute;left:5px;right:5px;bottom:3px;height:3px;background:var(--lamp)}
 
 /* every part of the page hangs on a lamp, and the lamp is lit when you get there */
-section{padding:clamp(56px,8vw,104px) 0 0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 460px}
+section{padding:clamp(56px,8vw,104px) 0 0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 460px;scroll-margin-top:76px}
 .js section{opacity:.35;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
 .js section.lit{opacity:1;transform:none}
 .js.para header .say,.js.para header .show{will-change:transform}
@@ -68,7 +85,7 @@ footer{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:s
 
 @media(max-width:1160px){.pick{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}}
 @media(max-width:960px){header{grid-template-columns:1fr;min-height:0;padding-top:24px}.places{grid-template-columns:1fr 1fr}.place:nth-child(n){grid-column:auto}.place:nth-child(1){grid-column:1/-1}.pick{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}}
-@media(max-width:600px){.arms{grid-template-columns:1fr 1fr;gap:20px 12px}.arms li{grid-template-columns:48px 16px 48px;gap:6px}.arms span:last-child{grid-column:1/-1;margin:0}#window{aspect-ratio:4/5}h1 svg{width:84px;height:84px;margin-left:-14px}.places{grid-template-columns:1fr}.pick{grid-template-columns:repeat(6,1fr)}.pick.maps{gap:6px}.pick.maps button{flex:1 1 40px;height:52px}.keep{grid-template-columns:1fr}.lamp{width:56px;height:56px}}
+@media(max-width:600px){.arms{grid-template-columns:1fr 1fr;gap:20px 12px}.arms li{grid-template-columns:48px 16px 48px;gap:6px}.arms span:last-child{grid-column:1/-1;margin:0}#window{aspect-ratio:4/5}h1 svg{width:84px;height:84px;margin-left:-14px}.places{grid-template-columns:1fr}.pick{grid-template-columns:repeat(6,1fr)}.pick.maps{gap:6px}.pick.maps button{flex:1 1 40px;height:52px}.keep{grid-template-columns:1fr}.lamp{width:56px;height:56px}.brand span{display:none}.topbar{gap:8px}}
 /* a phone on its side: the button to play is in view at once */
 @media(max-height:480px){header{padding-top:14px}header .say{gap:12px}h1{display:flex;align-items:center;gap:14px}h1 svg{width:60px;height:60px;margin:0}header .say p{font-size:21px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}section{opacity:1!important;transform:none!important}}

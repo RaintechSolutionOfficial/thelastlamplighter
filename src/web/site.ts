@@ -7,6 +7,7 @@ import { COMBOS } from '../game/weapons/combos.ts';
 import { FUSIONS, FUSION_IDS } from '../game/weapons/fusions.ts';
 import { WEAPONS, WEAPON_IDS } from '../game/weapons/weapons.ts';
 import { LOGO } from './logo.ts';
+import { DEVLOGS } from './devlogs.ts';
 
 const HOME = 'https://thelastlamplighter.vercel.app';
 const SITE = 'The last lamplighter';
@@ -48,6 +49,9 @@ const PLACES: Readonly<Record<MapId, readonly [name: string, note: string]>> = {
   wood: ['The drowned wood', 'Old trees standing in water. The brambles catch at your cloak and prick.'], yard: ['The forgotten cemetery', 'Four hundred years of neighbours. Some of them have stopped lying down.'],
   ice: ['The frozen mere', 'Black ice under the snow. You will not stop where you mean to.'], shore: ['The far shore', 'Where the road comes out. Marsh gas burns here by itself, and does not care who stands in it.'],
   vault: ['The drowned observatory', 'Orrin put its best roof on the building with the holes in it. Then the sea came, and looked through them too.'],
+  cinder: ['The Cinder Fen', 'A village that burned down and kept burning. The ash does not melt, and neither does the ground.'],
+  glass: ['The Glass Wastes', 'A desert paved with the observatory’s broken sky. It is slippery, and it cuts.'],
+  throne: ['The Sunken Throne', 'A cathedral with the sea inside it. The tide moves the furniture, and old kings.'],
 };
 export const placeNotes = PLACES;
 const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
@@ -69,6 +73,7 @@ export async function frontPage(): Promise<string> {
 <h3>Or make one out of two</h3><p class="lead">${Word(FUSION_IDS.length)} pairs belong together. Bring both to level six, and your next level offers to join them. The joined one does something new, still counts as both in every combination, and leaves a slot free.</p>
 <ul class="joins">${FUSION_IDS.map(k => { const f = FUSIONS[k], [a, b] = f.from!; return `<li>${pic(k + '*', 72)}<span><b>${f.name}</b><small>${WEAPONS[a]!.name} + ${WEAPONS[b]!.name}</small><span>${f.perks[3]}</span></span></li>`; }).join('')}</ul>`),
     motts: section('motts', 'Somebody small comes along', `<p class="lead"><i>${MOTTS.length}</i> Motts are out there in the dark. When one finds you, it brings a gift and helps in a fight.</p><div class="motts">${MOTTS.map(m => `<figure>${pic('?' + m.id, 72)}<figcaption>${m.name}</figcaption></figure>`).join('')}</div>`),
+    devlogs: section('devlogs', 'Devlogs from the road', `<p class="lead">Short notes from building the game — new places, boss trouble, and everything in between. The day-to-day posts are on Instagram: <a href="https://www.instagram.com/buttermufflesdev/">follow @buttermufflesdev</a>.</p><div class="devlogs">${DEVLOGS.map(d => `<article class="devlog"><div class="devtop"><time datetime="${d.date}">${d.date}</time><span class="tag">${d.tag}</span></div><h3>${d.title}</h3>${d.img ? `<img src="/img/${d.img}.webp" width="960" height="600" loading="lazy" alt="">` : ''}${d.body.map(p => `<p>${p}</p>`).join('')}</article>`).join('')}</div>`),
     install: section('install', 'Keep it on your phone', `<div class="keep"><div><p class="lead">Installed, it opens like any other app, fills the screen and works without a connection.</p><p id="how"></p><div class="row"><button id="add" class="go" hidden>Install the game</button><a class="btn" href="/play">Play in the browser</a></div></div><img class="phone" src="/img/phone.webp" width="780" height="1600" loading="lazy" alt="The game on a phone, held upright"></div>`),
     maps: String(Object.keys(MAPS).length),
   };

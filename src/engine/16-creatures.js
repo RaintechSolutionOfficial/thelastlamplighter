@@ -8,7 +8,7 @@ const BOSS_KINDS=Object.keys(FOES).filter(k=>FOES[k].cls==='boss'); // every bos
 function foe(kind,x,y,o={}){const d=FOES[kind],el=o.elite,end=G.endless,tier=end?Math.floor(Math.max(0,G.t-(G.endlessAt||G.t))/60):0,bt=end?(G.endlessBaseT||600)/60:G.t/60,minF=end?1:HARD.minHp**Math.floor(G.t/60),vb=d.boss&&!d.mini&&G.arena?.type==='very'?1:0; // the Very Boss is the one that brings its own ring
   const k=d.boss?(end?HARD.endBoss**tier:(1+Math.max(0,G.t-600)/200))*(vb?HARD.veryHp:1):hpScale(bt*60)*(end?HARD.endHp**tier:1),g=grim();
   const e={kind,x,y,hp:(o.hp||d.hp)*k*harsh(P.hp)*g.hp*(el?14:1)*minF,r:d.r*(el?1.7:1),spd:d.spd*(el?.9:rnd(1.12,.9))*(1+Math.min(15,bt)*HARD.spd)*(end?Math.min(1.3,1+.02*tier):1)*(vb?HARD.verySpd:1),dmg:d.dmg*harsh(P.dmg)*g.dmg*(el?1.6:1)*(1+bt*HARD.dmg+bt*bt*HARD.late)*(end?HARD.endDmg**tier:1)*(vb?HARD.veryDmg:1),xp:el?d.xp*12:d.xp,heavy:el?.15:d.heavy,boss:d.boss||d.mini,mini:d.mini,very:vb,tier,elite:el,
-    kx:0,ky:0,fl:0,slow:0,ph:rnd(9),cd:rnd(3,1),shoot:d.shoot,lunge:d.lunge,fuse:d.fuse,lit:0,gs:1,way:0,wx:0,wy:0,steps:0,vx:o.vx,vy:o.vy,flyT:o.vx!==undefined?9+Math.hypot(VW,VH)/2*(1-1/WIDE)/(Math.hypot(o.vx,o.vy)||1):0,hitAt:0,act:0,id:G.born=(G.born|0)+1,bite:0,atk:0,dg:rnd(1.5),guard:0,rise:o.rise||0,riseM:o.rise||0};
+    kx:0,ky:0,fl:0,slow:0,ph:rnd(9),cd:rnd(3,1),shoot:d.shoot,lunge:d.lunge,fuse:d.fuse,lit:0,gs:1,way:0,wx:0,wy:0,steps:0,vx:o.vx,vy:o.vy,flyT:o.vx!==undefined?9+Math.hypot(VW,VH)/2*(1-1/WIDE)/(Math.hypot(o.vx,o.vy)||1):0,wild:!!(vb||P.tier),bag:null,bagPhase:-1,nextMove:null,lastAt:0,lastMove:'',hitAt:0,act:0,id:G.born=(G.born|0)+1,bite:0,atk:0,dg:rnd(1.5),guard:0,rise:o.rise||0,riseM:o.rise||0};
   e.max=e.hp;e.at=G.t;if(el){e.trait=o.trait||pick(Object.keys(TRAITS));if(e.trait==='swift')e.spd*=1.5}G.foes.push(e);return e}
 const edge=(a=rnd(TAU))=>{const R=Math.hypot(VW,VH)/2+50;return[G.x+Math.cos(a)*R,G.y+Math.sin(a)*R]};
 const oneOf=wave=>{let s=0;for(const k in wave)s+=wave[k];s*=Math.random();for(const k in wave)if((s-=wave[k])<0)return k};
@@ -97,18 +97,24 @@ const MOVE={
   tide(e,a,p){e.cd=3;e.sq=-.25;const n=2+p;for(let i=0;i<n;i++)after(i*.2,()=>{if(e.dead)return;const b=rnd(TAU),R=300,x=G.x+Math.cos(b)*R,y=G.y+Math.sin(b)*R*.8;lane(x,y,b+Math.PI,540,15,1,e.dmg*.8,{own:e,col:'#6fc8f0'})})},
   muster(e,a,p){e.cd=2.5;e.sq=-.25;sfx('spit',.05,e.x);for(let i=0;i<4+p*2;i++){if(G.foes.length>280)break;const b=a+(i/(4+p*2)-.5)*1.5,v=170+p*24;foe('bat',e.x+Math.cos(b)*58,e.y+Math.sin(b)*48,{vx:Math.cos(b)*v,vy:Math.sin(b)*v})}},
   bog(e,a,p){e.cd=2.8;e.sq=-.3;sfx('snuff',.2,e.x);const n=3+p*2;for(let i=0;i<n;i++){const b=i/n*TAU+(e.id%7)*.5,d=i?rnd(175,70):15;mire(G.x+Math.cos(b)*d,G.y+Math.sin(b)*d*.8,58,5)}const q=8+p*3;for(let i=0;i<q;i++)spit(e,i/q*TAU+rnd(.5),118,e.dmg*.6)},
+  barrage(e,a,p){e.cd=2.9-p*.2;e.sq=-.3;sfx('ward',.2,e.x);const px=G.x+(G.vx||0)*.55,py=G.y+(G.vy||0)*.55;for(let i=0;i<5+p*2;i++){const b=i/(5+p*2)*TAU+rnd(.6,-.6),q=i?rnd(190,60):0,x=px+Math.cos(b)*q,y=py+Math.sin(b)*q*.8;after(i*.16,()=>{if(e.dead)return;mark(x,y,50,1.15,e.dmg*.9,{own:e,pal:MARKS[e.kind]||['#ffcf5c','#ffffff'],s:'boom'})})}},
 };
 const MARKS={stag:['#6fae5a','#d8ffae'],abbot:['#4f8cff','#e0f4ff'],astrarch:['#ffcf5c','#ffffff'],king:['#8fc46a','#e8ffd0'],snuffer:['#7a5cb8','#ffffff'],queen:['#ffdf94','#ffe3ee'],chorister:['#bfe8f0','#ffffff'],cinder:['#ff7a4d','#ffe27a'],drowned:['#6fc8f0','#e0f8ff'],harrower:['#a86fc4','#ffdf94'],gloam:['#7a5cb8','#b8e0ff']};
+// No rotation to memorise: the phase's moves are dealt from a shuffled bag, every one once a cycle and never the same twice. A wild boss (the Very Boss, or any boss of a legendary place) slips one or two strangers' moves into the bag in its later phases, and sometimes chains the next blow in quickly.
+function pickMove(e,l,p){if(e.nextMove){const m=e.nextMove;e.nextMove=null;return m}
+  if(!e.bag?.length||e.bagPhase!==p){e.bag=[...l];if(e.wild&&!e.mini&&p>0){const pool=Object.keys(MOVE).filter(m=>!l.includes(m));for(let i=0;i<(p>1?2:1);i++){const m=pool[rnd(pool.length)|0];if(!e.bag.includes(m))e.bag.push(m)}}for(let i=e.bag.length-1;i>0;i--){const j=rnd(i+1)|0;[e.bag[i],e.bag[j]]=[e.bag[j],e.bag[i]]}e.bagPhase=p}
+  let m=e.bag.pop();if(m===e.lastMove&&e.bag.length){e.bag.unshift(m);m=e.bag.pop()}return e.lastMove=m}
 const phaseOf=e=>e.mini?0:e.hp>e.max*.66?0:e.hp>e.max*.33?1:2;
 function bossAct(e,dt,dx,dy,d){ // returns a speed factor
   const a=Math.atan2(dy,dx),p=phaseOf(e);
-  if(p>(e.phase||0)){e.phase=p;e.act=0;e.air=0;e.cd=1.5;e.guard=1.5;e.turn=-1;e.sq=-.5;G.bad.length=0;G.shake=.45;sfx('boss');G.fx.push({k:'ring',x:e.x,y:e.y,r:240,t:.7,m:.7,col:'#ff6258'});burst(e.x,e.y,40,'#ff8f6a',360);toast(`${bossName(e.kind)}: ${p>1?'the last of it':'something changes'}`,true);say(RAGE[e.kind][p-1]);if(Math.hypot(dx,dy)<130){G.kick=[dx/d*520,dy/d*520]}MOVE.brood(e,a,p);e.cd=1.5}
+  if(p>(e.phase||0)){e.phase=p;e.act=0;e.air=0;e.cd=1.5;e.guard=1.5;e.turn=-1;e.sq=-.5;G.bad.length=0;G.shake=.45;sfx('boss');G.fx.push({k:'ring',x:e.x,y:e.y,r:240,t:.7,m:.7,col:'#ff6258'});burst(e.x,e.y,40,'#ff8f6a',360);toast(`${bossName(e.kind)}: ${p>1?'the last of it':'something changes'}`,true);say(RAGE[e.kind][p-1]);if(Math.hypot(dx,dy)<130){G.kick=[dx/d*520,dy/d*520]}e.lastAt=G.t;MOVE.brood(e,a,p);e.cd=1.5}
   if(e.guard>0)e.guard-=dt;e.cd-=dt;const angry=e.mini&&e.hp<e.max*.5?1.35:1;
+  if(e.wild&&p===2&&!e.act&&e.cd>0&&G.t-(e.lastAt||0)>20){e.lastAt=G.t;MOVE.marks(e,a,p)}
   switch(e.act){
     case'spiral':e.sub-=dt;if(e.sub<0){e.sub=p>1?.09:.13;e.spin=(e.spin||0)+.42;sfx('spit',.13,e.x);for(let i=0;i<3;i++)spit(e,e.spin+i/3*TAU,165)}if(e.cd<0){e.act=0;e.cd=1.1}return .25;
-    case'aim':if(e.cd<0){e.act='dash';e.cd=.75;e.atk=.75;sfx('dash',.05,e.x)}return 0;
+    case'aim':if(e.cd<0){if(e.wild&&Math.random()<.35){MOVE.blink(e,a,p);e.cd=1.2;return 0}e.act='dash';e.cd=.75;e.atk=.75;sfx('dash',.05,e.x)}return 0;
     case'dash':e.x+=Math.cos(e.aim)*570*dt;e.y+=Math.sin(e.aim)*570*dt;crush(e.x,e.y+e.r*.5,e.r*.7);if(G.fx.length<150&&Math.random()<.35)G.fx.push({k:'ghost',kind:e.kind,x:e.x,y:e.y,flip:e.x>G.x,t:.4,m:.4});if(e.cd<0){e.act=0;e.cd=1.2;if(p||e.kind==='snuffer')for(let i=0;i<12;i++)spit(e,i/12*TAU,150)}return 0;
-    case'crouch':if(e.cd<0){e.act='air';e.cd=.6;e.sx=e.x;e.sy=e.y;sfx('leap',.05,e.x);puff(e.x,e.y+e.r,8)}return 0;
+    case'crouch':if(e.cd<0){if(e.wild&&Math.random()<.25){e.act=0;e.cd=.9;puff(e.x,e.y+e.r,6,'#8f9cbf');sfx('dash',.2,e.x);return 0}e.act='air';e.cd=.6;e.sx=e.x;e.sy=e.y;sfx('leap',.05,e.x);puff(e.x,e.y+e.r,8)}return 0;
     case'air':{const q=clamp(1-e.cd/.6,0,1);e.x=e.sx+(e.tx-e.sx)*q;e.y=e.sy+(e.ty-e.sy)*q;e.air=Math.sin(q*Math.PI)*130;
       if(e.cd<=0){const R=e.mini?74:95;e.act=0;e.air=0;e.land=.28;e.cd=p>1?.9:p?1.4:2.2;G.shake=.5;crush(e.x,e.y+e.r*.5,R);sfx('land',.05,e.x);puff(e.x,e.y+e.r*.7,14);burst(e.x,e.y+e.r*.6,14,'#28625a',260,500);G.fx.push({k:'ring',x:e.x,y:e.y,r:R+15,t:.4,m:.4});if(Math.hypot(G.x-e.x,G.y-e.y)<R)strike(e.dmg);const n=e.mini?8:14+p*3;for(let i=0;i<n;i++)spit(e,i/n*TAU,170)}return 0}
     case'cross':e.sub-=dt;if(e.sub>0){if(!e.warned){e.warned=1;for(let i=0;i<4;i++)lane(e.x,e.y,e.aim+i*Math.PI/2,540,9,.8,0,{quiet:1,col:'#ffcf5c'})}return 0}e.warned=0;e.aim+=e.turnDir*(e.mini?.55:.75)*dt;if((e.tickT=(e.tickT||0)-dt)<=0){e.tickT=.05;for(let i=0;i<4;i++)ray(e.x,e.y,e.aim+i*Math.PI/2,540,12,'#ffcf5c',.09);sfx('beam',.35,e.x)}for(let i=0;i<4;i++)if(inLane(e.x,e.y,e.aim+i*Math.PI/2,540,7)){strike(e.dmg*.8);break}if(e.cd<0){e.act=0;e.cd=1.4}return 0;
@@ -116,7 +122,10 @@ function bossAct(e,dt,dx,dy,d){ // returns a speed factor
     case'up':e.rise=Math.max(e.rise,.05);if(e.cd<0){e.act=0;e.rise=0;e.land=.28;e.cd=1.7;blast(e.x,e.y,74,['#6b5a45','#c9b795']);sfx('land',.05,e.x);G.shake=.35;for(let i=0;i<10;i++)spit(e,i/10*TAU,150);if(d<76)strike(e.dmg)}return 0;
     case'pull':if(d>30){const k=Math.min(150,60+9000/d)*dt;G.kick=[-dx/d*k/dt,-dy/d*k/dt]}if(Math.random()<.6){const b=rnd(TAU);G.bits.push({x:e.x+Math.cos(b)*160,y:e.y+Math.sin(b)*160,vx:-Math.cos(b)*300,vy:-Math.sin(b)*300,g:0,t:.5,col:'#b48cf0'})}if(e.cd<0){e.act=0;e.cd=1.6;G.kick=0;blast(e.x,e.y,165,['#b48cf0','#ffffff']);sfx('bomb');G.shake=.5;if(d<165)strike(e.dmg*1.15)}return 0;
     case'dark':if(e.cd<0){e.act=0;e.cd=1.5;for(let i=0;i<6;i++){const b=i/6*TAU;foe('hollow',G.x+Math.cos(b)*260,G.y+Math.sin(b)*260,{rise:.5})}}return .4}
-  if(e.cd<0){const l=e.mini?MINI_MOVES[e.kind]:MOVES[e.kind][p];e.turn=((e.turn??-1)+1)%l.length;MOVE[l[e.turn]](e,a,p);e.cd/=angry;if(!e.act)e.cd/=1+.12*p; // shorter rests when hurt, but a warning always runs its full time
+  if(e.cd<0){const l=e.mini?MINI_MOVES[e.kind]:MOVES[e.kind][p],m=pickMove(e,l,p);
+    let aim=a;if(e.wild&&(m==='charge'||m==='lanes'||m==='cross'||m==='barrage'))aim=Math.atan2((G.y+(G.vy||0)*.45)-e.y,(G.x+(G.vx||0)*.45)-e.x); // lead the walk, do not chase the shadow
+    MOVE[m](e,aim,p);e.cd/=angry;if(!e.act)e.cd/=1+.12*p; // shorter rests when hurt, but a warning always runs its full time
+    if(e.wild&&p>0&&!e.act&&Math.random()<.25){e.nextMove=pickMove(e,l,p);e.cd=Math.min(e.cd,.7)} // chained: the next blow follows quickly
     e.atk=Math.max(e.atk||0,.4)}
   return (e.guard>0?.2:e.kind==='king'?.8:1)*(p===2?1.15:1)}
 

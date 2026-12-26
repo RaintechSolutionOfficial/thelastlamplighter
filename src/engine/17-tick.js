@@ -47,7 +47,7 @@ function step(dt){if(G.room)return roomTick(dt);
   for(const g of G.gems){const dx=G.x-g.x,dy=G.y-g.y,d=Math.hypot(dx,dy)||1;if(d<G.mag)g.go=true;if(g.go){g.s=Math.min(g.s+900*dt,720);const m=Math.min(g.s*dt,d);g.x+=dx/d*m;g.y+=dy/d*m;if(d<18){g.got=true;G.xp+=g.v*G.learn;G.xpN=(G.xpN||0)+g.v*G.learn;if(has('hands')){G.quick=1;used('hands')}if(has('hatch')&&++G.seeds%40===0){G.hatch=9;used('hatch');sfx('lure')}sfx('gem',.05)}}}
   if(G.xpN>=1&&(G.xpT=(G.xpT||0)-dt)<=0){G.xpT=.6;if(save.set.numbers&&G.nums.length<70)G.nums.push({x:G.x+rnd(16,8)*(Math.random()<.5?-1:1),y:G.y-18,v:Math.round(G.xpN),t:.7,xp:1,vx:0});G.xpN=0}
   dropStep(dt);
-  lampStep();if(P.id==='shore'){ventStep(dt);if(mode!=='play')return}
+  lampStep();if(P.vents){ventStep(dt);if(mode!=='play')return}
   fxStep(dt);
   G.foes=G.foes.filter(e=>!e.dead);G.gems=G.gems.filter(g=>!g.got);G.drops=G.drops.filter(p=>!p.got);for(const k of['shots','zones','bad'])G[k]=G[k].filter(o=>o.t>0);
   while(G.xp>=need(G.lv)){G.xp-=need(G.lv);G.lv++;if(!G.owed++){G.wait=.45;G.inv=Math.max(G.inv,.6);sfx('level');G.fx.push({k:'rise',t:.55,m:.55});burst(G.x,G.y,14,'#ffdf94',170)}}
@@ -57,11 +57,11 @@ function dropStep(dt){for(const p of G.drops){p.t+=dt;if(p.vx||p.vy){p.x+=p.vx*d
 function roomTick(dt){const[mx,my]=readMove();walked(mx,my,G.spd,dt);G.mx=mx;G.my=my;if(Math.abs(mx)>.1)G.face=mx>0?1:-1;if(mx||my)G.walk+=dt;animate(dt);G.lag=G.hp;G.shake=Math.max(0,G.shake-dt);G.inv=Math.max(G.inv,.2);for(let i=G.timers.length;i--;){const q=G.timers[i];if((q.t-=dt)<=0){G.timers.splice(i,1);q.f()}}palStep(dt);roomStep(dt);if(!G.room)return;dropStep(dt);fxStep(dt);G.drops=G.drops.filter(p=>!p.got);if(G.chests>0&&mode==='play'){G.chests--;openChest()}}
 function fxStep(dt){for(const a of[G.bits,G.nums,G.fx])for(const p of a)p.t-=dt;for(const p of G.bits){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;const dr=Math.exp(-(p.g?.8:3.2)*dt);p.vx*=dr;p.vy*=dr;if(p.sw)p.x+=Math.sin(G.t*9+p.sw)*38*dt}for(const k of['bits','nums','fx'])G[k]=G[k].filter(o=>o.t>0)}
 function take(p){p.got=true;
-  if(p.k==='coin'){G.coins+=G.greed;sfx('coin',.05)}
-  if(p.k==='light'){save.st.lights++;tell({t:'light'});mend(G.max*(p.big?.5:.2)*(HEROES[G.hero].heal||1));burst(p.x,p.y,p.big?22:12,'#ffdf94',150);burst(G.x,G.y,8,'#8fe0a0',110);G.fx.push({k:'ring',x:G.x,y:G.y,r:p.big?70:44,t:.35,m:.35,col:'#8fe0a0'});sfx('food')}
+  if(p.k==='coin'){G.coins+=G.greed*(p.n||1);sfx('coin',.05)}
+  if(p.k==='light'){save.st.lights+=p.n||1;tell({t:'light'});mend(G.max*(p.big?.5:.2)*(p.n||1)*(HEROES[G.hero].heal||1));burst(p.x,p.y,p.big?22:12,'#ffdf94',150);burst(G.x,G.y,8,'#8fe0a0',110);G.fx.push({k:'ring',x:G.x,y:G.y,r:p.big?70:44,t:.35,m:.35,col:'#8fe0a0'});sfx('food')}
   if(p.k==='lure'){for(const g of G.gems)g.go=true;sfx('lure')}
   if(p.k==='bomb'){G.shake=.4;flash(Math.hypot(VW,VH)/2,45*hpScale(G.t));blast(G.x,G.y,120);G.stop=.08;sfx('bomb')}
-  if(p.k==='glass'){G.glass++;tell({t:'salvage'});sfx('gem',.05)}
+  if(p.k==='glass'){G.glass+=p.n||1;tell({t:'salvage'});sfx('gem',.05)}
   if(p.k==='relic')takeRelic(p);
   if(p.k==='chest'){G.chests=(G.chests||0)+1;if(p.gold)G.gold++;save.st.chests++}}
 // Walking up to a street lamp lights it.

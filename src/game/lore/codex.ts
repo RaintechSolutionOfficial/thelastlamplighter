@@ -52,4 +52,7 @@ export const ROAD_LINES: Readonly<Record<string, readonly string[]>> = {
   wood: ['The trees remember being logs.', 'Do not sit on the stumps.', 'One of the oaks is humming.'], yard: ['Mind the edges.', 'It is polite to read the names.', 'Somebody has been watering the flowers.'],
   ice: ['It holds, if you do not stand still.', 'There is a light on in the lighthouse. There is nobody to light it.', 'Do not follow the small footprints.'], shore: ['They kept lamps for you here, too.', 'When the ground hisses, be somewhere else.', 'The bell was never lost. It was hidden.'],
   vault: ['The first flame was not made. It was caught.', 'Do not touch the stars. They are not finished.', 'Mind the step. There are four hundred more, and they are under water.'],
+  cinder: ['The fen remembers the village. So does the ground.', 'Warm ground, cold ground. Keep to the cold.', 'Ash falls like snow here. It does not melt.'],
+  glass: ['Every step is a loud one.', 'You can see yourself coming. So can it.', 'The wastes are paved with everybody’s second thoughts.'],
+  throne: ['The water is up to the altar again.', 'Something is sitting in the dark, holding court.', 'Bow to no one. Lighter first.'],
 };

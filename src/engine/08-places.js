@@ -33,7 +33,7 @@ const PLACES={
       const v=q();if(v<.09)set('lighthouse',q(420,220),q(420,240));else if(lake&&v<.36)set('boat',lake.x-c.x,lake.y-c.y);else if(v<.62)set('fishhut',q(480,160),q(460,180));if(q()<.16)set('snowman',q(560,80),q(560,80));
       lots(['snowpine','snowpine','crystal','snowpine','boulder'],lake?3+q(3):5+q(4));lots(['crate','barrel'],q(3))},
     waves:[{moth:3,mud:1},{mud:2,moth:3},{mud:3,moth:2},{hound:.35,hollow:1,mud:3},{hound:.7,hollow:2,moth:3},{hollow:3,hound:.9,beetle:1},{hound:1.1,toad:2,hollow:3},{beetle:2,hound:1.4,hollow:3,mourner:.8},{beetle:3,hollow:3,toad:2,hound:1.4,mourner:1},{hollow:4,beetle:4,hound:2,mourner:1.4,orrery:.6}],bosses:[[180,'cinder'],[360,'queen'],[600,'snuffer']]},
-  shore:{name:'The far shore',at:[250,96],em:'crypt',note:'Where the road comes out. Marsh gas burns here by itself, and does not care who stands in it.',seed:71,hp:1.38,dmg:1.22,worth:2,key:-5,dark:'#0c0618e2',ring:'hollow',sky:'#ff8f6a',
+  shore:{name:'The far shore',at:[250,96],em:'crypt',note:'Where the road comes out. Marsh gas burns here by itself, and does not care who stands in it.',seed:71,hp:1.38,dmg:1.22,worth:2,key:-5,dark:'#0c0618e2',ring:'hollow',sky:'#ff8f6a',vents:1,
     tile:()=>meadow('#3d3454',['#382f4d','#443a5d','#3a3150','#4a4066'],['#584c74','#2e2642','#6a5d88'],specks(['#2a2238','#5c5078'],60,4,2)),deco:[9,10,11,11,1],map:['#3d3454','#756a90'],
     road:{along:'x',half:44,step:32,f:()=>0,art:flags,n:6},
     dye:{'#c79374':'#8d82a6','#94614f':'#5c5078','#e8c0a0':'#c4bbd6','#d9c4f2':'#c9b0b8','#9c7cc9':'#8a5a70','#6a4d8c':'#4a2f44','#ef9a4d':'#c9705e','#b55f35':'#84404a','#48b0a4':'#8f6ab0','#2d7f7d':'#5c4080','#a2ecd9':'#e0c4f4','#2f6a6c':'#46306a','#ffe3ee':'#e8d8d0','#e06b8b':'#8a5a5c','#8fc46a':'#e0d6c4','#4f8548':'#9a8c80'},names:{queen:'The Ash Moth',king:'The Bone King'},
@@ -64,10 +64,42 @@ const PLACES={
       else if(v<.55){for(const y of[150,310,470])for(const x of[180,440])if(q()<.8)set('shelf',x,y);}
       else{flat('water');if(q()<.5)flat('water');lots(['pillar','broken','telescope','armillary','angel','pillar'],4+q(4))}
       lots(['starjar'],1+q(4))},
-    waves:[{moth:4,mud:1},{moth:3,shade:.4,mud:2},{shade:.8,orrery:.25,moth:3},{shade:1.2,orrery:.6,hollow:2},{hollow:3,orrery:.9,shade:1.2},{shade:1.6,orrery:1.2,beetle:1,singer:.3},{shade:2,mourner:1.4,orrery:1.3,singer:.3},{beetle:2,shade:2,orrery:1.6,candle:1},{beetle:3,shade:2,orrery:1.8,mourner:2,singer:.4},{shade:3,orrery:2.6,beetle:3,mourner:2,singer:.6}],bosses:[[180,'king'],[360,'warden'],[600,'astrarch']]}
+    waves:[{moth:4,mud:1},{moth:3,shade:.4,mud:2},{shade:.8,orrery:.25,moth:3},{shade:1.2,orrery:.6,hollow:2},{hollow:3,orrery:.9,shade:1.2},{shade:1.6,orrery:1.2,beetle:1,singer:.3},{shade:2,mourner:1.4,orrery:1.3,singer:.3},{beetle:2,shade:2,orrery:1.6,candle:1},{beetle:3,shade:2,orrery:1.8,mourner:2,singer:.4},{shade:3,orrery:2.6,beetle:3,mourner:2,singer:.6}],bosses:[[180,'king'],[360,'warden'],[600,'astrarch']]},
+  cinder:{name:'The Cinder Fen',at:[150,126],em:'ruin',note:'A village that burned down and kept burning. The ash does not melt, and neither does the ground.',seed:149,hp:1.62,dmg:1.34,worth:3,key:4,dark:'#140b08e6',ring:'cinderimp',sky:'#ff9a5c',tier:'legendary',vents:1,ventCol:['#59331c','#ffb45c','#ff8f4d'],
+    tile:()=>meadow('#33231d',['#2b1d16','#3d2a20','#241610','#463024'],['#6b4a34','#59331c','#7a5a3c'],specks(['#ffb45c','#ff8f4d','#8a5a34'],46,3,2)),deco:[5,8,6,2],map:['#33231d','#8a5a34'],
+    road:{along:'x',half:44,step:16,f:x=>Math.sin(x*.0024)*130+Math.sin(x*.006)*44,art:logs,n:6},
+    dye:{'#c79374':'#caa27a','#94614f':'#7a4a34','#e8c0a0':'#e8c9a0','#ef9a4d':'#ff7a3c','#b55f35':'#a83c1e','#ffe3ee':'#ffd9a8','#e06b8b':'#c94f2e','#8fc46a':'#b08a4a','#4f8548':'#6b4a34'},names:{queen:'The Ash Queen'},
+    kit:['hut','cart','ruin','broken','boulder','barrel','crate','deadtree','stub','urn'],flats:['ember','tar'],
+    build({q,c,set,lots,flat,vent,lamp}){const x=q(470,170),y=P.road.f(c.x+x)-60;if(Math.floor(y/CH)===c.j)lamp(x,y-c.y);else if(q()<.5)lamp(q(520,120),q(520,120));
+      const v=q();if(v<.3){set('hut',q(430,210),q(400,220));lots(['barrel','crate','urn'],3)}
+      else if(v<.58){for(const[gx,gy]of[[150,160],[320,160],[490,160],[150,480],[320,480],[490,480]])if(q()<.8)set(q()<.5?'broken':'ruin',gx+q(12,-12),gy+q(12,-12));lots(['urn'],2)}
+      else lots(['ruin','broken','cart','deadtree','boulder','stub'],5+q(4));
+      if(q()<.85)flat('ember');if(q()<.55)flat('ember');if(q()<.45)flat('tar');vent();if(q()<.7)vent();lots(['stub','urn','barrel'],q(3))},
+    waves:[{cinderimp:2,moth:2,mud:1},{cinderimp:3,mud:2,ashfang:.6},{cinderimp:3,sparkimp:.6,hollow:2,mud:2},{ashfang:1.2,cinderimp:3,hollow:2,beetle:.8},{sparkimp:1.2,ashspitter:.8,cinderimp:4,hollow:2},{ashfang:1.6,sparkimp:1.4,beetle:1.4,hollow:2,candle:.8},{cinderimp:5,ashspitter:1.2,hound:1.2,singer:.3},{ashfang:2,sparkimp:1.8,cinderimp:4,beetle:2,hound:1.6,singer:.4},{ashspitter:1.6,cinderimp:5,beetle:2.4,mourner:1.2,singer:.5},{cinderimp:6,ashfang:2.4,sparkimp:2,ashspitter:2,beetle:3,singer:.6}],bosses:[[180,'cinder'],[360,'queen'],[600,'snuffer']]},
+  glass:{name:'The Glass Wastes',at:[105,16],em:'armillary',note:'A desert paved with the observatory’s broken sky. It is slippery, and it cuts.',seed:167,hp:1.78,dmg:1.43,worth:3.6,key:-10,dark:'#0a1420dc',ring:'orrery',sky:'#cfe8ff',tier:'legendary',
+    tile:marble,deco:[8,1,6,8],map:['#28345c','#cfd8e2'],
+    dye:{'#d9c4f2':'#e8f2fa','#9c7cc9':'#a4c8dd','#6a4d8c':'#5f7f9e','#e6ecdf':'#f4fdff','#a9bdb8':'#bcd2e2','#ffe3ee':'#ffffff','#e0e8ff':'#eaf6ff','#e06b8b':'#9fc4e8','#8fc46a':'#b8d4e8','#4f8548':'#6f9eb8'},names:{warden:'The Mirror Warden'},
+    kit:['pillar','shelf','telescope','armillary','starjar','broken','crystal','angel'],flats:['shards','snow'],
+    build({q,c,set,lots,flat,lamp}){if(q()<.7)lamp(q(560,80),q(560,80));const lake=q()<.65&&flat('shards',210);const v=q();
+      if(v<.45){for(const gy of[150,320,490])for(const gx of[150,320,490]){if(gx===320&&gy===320)continue;if(q()<.78)set(q()<.5?'shelf':'pillar',gx+q(10,-10),gy+q(10,-10))}set(q()<.5?'armillary':'telescope',320,320)}
+      else if(v<.7){for(const[px,py]of[[140,140],[500,140],[140,500],[500,500]])if(q()<.85)set('pillar',px+q(16,-16),py+q(16,-16));lots(['broken','angel','crystal'],3)}
+      else lots(['pillar','broken','telescope','crystal','shelf'],5+q(4));
+      if(q()<.55)flat('snow');lots(['starjar'],1+q(4))},
+    waves:[{shade:.6,orrery:.3,moth:3,mud:1},{shade:1,orrery:.5,moth:3},{shade:1.4,orrery:.9,hollow:2,moth:2},{orrery:1.2,shade:1.6,hound:1,hollow:2},{shade:2,orrery:1.4,beetle:1.2,hollow:2},{orrery:1.8,shade:2.2,mourner:1.2,singer:.4},{shade:2.6,orrery:2,beetle:2,candle:1.2,singer:.4},{orrery:2.4,shade:3,mourner:1.6,hound:1.6,singer:.5},{shade:3.4,orrery:2.8,beetle:2.6,mourner:2,singer:.6},{shade:4,orrery:3.4,beetle:3,mourner:2.4,singer:.8}],bosses:[[180,'chorister'],[360,'warden'],[600,'astrarch']]},
+  throne:{name:'The Sunken Throne',at:[282,68],em:'abbey',note:'A cathedral with the sea inside it. The tide moves the furniture, and old kings.',seed:179,hp:1.95,dmg:1.55,worth:4.4,key:5,dark:'#060d18e6',ring:'shade',sky:'#7fd4e8',tier:'mythic',vents:1,ventCol:['#2a4a6b','#9fe8ff','#5fb0e8'],
+    tile:()=>meadow('#24344d',['#1d2c42','#2c3f5c','#182638','#33486b'],['#4f7a8a','#3d6b7a','#5f8a96'],specks(['#9fe8ff','#5fb0e8','#cfd8e2'],54,3,2)),deco:[9,10,1,11],map:['#24344d','#5fb0e8'],
+    road:{along:'x',half:44,step:32,f:x=>Math.sin(x*.0018)*90,art:flags,n:6},
+    dye:{'#c79374':'#9fb4c4','#94614f':'#5f7f9e','#e8c0a0':'#d9e8f2','#d9c4f2':'#9fc4dd','#9c7cc9':'#7aa8c4','#6a4d8c':'#4a6f92','#ef9a4d':'#6fb8d8','#b55f35':'#3f7aa0','#ffe3ee':'#eaf6ff','#e06b8b':'#7fb4d8','#8fc46a':'#6fa8b8','#4f8548':'#3a6f7a'},names:{snuffer:'The Drowned Snuffer',astrarch:'The Tide Astrarch'},
+    kit:['column','broken','crypt','abbey','angel','pillar','urn','graveB','tomb'],flats:['water','tar'],
+    build({q,c,set,lots,flat,vent,lamp}){const x=q(520,120);if(c.j===-1&&q()<.85)lamp(x,CH-60);else if(c.j!==-1&&q()<.6)lamp(q(560,80),q(560,80));const v=q();
+      if(v<.34){set('abbey',320,190);for(const gy of[360,480])for(const gx of[150,320,490])if(q()<.82)set(q()<.6?'column':'broken',gx+q(10,-10),gy+q(10,-10));lots(['urn'],2)}
+      else if(v<.6){set('crypt',320,180);for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(q()<.8)set('graveB',170+a*150+q(10,-10),300+b*120+q(8,-8))}
+      else{for(const[px,py]of[[150,150],[490,150],[150,490],[490,490]])if(q()<.85)set('pillar',px+q(14,-14),py+q(14,-14));lots(['column','broken','angel','tomb','graveB'],4+q(4))}
+      flat('water');if(q()<.6)flat('water');if(q()<.6)flat('tar');vent();if(q()<.7)vent();lots(['urn','graveB'],1+q(3))},
+    waves:[{shade:1,moth:3,hollow:1,mud:1},{shade:1.4,candle:1,mud:2,hollow:2},{shade:1.8,orrery:.8,hollow:3,candle:1.2},{hound:1.4,shade:2,beetle:1.4,hollow:3,singer:.4},{orrery:1.4,mourner:1.6,shade:2.4,hollow:3,candle:1.6},{beetle:2,shade:2.8,singer:.6,hound:2,hollow:3},{gloomspitter:1.4,starspitter:1,shade:3,orrery:2,mourner:2},{shade:3.4,beetle:3,orrery:2.4,singer:.8,hound:2.4},{gloomspitter:2,starspitter:1.6,graveimp:2,mourner:2.4,shade:3.6,singer:.8},{shade:4.4,orrery:3.2,gloomspitter:2.4,starspitter:2,beetle:3.4,mourner:2.6,singer:1}],bosses:[[180,'warden'],[360,'astrarch'],[600,'snuffer']]}
 };
 // The newer creatures join the procession partway through each night (minute index, weight).
-const WAVEADD={marsh:[['reedling',3,1.2],['cinderimp',4,.8],['ashspitter',8,.5]],town:[['ashfang',5,1.5],['sparkimp',7,1],['ashspitter',9,.8]],wood:[['mirefrog',5,1],['reedling',6,1.2],['brambletoad',7,.8]],ice:[['rimebat',4,2],['frostling',5,1.5],['frostspitter',6,.8]],shore:[['sparkimp',4,1.2],['ashfang',6,1.5],['ashspitter',8,1]],yard:[['graveimp',4,2],['brambletoad',6,.7],['gloomspitter',8,.8]],vault:[['duskbat',4,2],['starspitter',4,.5],['gloomspitter',6,.8]]};
+const WAVEADD={marsh:[['reedling',3,1.2],['cinderimp',4,.8],['ashspitter',8,.5]],town:[['ashfang',5,1.5],['sparkimp',7,1],['ashspitter',9,.8]],wood:[['mirefrog',5,1],['reedling',6,1.2],['brambletoad',7,.8]],ice:[['rimebat',4,2],['frostling',5,1.5],['frostspitter',6,.8]],shore:[['sparkimp',4,1.2],['ashfang',6,1.5],['ashspitter',8,1]],yard:[['graveimp',4,2],['brambletoad',6,.7],['gloomspitter',8,.8]],vault:[['duskbat',4,2],['starspitter',4,.5],['gloomspitter',6,.8]],cinder:[['ashfang',3,1.5],['sparkimp',5,1.2],['ashspitter',7,.8]],glass:[['starspitter',4,1.2],['duskbat',5,1.5],['gloomspitter',8,.8]],throne:[['gloomspitter',3,1.2],['starspitter',5,1],['graveimp',6,1],['ashspitter',8,.7]]};
 for(const k in WAVEADD)for(const[kind,from,w]of WAVEADD[k])for(let i=from;i<PLACES[k].waves.length;i++)PLACES[k].waves[i][kind]=(PLACES[k].waves[i][kind]||0)+w;
 const ROUTE=Object.keys(PLACES);let P=PLACES.marsh; // the place being walked
 for(const k in PLACES){PLACES[k].id=k;ICO['@'+k]=emblem(PLACES[k].em).toDataURL()}for(const a of['barrel','houseA'])ICO[a]=emblem(a).toDataURL();ICO.beam=emblem('lighthouse').toDataURL();
@@ -79,14 +111,16 @@ const spr=k=>P.dye?once('s-'+P.id+k,()=>{const el=k.endsWith('+'),b=el?k.slice(0
 const ground0=()=>once('g-'+P.id,P.tile),yard0=()=>once('y-'+P.id,P.yard),slab=n=>once('r-'+P.id+n,()=>P.road.art(n));
 function prep(id){P=PLACES[id]||PLACES.marsh;LAND.clear();wayAt=-9;ground0();if(P.yard)yard0();if(P.road)for(let n=0;n<P.road.n;n++)slab(n);for(const a of[...P.kit,'shrine','menhir']){look(a);if(THINGS[a].home)look(a,1)}rubble(0);rubble(1);
   for(const k of P.flats)for(const r of SIZES[k])for(const s of[1,2,3])blobArt(k,r,s);const seen=new Set(P.waves.flatMap(w=>Object.keys(w)));for(const k of[...seen,'bat',P.ring,MINI_AT[P.id],...P.bosses.map(b=>b[1])])spr(k)}
-const SIZES={water:[90,130,170],mud:[70,100],tar:[80,120],ice:[170,210],snow:[80,120],thorn:[70,100]};
+const SIZES={water:[90,130,170],mud:[70,100],tar:[80,120],ice:[170,210],snow:[80,120],thorn:[70,100],ember:[80,120],shards:[130,170,210]};
 
 // The land is made in squares of 640 units and comes out the same way every time. Nothing solid stands within 40 units of
 // the side of its square, so anything that walks only has to look at the square it is standing in.
 const CH=640,LAND=new Map(),GAP=52;
 const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const onRoad=(x,y,m=0)=>P.road&&(P.road.along==='x'?Math.abs(y-P.road.f(x))<P.road.half+m:Math.abs(x-P.road.f(y))<P.road.half+m);
-function square(i,j){const key=gk(i,j);let c=LAND.get(key);if(c)return c;if(LAND.size>400)LAND.clear();if(i>=990){c={i,j,x:i*CH,y:j*CH,solid:[],flat:[],vents:[],lamp:null,yard:false};LAND.set(key,c);if(i===1000&&!j)roomLand(c);return c}
+// Forgetting the whole land at once makes the next steps rebuild it in one hitch: drop only the squares farthest away.
+function evictLand(){const px=(G?.x||0)/CH,py=(G?.y||0)/CH,far=[];for(const[k,c]of LAND)far.push([(c.i-px)**2+(c.j-py)**2,k]);far.sort((a,b)=>b[0]-a[0]);for(let n=0;n<120&&far.length;n++)LAND.delete(far[n][1])}
+function square(i,j){const key=gk(i,j);let c=LAND.get(key);if(c)return c;if(LAND.size>400)evictLand();if(i>=990){c={i,j,x:i*CH,y:j*CH,solid:[],flat:[],vents:[],lamp:null,yard:false};LAND.set(key,c);if(i===1000&&!j)roomLand(c);return c}
   const r=seeded(hash(i*7+P.seed,j*13-P.seed)*4294967296|0),q=(a=1,b=0)=>b+r()*(a-b);c={i,j,x:i*CH,y:j*CH,solid:[],flat:[],vents:[],lamp:null,yard:false};LAND.set(key,c);
   const set=(a,x,y)=>{const t=THINGS[a],w=t.r||t.w,h=t.r||t.h;if(!(x-w>=40&&x+w<=600&&y-h>=40&&y+h<=600))return null;const X=c.x+x,Y=c.y+y;
     if(Math.hypot(X,Y)<150+w)return null;for(const o of[-w,0,w])if(onRoad(X+o,Y,h+14)||onRoad(X+o,Y-h,14)||onRoad(X+o,Y+h,14))return null;
@@ -131,11 +165,11 @@ function smash(s){fell(s);save.st.barrels++;tell({t:'barrel'});if(Math.random()<
 function crush(x,y,r){for(let j=Math.floor((y-r)/CH);j<=(y+r)/CH;j++)for(let i=Math.floor((x-r)/CH);i<=(x+r)/CH;i++)for(const s of square(i,j).solid)if(!s.gone&&Math.max(Math.abs(s.x-x)-(s.r||s.w),Math.abs(s.y-y)-(s.r||s.h))<r)fell(s)}
 // Marsh gas: quiet, then it hisses, then it burns everyone near it.
 const GAS=6.4,ventAt=v=>(G.t+v.ph)%GAS;
-function ventStep(dt){eachLand(VW/2+80,VH/2+80,c=>{for(const v of c.vents){const p=ventAt(v);if(p<4.6){v.lit=0;continue}if(p<5.6){if(Math.random()<dt*14)G.bits.push({x:v.x+rnd(26,-26),y:v.y+rnd(12,-12),vx:0,vy:rnd(-30,-70),g:0,t:.5,col:pick(['#b4ff9a','#8fd0ff'])});continue}
+function ventStep(dt){eachLand(VW/2+80,VH/2+80,c=>{for(const v of c.vents){const p=ventAt(v);if(p<4.6){v.lit=0;continue}if(p<5.6){if(Math.random()<dt*14)G.bits.push({x:v.x+rnd(26,-26),y:v.y+rnd(12,-12),vx:0,vy:rnd(-30,-70),g:0,t:.5,col:pick(P.ventCol?P.ventCol.slice(1):['#b4ff9a','#8fd0ff'])});continue}
   if(!v.lit){v.lit=1;sfx('gas',.1,v.x);near(v.x,v.y,60,(e,dx,dy)=>hurt(e,16*hpScale(G.t),'gas',dx,dy,140));if(Math.hypot(G.x-v.x,G.y+8-v.y)<62){strike(9);if(mode!=='play')return}}}})}
 function walked(mx,my,pace,dt){const g=G.gr=groundAt(G.x,G.y+14),v=pace*(PACE[g]||1);
-  if(g==='ice'){const k=1-Math.exp(-2.3*dt);G.vx+=(mx*v*1.1-G.vx)*k;G.vy+=(my*v*1.1-G.vy)*k}else{G.vx=mx*v;G.vy=my*v}
-  if(g==='thorn'&&(mx||my)){G.hp=Math.max(Math.min(G.hp,1),G.hp-2.5*dt);if(Math.random()<dt*7)G.bits.push({x:G.x+rnd(10,-10),y:G.y+16,vx:rnd(50,-50),vy:rnd(-20,-70),g:260,t:.35,col:pick(['#79bd7c','#ff6f7d'])})}
+  if(g==='ice'||g==='shards'){const k=1-Math.exp(-2.3*dt);G.vx+=(mx*v*1.1-G.vx)*k;G.vy+=(my*v*1.1-G.vy)*k}else{G.vx=mx*v;G.vy=my*v}
+  if((g==='thorn'||g==='ember'||g==='shards')&&(mx||my)){const dm=g==='ember'?4:g==='shards'?1.5:2.5;G.hp=Math.max(Math.min(G.hp,1),G.hp-dm*dt);if(Math.random()<dt*7)G.bits.push({x:G.x+rnd(10,-10),y:G.y+16,vx:rnd(50,-50),vy:rnd(-20,-70),g:260,t:.35,col:g==='ember'?'#ffb45c':g==='shards'?'#dfe9f2':pick(['#79bd7c','#ff6f7d'])})}
   G.x+=G.vx*dt;G.y+=G.vy*dt;G.bump=shove(G,12,11);if(G.bump){const n=G.vx*NX+G.vy*NY;if(n<0){G.vx-=n*NX;G.vy-=n*NY}G.wallX=NX;G.wallY=NY}}
-const STEPCOL={water:'#8fd6d3',snow:'#f4fafc',ice:'#dff4fb',road:'#8fa8a4',tar:'#5c4a72',mud:'#7f6650',thorn:'#5a9a5c'};
+const STEPCOL={water:'#8fd6d3',snow:'#f4fafc',ice:'#dff4fb',road:'#8fa8a4',tar:'#5c4a72',mud:'#7f6650',thorn:'#5a9a5c',ember:'#ff9a4d',shards:'#e8f2fa'};
 

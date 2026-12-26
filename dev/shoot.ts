@@ -16,7 +16,7 @@ await Bun.write('src/web/art.json', JSON.stringify(art, null, 1) + '\n');
 await b.run(`$('#about').remove();1`); await Bun.sleep(400); await b.shot(out + 'title.webp');
 await b.size(1200, 630); await Bun.sleep(900); await b.shot(out + 'share.jpg');
 // One real moment from each place.
-const who: Record<string, string> = { marsh: 'wren', town: 'bram', wood: 'posy', yard: 'morrow', ice: 'alder', shore: 'ines', vault: 'odile' };
+const who: Record<string, string> = { marsh: 'wren', town: 'bram', wood: 'posy', yard: 'morrow', ice: 'alder', shore: 'ines', vault: 'odile', cinder: 'tock', glass: 'sable', throne: 'corin' };
 // Plays `secs` seconds as fast as it can, then stops the clock. Every place gets a hidden window of its own, so they run side by side.
 const stage = async (e: typeof b, map: string, hero: string, secs: number) => {
   await e.go(`${at}/play?watch&map=${map}&hero=${hero}`, 1200);

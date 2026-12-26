@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { goalState, met, newlyEarned, record, share, type Progress } from '../src/game/achievements/progress.ts';
 import { HEROES, HERO_IDS } from '../src/game/characters/heroes.ts';
 import { MOTTS } from '../src/game/characters/motts.ts';
+import { MAPS } from '../src/game/maps/maps.ts';
 import { claim, loadSave, mergeSaves, readSave } from '../src/services/save.ts';
 import { DIFFICULTY, SETTINGS, loadSettings } from '../src/services/settings.ts';
 
@@ -24,13 +25,15 @@ describe('earning heroes', () => {
   test('each unlock is announced once', () => { const s = loadSave({}); s.n = { lamps: 20, 'best.marsh': 180 }; expect(claim(s).heroes).toEqual(['bram']); expect(claim(s).heroes).toEqual([]); });
   test('all goals can be reached: every counter they use is written somewhere', () => {
     const p: Progress = {};
-    for (const map of ['marsh', 'town', 'wood', 'yard', 'ice', 'shore', 'vault'] as const) { record(p, { t: 'second', map, time: 900, level: 60, tools: 1, unhurt: 300, dark: true }); record(p, { t: 'win', map, hero: 'wren' }); }
+    for (const map of ['marsh', 'town', 'wood', 'yard', 'ice', 'shore', 'vault', 'cinder', 'glass', 'throne'] as const) { record(p, { t: 'second', map, time: 900, level: 60, tools: 1, unhurt: 480, dark: true }); record(p, { t: 'win', map, hero: 'wren' }); }
     for (const kind of ['queen', 'king', 'warden', 'astrarch', 'snuffer'] as const) { for (let i = 0; i < 3; i++) record(p, { t: 'boss', kind, map: 'yard', clean: true, tools: 1 }); record(p, { t: 'ritual', boss: kind }); }
+    record(p, { t: 'boss', kind: 'astrarch', map: 'vault', clean: true, tools: 1 }); // the Glass Wastes ask for this one by name
     for (const kind of ['moth', 'mud', 'hollow'] as const) for (let i = 0; i < 2000; i++) record(p, { t: 'kill', kind, elite: i < 60, map: 'yard' });
     for (let i = 0; i < 200; i++) for (const t of ['shrine', 'lamp', 'barrel', 'light', 'night', 'ultimate'] as const) record(p, { t });
     for (let i = 0; i < 40; i++) { record(p, { t: 'chest', rarity: 'rare' }); record(p, { t: 'combo', id: 'c' + i, tier: 'bond' }); record(p, { t: 'page', id: 'p' + i }); record(p, { t: 'relic', id: 'r' + i }); }
-    for (const id of ['clock', 'garden', 'dome']) record(p, { t: 'secret', id });
+    for (const id of ['clock', 'garden', 'dome', 'cellar', 'hollowoak', 'wreck', 'belfry', 'kiln', 'lensbed']) record(p, { t: 'secret', id });
     for (const x of [...HERO_IDS.map(h => HEROES[h]), ...MOTTS]) for (const g of x.unlock) expect(`${x.id} ${g.stat} ${(p[g.stat] ?? 0) > 0}`).toBe(`${x.id} ${g.stat} true`);
+    for (const [id, info] of Object.entries(MAPS)) expect(`${id} open ${met(info.open, p)}`).toBe(`${id} open true`); // every place's locks are counters this game writes
     expect(newlyEarned(MOTTS, [], p).length).toBeGreaterThan(20);
   });
   test('finding the same place twice counts once', () => { const p: Progress = {}; record(p, { t: 'secret', id: 'clock' }); record(p, { t: 'secret', id: 'clock' }); expect(p.secrets).toBe(1); });

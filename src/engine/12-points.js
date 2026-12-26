@@ -11,7 +11,7 @@ const kills=k=>save.st.kills[k]||0,lit=()=>G?Object.keys(G.lamps).length:0;
 const wonAs=()=>Object.keys(HEROES).filter(k=>save.st.wins[k]>0).length;
 const MEDALS=[
   ['secrets','Knock first','Find a hidden place','lens',30,()=>save.n.secrets,1],
-  ['secrets7','Every door','Find all seven hidden places','lens',250,()=>save.n.secrets,7],
+  ['secrets7','Every door','Find all ten hidden places','lens',250,()=>save.n.secrets,10],
   ['rites','Twelve pieces, politely','Call something out of a circle','ember',50,()=>save.n.rituals,1],
   ['relics','A heavy pocket','Bring home 7 relics','relic',150,()=>save.relics.length,7],
   ['tasks','A job for every night','Finish 20 tasks','lure',80,()=>save.n.objectives,20],
@@ -54,8 +54,8 @@ const MEDALS=[
   ['mercy','Small mercies','Pick up 40 small lanterns','light',25,()=>save.st.lights,40],
   ['sharp','Kept sharp','Sharpen a tool to rank 5','pole',50,()=>Math.max(...WEAPON_IDS.map(forged)),5],
   ['cooper','The cooper’s despair','Walk into 60 barrels, crates and urns','barrel',30,()=>save.st.barrels,60],
-  ['roads','Every road','Open every place on the map','houseA',80,()=>ROUTE.filter(opened).length,7],
-  ['alight','The whole map, lit','Defeat the last boss in all seven places','beam',400,()=>ROUTE.filter(k=>save.maps[k]?.won>0).length,7],
+  ['roads','Every road','Open every place on the map','houseA',80,()=>ROUTE.filter(opened).length,10],
+  ['alight','The whole map, lit','Defeat the last boss in all ten places','beam',400,()=>ROUTE.filter(k=>save.maps[k]?.won>0).length,10],
   ['h4','Four lanterns','Win a night as four different lamplighters','glow',120,()=>wonAs(),4],
   ['h10','The whole guild','Win a night as all twelve lamplighters','twin',500,()=>wonAs(),12]
 ].map(([id,name,desc,ic,coins,val,goal,night])=>({id,name,desc,ic,coins,val,goal,night}));

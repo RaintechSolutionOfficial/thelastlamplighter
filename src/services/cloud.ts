@@ -26,7 +26,7 @@ let user: CloudUser | null = null;
 let auth: any = null, db: any = null, sdkReady: Promise<void> | null = null;
 /** Whose cloud copy this device has read since the page opened. Until then an upload is merged, never written over what is there. */
 let pulled = '';
-let pushTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null = null, pushing = false, lastSent = '', retried = false;
+let pushTimer: ReturnType<typeof setTimeout> | null = null, retryTimer: ReturnType<typeof setTimeout> | null = null, dirty: Save | null = null, pushing = false, lastSent = '', retried = false;
 // Email sign-in attempts back off locally (Firebase also rate-limits server-side; this keeps the button honest):
 // after 4 failures the wait doubles from 1s up to 5 minutes. Persisted so a reload does not reset it.
 const THROTTLE = 'lamplighter-cloud-throttle';
@@ -203,6 +203,8 @@ export async function cloudResetEmail(email: string): Promise<void> {
 }
 export async function cloudSignOut(): Promise<void> {
   if (pushTimer) clearTimeout(pushTimer);
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null; retried = false;
   dropGoogle(); dirty = null; lastSent = ''; pulled = '';
   // The session has to end in the browser's storage too, even when the library was never loaded on this visit. Or the player would come back signed in.
   if (sdkReady || flag()) try { await ensureSdk(); await auth.signOut(); } catch { try { localStorage.setItem(LEFT, '1'); } catch { /* no storage, so no session either */ } }
@@ -216,6 +218,8 @@ export function cloudPush(save: Save): void {
   if (pushTimer) clearTimeout(pushTimer);
   pushTimer = setTimeout(() => { pushTimer = null; void upload(); }, 1500);
 }
+// A call that never answers must not hold the queue shut for the rest of the visit: after twenty seconds it counts as failed, and the save is queued again as usual.
+const withTimeout = <T>(p: Promise<T>, ms = 20000): Promise<T> => new Promise<T>((res, rej) => { const t = setTimeout(() => rej({ code: 'game/timeout' }), ms); p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });
 async function upload(): Promise<void> {
   if (pushing || !user || !db || !dirty) return;
   pushing = true;
@@ -224,10 +228,10 @@ async function upload(): Promise<void> {
   try {
     const body = JSON.stringify(s);
     if (body !== lastSent) { // unchanged since the last successful upload: spend no writes
-      const there = pulled === uid ? null : await cloudCopy(uid); // another device may have earned something this one has not seen
+      const there = pulled === uid ? null : await withTimeout(cloudCopy(uid)); // another device may have earned something this one has not seen
       if (user?.uid !== uid) return; // signed out in the meantime
       const out = there ? mergeSaves(s, there) : s;
-      await db.doc('users/' + uid).set({ save: out, at: out.at });
+      await withTimeout(db.doc('users/' + uid).set({ save: out, at: out.at }));
       lastSent = body; retried = false;
     }
   }
@@ -235,7 +239,7 @@ async function upload(): Promise<void> {
     failed = true;
     if (user?.uid === uid) {
       dirty = s;
-      if (!retried) { retried = true; setTimeout(() => { void upload(); }, 5000); } // one automatic retry, then wait for the next store()
+      if (!retried) { retried = true; retryTimer = setTimeout(() => { retryTimer = null; void upload(); }, 5000); } // one automatic retry, then wait for the next store()
     }
   }
   finally { pushing = false; if (dirty && !pushTimer && !failed) void upload(); }

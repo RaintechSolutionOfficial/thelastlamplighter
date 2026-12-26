@@ -17,6 +17,9 @@ else{let started=false;const start=()=>{if(started)return;started=true;watch()};
 new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;rest()}).observe(box);document.addEventListener('visibilitychange',rest);
 // Lamps are lit as you reach them, and stay lit.
 const lamps=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.classList.add('lit');lamps.unobserve(e.target)}},{rootMargin:'0px 0px -30% 0px'});for(const s of all('section'))lamps.observe(s);
+// The modules bar keeps the section you are reading lit.
+const modLinks=all('.modules a'),modObs=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting)for(const a of modLinks)a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)},{rootMargin:'-40% 0px -55% 0px'});
+for(const a of modLinks){const t=$(a.getAttribute('href'));if(t)modObs.observe(t)}
 // Installing: a button where the browser offers it, and otherwise the way to do it by hand.
 let offer=null;const how=$('#how'),add=$('#add'),apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 how.textContent=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches?'You have it already.':apple?'In Safari, press Share, then Add to Home Screen.':'Open your browser’s menu and choose Install or Add to Home screen.';

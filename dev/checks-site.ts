@@ -22,7 +22,7 @@ const jobs: Record<string, (b: B) => Promise<void>> = {
     await b.run(`window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})`); await Bun.sleep(700); const t = await b.run(`${inFrame('G.t')}`); await Bun.sleep(700); ok('it rests out of sight', await b.run(`${inFrame('G.t')}`) === t);
     ok('watching leaves no save behind', await b.run(`Object.keys(localStorage).length`) === 0, await b.run(`Object.keys(localStorage)`));
     ok('all pictures load', await b.run(`(async()=>{const l=[...document.images];for(const i of l)i.loading='eager';await Promise.all(l.map(i=>i.decode().catch(()=>0)));return l.filter(i=>!i.naturalWidth).map(i=>i.src.slice(0,80))})()`).then(l => !l.length || l));
-    ok('twelve heroes, seven places, 24 Motts, 33 weapons, 17 joined ones', (await b.run<number[]>(`['.card','.place','.motts figure','.arms li','.joins li'].map(s=>document.querySelectorAll(s).length)`)).join() === '12,7,24,33,17');
+    ok('twelve heroes, ten places, 24 Motts, 33 weapons, 17 joined ones', (await b.run<number[]>(`['.card','.place','.motts figure','.arms li','.joins li'].map(s=>document.querySelectorAll(s).length)`)).join() === '12,10,24,33,17');
     for (const s of ['heroes', 'places', 'weapons', 'motts', 'install']) { await b.run(`document.querySelector('#${s}').scrollIntoView({behavior:'instant'})`); await Bun.sleep(700); ok(s + ' lights its lamp', await b.run(`document.querySelector('#${s}').classList.contains('lit')`)); if (shots) await b.shot(`${shots}/${s}.png`); }
   },
   async phone(b) {

@@ -28,9 +28,10 @@ function lantern(x,y,big=Math.random()<.12){const l=G.drops.filter(p=>p.k==='lig
 const mend=n=>{const v=Math.min(n,G.max-G.hp);G.hp+=v;if(v>=1)G.nums.push({x:G.x,y:G.y-26,v:Math.round(v),t:.9,heal:1,vx:0})};
 const TINT={rat:'#a58a9a',stump:'#8a5b3c',hound:'#a9d4ea',candle:'#8fd0ff',moth:'#d9c4f2',mud:'#c79374',bat:'#a86fc4',hollow:'#e6ecdf',beetle:'#48b0a4',toad:'#ef9a4d',singer:'#c46aa8',mourner:'#6f86b0',shade:'#7a5cb8',orrery:'#ffcf5c',widow:'#ff8a3d',crier:'#ffcf5c',stag:'#8fe0ff',digger:'#a89a78',bear:'#dcebf2',abbot:'#4f8cff',sentry:'#e0b04a',warden:'#b9c4c0',astrarch:'#ffcf5c',queen:'#ffe3ee',king:'#8fc46a',snuffer:'#7a5a92',chorister:'#bfe8f0',cinder:'#ff7a4d',drowned:'#6fc8f0',harrower:'#a86fc4',gloam:'#7a5cb8',cinderimp:'#ff9a4d',mirefrog:'#7fb8a4',rimebat:'#a8d8f0',ashfang:'#b0a49a',thornling:'#8fc46a',duskbat:'#7a5cb8',reedling:'#9ab86a',frostling:'#cfe4f0',sparkimp:'#ffdf94',graveimp:'#b8c8d8',brambletoad:'#9ac48a',frostspitter:'#cfe8f4',starspitter:'#a888c8',ashspitter:'#ff7a4d',gloomspitter:'#4fa8a0'};
 function gem(x,y,v){if(G.moonlit>0||G.hush>0)v*=2;if(G.gems.length>=260){const g=pick(G.gems);g.v+=v;return}const o=free(x+rnd(6,-6),y+rnd(6,-6),6);G.gems.push({x:o.x,y:o.y,v,s:0,b:G.t})}
-const drop=(k,x,y)=>{const o=free(x,y);G.drops.push({k,x:o.x,y:o.y,t:0})};
+const drop=(k,x,y)=>{const o=free(x,y);if(G.drops.length>=240&&['coin','glass'].includes(k)){let old=null,od=1e12;for(const p of G.drops){if(p.k!==k||p.got||p.vx||p.vy)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<od){od=d;old=p}}if(old){old.n=(old.n||1)+1;return}}G.drops.push({k,x:o.x,y:o.y,t:0})};
 const after=(t,f)=>G.timers.push({t,f});
-const thin=()=>(calm?.5:1)*(save.set.battery?.35:{low:.35,medium:.65}[save.set.particles]||1);
+let strain=0; // set by the loop when a long night starts to slow the frame: fewer particles, every other picture
+const thin=()=>(calm?.5:1)*(strain?.35:1)*(save.set.battery?.35:{low:.35,medium:.65}[save.set.particles]||1);
 function burst(x,y,n,col,v=120,g=0){n=Math.ceil(n*thin());for(let i=0;i<n&&G.bits.length<340;i++){const a=rnd(TAU),s=rnd(v,v*.2),t=rnd(.55,.25);G.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(g?v*.6:0),g,t,m:t,col})}}
 function puff(x,y,n,col='#8fa8a4'){if(n<3&&Math.random()>thin())return;for(let i=0;i<n&&G.bits.length<340;i++){const t=rnd(.6,.35);G.bits.push({x:x+rnd(10,-10),y:y+rnd(6,-6),vx:rnd(30,-30),vy:rnd(-18,-46),g:0,t,m:t,smoke:rnd(9,5),col})}}
 function blast(x,y,r,pal){G.fx.push({k:'boom',x,y,r,t:.36,m:.36,pal});puff(x,y,2,'#6d6a78')}

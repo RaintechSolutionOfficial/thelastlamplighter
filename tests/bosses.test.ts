@@ -26,7 +26,7 @@ describe('the bosses', () => {
     const seen = new Set<string>();
     for (const list of lists) for (const m of list.matchAll(/'([a-z]+)'/g)) if (m[1]) seen.add(m[1]);
     for (const k of NEW) expect(seen).toContain(k);
-    expect(lists.length).toBe(7);
+    expect(lists.length).toBe(10);
   });
   test('the ten-minute boss of every map is still the one that ends the night', () => {
     for (const list of lists) {

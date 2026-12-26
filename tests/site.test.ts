@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { HEROES } from '../src/game/characters/heroes.ts';
 import { MAPS } from '../src/game/maps/maps.ts';
 import { appIcon, LOGO, rows } from '../src/web/logo.ts';
+import { DEVLOGS } from '../src/web/devlogs.ts';
 import { frontPage, HEAD, placeNotes } from '../src/web/site.ts';
 
 describe('the front page', () => {
@@ -19,6 +20,14 @@ describe('the front page', () => {
     expect(page).not.toMatch(/<!--\w+-->|\/\*(css|js)\*\/|undefined|src=""/);
     for (const [, f] of page.matchAll(/(?:src|href)="\/((?:img\/)[^"]+)"/g)) expect(await Bun.file('src/web/' + f).exists()).toBe(true);
     expect(HEAD.play).toContain('manifest');
+  });
+  test('the modules bar links every section, and the devlogs are newest first', async () => {
+    const page = await frontPage();
+    for (const id of ['heroes', 'places', 'weapons', 'motts', 'devlogs', 'install']) { expect(page).toContain(`href="#${id}"`); expect(page).toContain(`id="${id}"`); }
+    expect(page).toContain('@buttermufflesdev');
+    const dates = DEVLOGS.map(d => d.date);
+    expect([...dates].sort().reverse()).toEqual(dates);
+    for (const d of DEVLOGS) { expect(d.title.length).toBeGreaterThan(4); expect(d.body.length).toBeGreaterThan(0); expect(d.date).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
   });
   test('the app can be installed: every icon in the manifest is there', async () => {
     const m = await Bun.file('src/web/manifest.webmanifest').json() as { icons: { src: string }[]; screenshots: { src: string }[] };

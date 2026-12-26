@@ -74,14 +74,14 @@ export const TRAITS: Readonly<Record<Trait, { name: string; note: string }>> = {
   spiteful: { name: 'Spiteful', note: 'Spits in a ring when it falls' }, mending: { name: 'Mending', note: 'Heals the creatures around it' },
 };
 
-export type Move = 'ring' | 'spiral' | 'fan' | 'brood' | 'charge' | 'leap' | 'slam' | 'marks' | 'lanes' | 'cross' | 'web' | 'burrow' | 'blink' | 'pull' | 'toll' | 'graves' | 'dark' | 'swarm' | 'tongue' | 'stones' | 'orbit' | 'vortex' | 'dust' | 'croak' | 'nova' | 'chorus' | 'blaze' | 'tide' | 'muster' | 'bog';
+export type Move = 'ring' | 'spiral' | 'fan' | 'brood' | 'charge' | 'leap' | 'slam' | 'marks' | 'lanes' | 'cross' | 'web' | 'burrow' | 'blink' | 'pull' | 'toll' | 'graves' | 'dark' | 'swarm' | 'tongue' | 'stones' | 'orbit' | 'vortex' | 'dust' | 'croak' | 'nova' | 'chorus' | 'blaze' | 'tide' | 'muster' | 'bog' | 'barrage';
 /** What each boss does in each phase. A phase starts at two thirds and at one third of its health. */
 export const MOVES: Readonly<Record<BossId, readonly (readonly Move[])[]>> = {
   queen: [['ring', 'brood', 'dust'], ['ring', 'charge', 'fan', 'brood', 'dust'], ['spiral', 'charge', 'swarm', 'brood', 'dust']],
   king: [['leap', 'croak'], ['leap', 'fan', 'brood', 'tongue', 'croak'], ['leap', 'marks', 'brood', 'tongue', 'croak']],
   warden: [['toll', 'slam', 'brood'], ['toll', 'lanes', 'graves', 'brood'], ['graves', 'lanes', 'toll', 'slam', 'brood', 'stones']],
-  astrarch: [['marks', 'fan', 'blink'], ['cross', 'marks', 'blink', 'fan', 'orbit'], ['blink', 'lanes', 'cross', 'pull', 'marks', 'orbit']],
-  snuffer: [['spiral', 'charge', 'dark'], ['spiral', 'charge', 'dark', 'marks'], ['blink', 'spiral', 'charge', 'pull', 'dark', 'vortex']],
+  astrarch: [['marks', 'fan', 'blink'], ['cross', 'marks', 'blink', 'fan', 'orbit'], ['blink', 'lanes', 'cross', 'pull', 'marks', 'orbit', 'barrage']],
+  snuffer: [['spiral', 'charge', 'dark'], ['spiral', 'charge', 'dark', 'marks'], ['blink', 'spiral', 'charge', 'pull', 'dark', 'vortex', 'barrage']],
   chorister: [['toll', 'nova'], ['nova', 'toll', 'brood'], ['nova', 'lanes', 'chorus', 'toll']],
   cinder: [['fan', 'blaze'], ['blaze', 'fan', 'marks'], ['blaze', 'spiral', 'marks', 'fan']],
   drowned: [['charge', 'tide'], ['slam', 'tide', 'lanes'], ['tide', 'stones', 'slam', 'charge']],
@@ -89,7 +89,7 @@ export const MOVES: Readonly<Record<BossId, readonly (readonly Move[])[]>> = {
   gloam: [['bog', 'fan'], ['bog', 'lanes', 'marks'], ['bog', 'spiral', 'lanes', 'bog']],
 };
 export const MINI_MOVES: Readonly<Partial<Record<FoeId, readonly Move[]>>> = { widow: ['web', 'leap', 'fan', 'ring'], crier: ['toll', 'brood', 'marks'], stag: ['charge', 'marks', 'charge', 'slam'], digger: ['burrow', 'brood', 'burrow', 'graves'], bear: ['charge', 'slam', 'fan', 'marks'], abbot: ['marks', 'fan', 'brood', 'lanes'], sentry: ['cross', 'fan', 'lanes', 'blink'] };
-export const MINI_AT: Readonly<Record<MapId, FoeId>> = { marsh: 'widow', town: 'crier', wood: 'stag', yard: 'digger', ice: 'bear', shore: 'abbot', vault: 'sentry' };
+export const MINI_AT: Readonly<Record<MapId, FoeId>> = { marsh: 'widow', town: 'crier', wood: 'stag', yard: 'digger', ice: 'bear', shore: 'abbot', vault: 'sentry', cinder: 'bear', glass: 'sentry', throne: 'abbot' };
 /** What a boss says when it changes. */
 export const RAGE: Readonly<Record<BossId, readonly [string, string]>> = {
   queen: ['You are standing on my children.', 'Then burn, little lamp. I will burn with you.'],

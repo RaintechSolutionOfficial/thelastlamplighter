@@ -19,6 +19,12 @@ export const RELICS: readonly Relic[] = [
   { id: 'snuffcap', name: 'The Snuffer’s cap', map: 'shore', how: 'ritual', icon: 'snuff', gift: { luck: .25 }, text: 'Better prizes', lore: 'The brass is worn thin on one side, where a thumb has rested for a very long time.' },
   { id: 'lens', name: 'The lens of Orrin', map: 'vault', how: 'secret', icon: 'lens', gift: { area: .06 }, text: '+6% area', lore: 'The astrarchs looked through it and saw that every star had a name already. They did not write that down.' },
   { id: 'star', name: 'A caught star', map: 'vault', how: 'ritual', icon: 'ring', gift: { might: .08 }, text: '+8% damage', lore: 'The first flame was not made. It was caught. This is what it looked like before anybody taught it to be useful.' },
+  { id: 'kilnheart', name: 'The kiln-heart', map: 'cinder', how: 'secret', icon: 'ember', gift: { might: .06 }, text: '+6% damage', lore: 'A coal from the kiln under the fen. It has been deciding to go out for forty years.' },
+  { id: 'ashenlace', name: 'Ashen lace', map: 'cinder', how: 'ritual', icon: 'wick', gift: { element: .08, luck: .15 }, text: '+8% elemental damage, better prizes', lore: 'Borrowed from the fire that took the village. It has not finished taking it.' },
+  { id: 'mirrorheart', name: 'A mirror heart', map: 'glass', how: 'secret', icon: 'lens', gift: { spd: .05, learn: .04 }, text: '+5% speed, learn 4% faster', lore: 'It shows you arriving a moment before you do. That has saved its owner twice.' },
+  { id: 'starchain', name: 'The starchain', map: 'glass', how: 'ritual', icon: 'ring', gift: { critDamage: .35 }, text: 'Critical hits do 35% more', lore: 'Links of a chain the astrarchs used to keep the sky in its place. One end is still holding something.' },
+  { id: 'thronekey', name: 'The throne key', map: 'throne', how: 'secret', icon: 'heart', gift: { hp: 25, armor: 1 }, text: '+25 health, and 1 less damage from every hit', lore: 'It opens the vestry under the water. The throne is behind the throne. Do not sit in either.' },
+  { id: 'drownedcrown', name: 'The drowned crown', map: 'throne', how: 'ritual', icon: 'snuff', gift: { might: .1 }, text: '+10% damage', lore: 'Worn by every lamplighter who tried to rule the dark. The dark collects them.' },
   { id: 'papercrown', name: 'A paper crown', map: 'marsh', how: 'chest', icon: 'coin', gift: { greed: .25 }, text: '+25% coins', lore: 'From the last midsummer supper. Somebody folded it flat and kept it in a box, in case there was another one.' },
   { id: 'thimble', name: 'The seamstress’s thimble', map: 'marsh', how: 'chest', icon: 'coat', gift: { armor: 1, hp: 10 }, text: '+10 health, and 1 less damage from every hit', lore: 'Forty coats, one size, all sewn by the same person. She knew that they fitted nobody. She made them warm instead.' },
   { id: 'whistle', name: 'A tin whistle', map: 'marsh', how: 'chest', icon: 'lure', gift: { mag: .4, learn: .04 }, text: 'Sparks come from 40% further, and you learn 4% faster', lore: 'It has one note left. Everything within hearing agrees that it is the right one.' },
@@ -34,7 +40,7 @@ export interface MapInfo {
   readonly secret: { readonly id: string; readonly name: string; readonly hint: string; readonly found: string };
   /** Who comes when the circle is fed. */
   readonly ritual: BossId;
-  readonly trouble: { readonly id: 'wisps' | 'cart' | 'boughs' | 'hands' | 'cracks' | 'stars' | 'gas'; readonly text: string };
+  readonly trouble: { readonly id: 'wisps' | 'cart' | 'boughs' | 'hands' | 'cracks' | 'stars' | 'gas' | 'ashfall' | 'tide'; readonly text: string };
   readonly reward: string;
 }
 const g = (stat: string, goal: number, text: string): Goal => ({ stat, goal, text });
@@ -74,6 +80,21 @@ export const MAPS: Readonly<Record<MapId, MapInfo>> = {
     open: [g('best.yard', 900, 'Last 15:00 in the forgotten cemetery')], ritual: 'astrarch', trouble: { id: 'stars', text: 'The stars are coming loose' }, reward: 'A caught star, and the lens of Orrin',
     tasks: [t('v1', 'Bring down 25 loose orreries', 'kill:orrery', 25), t('v2', 'Gather 20 pieces of lamp glass', 'salvage', 20), t('v3', 'Banish 60 shades', 'kill:shade', 60)],
     secret: { id: 'dome', name: 'Under the dome', hint: 'One of the telescopes is pointing down.', found: 'The dome is below the water, and the stars on it are moving.' },
+  },
+  cinder: {
+    open: [g('won.vault', 1, 'Win a night at the drowned observatory'), g('best.vault', 900, 'Last 15:00 in the drowned observatory'), g('secrets', 7, 'Find all seven hidden places')], ritual: 'cinder', trouble: { id: 'ashfall', text: 'Ash is falling, and catching' }, reward: 'Ashen lace, and the kiln-heart',
+    tasks: [t('c1', 'Put down 40 cinder imps', 'kill:cinderimp', 40), t('c2', 'Light 4 street lamps', 'lamp', 4), t('c3', 'Put down 3 large ones', 'elite', 3)],
+    secret: { id: 'kiln', name: 'The kiln under the ash', hint: 'Behind a burnt hut the ground is warm, and hollow-sounding.', found: 'Under the fen a kiln is still lit, banked down with forty years of coals.' },
+  },
+  glass: {
+    open: [g('won.cinder', 1, 'Win a night in the Cinder Fen'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('boss.astrarch.vault', 1, 'Defeat the Last Astrarch at the observatory'), g('unhurt', 480, 'Go 8:00 without being hit')], ritual: 'astrarch', trouble: { id: 'cracks', text: 'The glass is cracking underfoot' }, reward: 'The starchain, and a mirror heart',
+    tasks: [t('g1', 'Bring down 40 loose orreries', 'kill:orrery', 40), t('g2', 'Gather 25 pieces of lamp glass', 'salvage', 25), t('g3', 'Bring down 2 large ones', 'miniboss', 2)],
+    secret: { id: 'lensbed', name: 'The lens bed', hint: 'One armillary in the wastes is polished by hands that are not yours.', found: 'Under the glass lies a bed of lenses, and every one of them shows a different year.' },
+  },
+  throne: {
+    open: [g('won.glass', 1, 'Win a night in the Glass Wastes'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('best.glass', 900, 'Last 15:00 in the Glass Wastes'), g('secrets', 9, 'Find nine hidden places')], ritual: 'snuffer', trouble: { id: 'tide', text: 'The tide is coming in, and it brought friends' }, reward: 'The drowned crown, and the throne key',
+    tasks: [t('h1', 'Put down 5 large ones', 'elite', 5), t('h2', 'Quiet 15 singers', 'kill:singer', 15), t('h3', 'Light 5 street lamps', 'lamp', 5)],
+    secret: { id: 'vestry', name: 'The drowned vestry', hint: 'Behind the abbey the water is warm, and the bells are muffled.', found: 'The vestry is dry. Forty lanterns hang here, lit, waiting for their bearers.' },
   },
 };
 /** Blessings a shrine can give, for a while. */

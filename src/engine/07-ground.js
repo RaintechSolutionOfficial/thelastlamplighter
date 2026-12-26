@@ -1,12 +1,13 @@
 /* ---------- ground ---------- */
 // Ponds, ice and brambles are wobbly ovals; the edge, shallows, middle and glints each have a flat colour.
-const FLAT={water:['#3f938c','#1d5f68','#14464f','#5fb0b4'],mud:['#6d5540','#54402f','#483526','#7f6650'],tar:['#5c4a72','#2a2036','#1a1424','#8a74a8'],ice:['#e6f7fd','#a4d2e8','#86bedb','#f4fdff'],snow:['#a9c3d3','#dcebf2','#eef6fa','#ffffff'],thorn:['#1a3322','#23402a','#1c3524','#4f7a44']};
-const PACE={water:.74,mud:.8,tar:.6,snow:.76,thorn:.6,road:1.12}; // how the ground changes your speed; creatures slow down the same way
+const FLAT={water:['#3f938c','#1d5f68','#14464f','#5fb0b4'],mud:['#6d5540','#54402f','#483526','#7f6650'],tar:['#5c4a72','#2a2036','#1a1424','#8a74a8'],ice:['#e6f7fd','#a4d2e8','#86bedb','#f4fdff'],snow:['#a9c3d3','#dcebf2','#eef6fa','#ffffff'],thorn:['#1a3322','#23402a','#1c3524','#4f7a44'],ember:['#59331c','#2a160d','#170b05','#ffb45c'],shards:['#cfd8e2','#93a5b5','#6f8296','#ffffff']};
+const PACE={water:.74,mud:.8,tar:.6,snow:.76,thorn:.6,ember:.62,shards:1.05,road:1.12}; // how the ground changes your speed; creatures slow down the same way
 const wob=(a,s)=>1+.09*Math.sin(a*3+s)+.06*Math.sin(a*5+s*2.3)+.035*Math.sin(a*11+s*4);
 const blobArt=(k,r,s)=>once('b'+k+r+'_'+s,()=>{const a=r/2,b=a*.68,W=Math.ceil(a*1.2),H=Math.ceil(b*1.2),o=canvas(W*2,H*2),c=o.getContext('2d'),im=c.createImageData(W*2,H*2),C=FLAT[k].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
   for(let y=0;y<H*2;y++)for(let x=0;x<W*2;x++){const dx=(x+.5-W)/a,dy=(y+.5-H)/b,d=Math.hypot(dx,dy)/wob(Math.atan2(dy,dx),s);if(d>1)continue;const v=d+(BAYER[(y&3)*4+(x&3)]/16-.5)*.1,p=d>1-3/a?C[0]:hash((x>>2)+s*9,y)<.022&&d<.86?C[3]:v>.76?C[1]:C[2],i=(y*W*2+x)*4;im.data[i]=p[0];im.data[i+1]=p[1];im.data[i+2]=p[2];im.data[i+3]=255}
   c.putImageData(im,0,0);
   if(k==='thorn')for(let i=0;i<a/2.2;i++){let t=hash(i,s)*TAU,q=Math.sqrt(hash(i,s+3))*.8,x=W+Math.cos(t)*q*a,y=H+Math.sin(t)*q*b,h=hash(i,s+7)*TAU;for(let n=0;n<16;n++){h+=(hash(i*31+n,s)-.4)*.9;x+=Math.cos(h);y+=Math.sin(h)*.8;c.fillStyle='#0f2016';c.fillRect(Math.round(x),Math.round(y)+1,2,1);c.fillStyle=n%5===2?'#c9e08a':'#6f9a52';c.fillRect(Math.round(x),Math.round(y),n%5===2?1:2,1);if(n===15&&i%2){c.fillStyle='#ff6f7d';c.fillRect(Math.round(x),Math.round(y)-1,2,2)}}}
+  if(k==='ember')for(let i=0;i<a/2.6;i++){let t=hash(i,s)*TAU,q=Math.sqrt(hash(i,s+3))*.82,x=W+Math.cos(t)*q*a,y=H+Math.sin(t)*q*b,h=hash(i,s+7)*TAU;for(let n=0;n<14;n++){h+=(hash(i*31+n,s)-.4)*.9;x+=Math.cos(h);y+=Math.sin(h)*.8;c.fillStyle='#170b05';c.fillRect(Math.round(x),Math.round(y)+1,2,1);c.fillStyle=n%4?'#ff8f4d':'#ffd27a';c.fillRect(Math.round(x),Math.round(y),n%4?2:3,1)}}
   return o});
 // Grass, moss, snow and ash all start from soft blotches with tufts on top.
 const meadow=(base,blots,tufts,more)=>pix(256,256,.5,0,0,c=>{const n=512;c.fillStyle=base;c.fillRect(0,0,n,n);

@@ -1,6 +1,6 @@
 /* ---------- what is hidden in a place, and what happens there ---------- */
 // Every night has a hiding place, a summoning circle and four shrines. The hiding place never moves, so what you learn stays true.
-const DOOR={marsh:'hut',town:'hall',wood:'oak',yard:'crypt',ice:'boat',shore:'abbey',vault:'telescope'},CIRCLE=170,ROOMX=1000*640+320,ROOMY=320;
+const DOOR={marsh:'hut',town:'hall',wood:'oak',yard:'crypt',ice:'boat',shore:'abbey',vault:'telescope',cinder:'cabin',glass:'armillary',throne:'chapel'},CIRCLE=170,ROOMX=1000*640+320,ROOMY=320;
 function plotSites(){const m=new Map(),fixed=seeded(P.seed*7919+5),r=seeded((G.id%1e9)+P.seed),side=q=>q()<.5?-1:1;
   const put=(type,q,a,b)=>{for(let t=0;t<40;t++){const i=side(q)*(a+(q()*(b-a+1)|0)),j=side(q)*(a+(q()*(b-a+1)|0)),k=gk(i,j),x=i*640+320,y=j*640+320;if(m.has(k)||onRoad(x,y,190)||onRoad(x,y-150,60)||onRoad(x,y+150,60))continue;m.set(k,{type,key:type[0]+i+','+j,x,y,held:0});return}};
   put('secret',fixed,2,3);put('ritual',r,1,3);for(let n=0;n<4;n++)put('shrine',r,1,n<2?2:4);return m}
@@ -91,7 +91,9 @@ const TROUBLE={
   hands(d){for(let i=0;i<3;i++){const a=rnd(TAU),q=i?rnd(170,80):20;const x=G.x+G.mx*60+Math.cos(a)*q,y=G.y+G.my*60+Math.sin(a)*q*.8;mire(x,y,62,5);after(.7,()=>mark(x,y,56,1.5,d*.9,{pal:['#5f6654','#cfe0d4'],s:'mud',then:hurtAll(56,.7)}))}},
   cracks(d){const a=rnd(TAU),c=Math.cos(a),s=Math.sin(a),x=G.x,y=G.y;for(let i=-4;i<5;i++)after((i+4)*.09,()=>mark(x+c*i*78+rnd(14,-14),y+s*i*66+rnd(14,-14),44,1.1,d*.9,{pal:['#a4d2e8','#ffffff'],s:'crash',then:hurtAll(44)}))},
   stars(d){for(let i=0;i<6+(G.t/180|0);i++){const a=rnd(TAU),q=i?rnd(280,60):0;after(i*.22,()=>{const x=G.x+Math.cos(a)*q,y=G.y+Math.sin(a)*q*.8;G.fx.push({k:'star',x,y,t:1.3,m:1.3});mark(x,y,50,1.3,d*1.1,{pal:['#ffcf5c','#ffffff'],s:'boom',then:(x,y)=>{hurtAll(50)(x,y);gem(x,y,2+(G.t/120|0))}})})}},
-  gas(d){for(let i=0;i<4;i++){const a=rnd(TAU),q=i?rnd(200,70):0;after(i*.3,()=>mark(G.x+Math.cos(a)*q,G.y+Math.sin(a)*q*.8,58,1.4,d,{pal:['#4f7a44','#b4ff9a'],s:'gas',then:hurtAll(58)}))}}
+  gas(d){for(let i=0;i<4;i++){const a=rnd(TAU),q=i?rnd(200,70):0;after(i*.3,()=>mark(G.x+Math.cos(a)*q,G.y+Math.sin(a)*q*.8,58,1.4,d,{pal:['#4f7a44','#b4ff9a'],s:'gas',then:hurtAll(58)}))}},
+  ashfall(d){for(let i=0;i<5+(G.t/180|0);i++){const a=rnd(TAU),q=i?rnd(230,40):0;after(i*.14,()=>mark(G.x+Math.cos(a)*q,G.y+Math.sin(a)*q*.8,50,1.15,d,{pal:['#59331c','#ffb45c'],s:'gas',then:hurtAll(50)}))}},
+  tide(d){for(let i=0;i<3+(G.t>300?1:0);i++){const a=rnd(TAU),q=i?rnd(180,80):24;const x=G.x+G.mx*50+Math.cos(a)*q,y=G.y+G.my*50+Math.sin(a)*q*.8;mire(x,y,66,6);after(.8,()=>mark(x,y,56,1.5,d*.9,{pal:['#5fb0e8','#9fe8ff'],s:'mud',then:hurtAll(56,.8)}))}}
 };
 function troubleStep(dt){for(const b of G.bad)if(b.wisp){const dx=G.x-b.x,dy=G.y-b.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,dt*1.6);b.vx+=(dx/l*b.wisp-b.vx)*k;b.vy+=(dy/l*b.wisp-b.vy)*k}
   for(const f of G.fx)if(f.k==='cart'){const q=(1-f.t/f.m)*f.len,x=f.x+Math.cos(f.a)*q,y=f.y+Math.sin(f.a)*q;near(x,y,34,(e,dx,dy)=>{if(f.hit.has(e))return;f.hit.add(e);hurt(e,60*hpScale(G.t),'x:trouble',Math.cos(f.a),Math.sin(f.a),600)});if(!f.hit.has(G)&&Math.hypot(G.x-x,G.y-y)<38){f.hit.add(G);strike(f.dmg)}}
