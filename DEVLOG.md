@@ -27,6 +27,17 @@ vercel deploy --cwd dist --prod --yes
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
 
+## 2026-12-26 — Cooldown tiers (2s / 5s / 10s)
+
+- Every weapon's base `cd` moved onto tiers (≤2.4s → 2, ≤3.2s → 5, else 10) with `dmg`
+  rescaled by tier/old-cd (0.5 granularity) across base, ups and evo adds, in
+  `weapons.ts` and `fusions.ts`, so DPS bands are preserved while cadence becomes whole
+  seconds. One-off conversion script was run and deleted.
+- Pipe breath adjusted for the 2 s tick: 2–3 breaths per cycle, rest ×2 instead of ×14.
+- Display: pause screen rounds cooldown to whole seconds (`Every Xs`), Weapons sheet shows
+  base → level-6-evolved in whole seconds; level-up cards unchanged (percent faster).
+- Verified by `checks-arms` DPS thresholds and the endless suite's cooldown monotonicity.
+
 ## 2026-12-26 — Fifteen new creatures and the cooldown pass
 
 - `FOES` gained 10 small creatures and 5 ranged ones (`cinderimp` … `gloomspitter`), each with

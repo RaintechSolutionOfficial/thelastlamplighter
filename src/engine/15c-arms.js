@@ -57,12 +57,12 @@ Object.assign(FIRE,{
   rocket(w,s){const l=[];for(let i=0;i<s.n;i++){const e=crowd(60,540);if(e)l.push(e)}if(!l.length)return false;act('attack',toward(l[0]));
     l.forEach((e,i)=>after(i*.12,()=>{w.sh=(w.sh||0)+1;sfx('toss');const big=w.lv>4&&w.sh%3===0;lob('rocket','rocket',e.x+rnd(16,-16),e.y+rnd(16,-16),.6,(x,y)=>{const R=54*s.area*(big?1.5:1),d=s.dmg*(big?1.5:1),go=(x,y,k)=>pop(x,y,R*k,d*k,'rocket',hue('rocket'));go(x,y,1);
       if(w.lv>2)for(let j=0;j<6;j++)shard(x,y,j/6*TAU+rnd(.5),d*.3,'rocket','fire',300);if(w.evo)for(const j of[1,2])after(j*.2,()=>go(x+rnd(50,-50),y+rnd(50,-50),.75))},{big})}))},
-  pipe(w,s){const t=aimed(1)[0];if(!(w.br>0)){if(!t||far(t,205*s.area)&&save.set.auto)return false;w.br=w.lv>2?13:9;sfx('ignite',.1)}if(t)w.a=toward(t);const R=150*s.area,c=tier(w),pal=HUE.pipe[c];act('attack',w.a);
+  pipe(w,s){const t=aimed(1)[0];if(!(w.br>0)){if(!t||far(t,205*s.area)&&save.set.auto)return false;w.br=w.lv>2?3:2;sfx('ignite',.1)}if(t)w.a=toward(t);const R=150*s.area,c=tier(w),pal=HUE.pipe[c];act('attack',w.a);
     for(let i=0;i<s.n;i++){const a=w.a+i/s.n*TAU;G.fx.push({k:'breath',a,r:R,pal,c,z:w.br+i,t:.2,m:.2});
       // embers leave the mouth with the stream and rise as they cool: glowing streaks, not dots
       if(!calm&&save.set.particles!=='low'){const n=Math.ceil((s.n>1?2:3)*(save.set.particles==='medium'?.6:1));for(let j=0;j<n&&G.bits.length<300;j++){const u=rnd(1),off=rnd(.34,-.34),sp=rnd(360,220);G.bits.push({x:G.x+Math.cos(a+off)*R*u*.3,y:G.y+Math.sin(a+off)*R*u*.3,vx:Math.cos(a+off)*sp,vy:Math.sin(a+off)*sp-18,g:-70,t:rnd(.44,.22),m:.44,col:pick([pal[0],pal[1],'#ff6a2a','#ffe27a'])})}}
       cone(a,R,.42,(e,dx,dy)=>{hurt(e,s.dmg,'pipe',dx,dy,18);if(w.lv>4)ignite(e,s.dmg*.4,'pipe')});if(w.evo&&w.br%5===0)fire(G.x+Math.cos(a)*R*.72,G.y+Math.sin(a)*R*.72,30*s.area,s.dmg*.5,1.4,'pipe')}
-    return--w.br>0?s.cd:s.cd*14},
+    return--w.br>0?s.cd:s.cd*2},
   coil(w,s){const l=closest(s.n).filter(e=>!far(e,270));if(!l.length)return false;sfx('zap',.1);act('cast');const[x,y]=lampPos(),H=hue('coil');
     for(const q of l){const path=leapOn(x,y,q,s.pierce+1,H[0],(e,i,n)=>{const d=s.dmg*(w.lv>2?1+.12*i:1);hurt(e,d,'coil',e.x-G.x,e.y-G.y,30);if(w.lv>4&&i===n-1)pop(e.x,e.y,46*s.area,d*1.3,'coil',H,60)});
       if(w.evo)after(path.length*.035+.08,()=>{for(let i=path.length;i--;){const e=path[i],p=i?path[i-1]:{x:G.x,y:G.y};G.fx.push({k:'arc',x:e.x,y:e.y,x1:p.x,y1:p.y,col:'#fff',t:.14,m:.14});hurt(e,s.dmg*.8,'coil',0,0,0);stun(e,.5)}})}},
