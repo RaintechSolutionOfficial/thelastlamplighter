@@ -1,13 +1,15 @@
 /* ---------- creatures ---------- */
-const HARD={lin:.34,sq:.11,hp:.023,spd:.021,dmg:.075,late:.012,first:2200,second:13500,last:150000,mini:1,endHp:1.2,endDmg:1.1,endBoss:1.22,veryHp:1.15,veryDmg:1.05,verySpd:1.1,minHp:1.07};
+const HARD={lin:.34,sq:.11,hp:.023,spd:.021,dmg:.075,late:.012,first:2200,second:13500,last:150000,mini:1,endHp:1.2,endDmg:1.1,endBoss:1.22,veryHp:1.15,veryDmg:1.05,verySpd:1.1,minHp:1.07,miniHp:2,bossHp:[2,4,5]};
 const hpScale=t=>1+t/60*HARD.lin+(t/60)**2*HARD.sq+(t/60)**3*HARD.hp;
 const harsh=v=>1+(v-1)*Math.min(1,G.t/300); // a place shows its full strength after five minutes
 const grim=()=>DIFFICULTY[save.set.difficulty]||DIFFICULTY.normal;
 const WINGS={};for(const k in FOES)if(FOES[k].wings)WINGS[k]=1; // these go over and through everything
 const BOSS_KINDS=Object.keys(FOES).filter(k=>FOES[k].cls==='boss'); // every boss, for the endless night
 function foe(kind,x,y,o={}){const d=FOES[kind],el=o.elite,end=G.endless,tier=end?Math.floor(Math.max(0,G.t-(G.endlessAt||G.t))/60):0,bt=end?(G.endlessBaseT||600)/60:G.t/60,minF=end?1:HARD.minHp**Math.floor(G.t/60),vb=d.boss&&!d.mini&&G.arena?.type==='very'?1:0; // the Very Boss is the one that brings its own ring
+  const bm=d.mini?HARD.miniHp:d.boss?(HARD.bossHp[Math.min(G.bossN,HARD.bossHp.length-1)]??5):1; // miniboss x2, bosses scale up by slot (early x2, mid x4, late x5)
   const k=d.boss?(end?HARD.endBoss**tier:(1+Math.max(0,G.t-600)/200))*(vb?HARD.veryHp:1):hpScale(bt*60)*(end?HARD.endHp**tier:1),g=grim();
-  const e={kind,x,y,hp:(o.hp||d.hp)*k*harsh(P.hp)*g.hp*(el?14:1)*minF,r:d.r*(el?1.7:1),spd:d.spd*(el?.9:rnd(1.12,.9))*(1+Math.min(15,bt)*HARD.spd)*(end?Math.min(1.3,1+.02*tier):1)*(vb?HARD.verySpd:1),dmg:d.dmg*harsh(P.dmg)*g.dmg*(el?1.6:1)*(1+bt*HARD.dmg+bt*bt*HARD.late)*(end?HARD.endDmg**tier:1)*(vb?HARD.veryDmg:1),xp:el?d.xp*12:d.xp,heavy:el?.15:d.heavy,boss:d.boss||d.mini,mini:d.mini,very:vb,tier,elite:el,
+  const lvk=1+Math.max(0,(G.lv||1)-1)*.025,lvD=1+Math.max(0,(G.lv||1)-1)*.01;
+  const e={kind,x,y,hp:(o.hp||d.hp)*k*bm*harsh(P.hp)*g.hp*(el?14:1)*minF*lvk,r:d.r*(el?1.7:1),spd:d.spd*(el?.9:rnd(1.12,.9))*(1+Math.min(15,bt)*HARD.spd)*(end?Math.min(1.3,1+.02*tier):1)*(vb?HARD.verySpd:1),dmg:d.dmg*harsh(P.dmg)*g.dmg*(el?1.6:1)*(1+bt*HARD.dmg+bt*bt*HARD.late)*(end?HARD.endDmg**tier:1)*(vb?HARD.veryDmg:1)*lvD,xp:el?d.xp*12:d.xp,heavy:el?.15:d.heavy,boss:d.boss||d.mini,mini:d.mini,very:vb,tier,elite:el,
     kx:0,ky:0,fl:0,slow:0,ph:rnd(9),cd:rnd(3,1),shoot:d.shoot,lunge:d.lunge,fuse:d.fuse,lit:0,gs:1,way:0,wx:0,wy:0,steps:0,vx:o.vx,vy:o.vy,flyT:o.vx!==undefined?9+Math.hypot(VW,VH)/2*(1-1/WIDE)/(Math.hypot(o.vx,o.vy)||1):0,wild:!!(vb||P.tier),bag:null,bagPhase:-1,nextMove:null,lastAt:0,lastMove:'',hitAt:0,act:0,id:G.born=(G.born|0)+1,bite:0,atk:0,atkM:.3,wu:0,wuM:0,then:0,ax:0,ay:0,aimT:0,flee:0,c2:rnd(3,1),wk:rnd(1),up:0,moving:false,dg:rnd(1.5),guard:0,rise:o.rise||0,riseM:o.rise||0};
   e.max=e.hp;e.at=G.t;if(el){e.trait=o.trait||pick(Object.keys(TRAITS));if(e.trait==='swift')e.spd*=1.5}G.foes.push(e);return e}
 const edge=(a=rnd(TAU))=>{const R=Math.hypot(VW,VH)/2+50;return[G.x+Math.cos(a)*R,G.y+Math.sin(a)*R]};
@@ -21,6 +23,7 @@ function director(dt){
   while(G.spawn>=1){G.spawn--;if(G.foes.length>=cap)continue;const k=oneOf(wave);if(k==='singer'&&G.foes.filter(e=>e.kind==='singer').length>3)continue;foe(k,...edge())}
   // a band that walks together and comes apart when it gets near
   if(G.t>G.bandAt&&G.foes.length<cap*1.2){G.bandAt=G.t+rnd(34,24);band(oneOf(wave),7+m*1.1|0)}
+  if(G.t<120&&G.t>(G.nextEarly||12)&&!G.boss&&!G.rite){G.nextEarly=G.t+rnd(18,13);const pool=EARLY[P.id]||[['candle',1],['toad',1]];const ex=pool.find(p=>FOES[p[0]]?.fuse)?.[0]||'candle',ra=pool.find(p=>FOES[p[0]]?.shoot)?.[0]||'toad';if(G.foes.length<cap){foe(ex,...edge());if(G.foes.length<cap)foe(ra,...edge())}}
   if(G.t>G.elite){G.elite+=55;const e=foe(oneOf(wave),...edge(),{elite:true});toast(`A ${TRAITS[e.trait].name.toLowerCase()} ${FOES[e.kind].name.toLowerCase()} is coming`)}
   if(G.t>G.swarm&&G.foes.length<300){G.swarm+=38;const a=rnd(TAU),[x,y]=edge(a);for(let i=0;i<14+m*2;i++)foe('bat',x+rnd(90,-90),y+rnd(90,-90),{vx:-Math.cos(a)*175,vy:-Math.sin(a)*175})}
   if(G.t>G.ringAt&&G.foes.length<280){G.ringAt+=175;toast('They close in');for(let i=0;i<34;i++){const a=i/34*TAU,R=Math.max(VW,VH)*.5/WIDE;foe(P.ring,G.x+Math.cos(a)*R,G.y+Math.sin(a)*R,WIDE>1?{rise:.8}:{})}}

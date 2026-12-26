@@ -19,7 +19,7 @@ addEventListener('resize',()=>{safe1();resize()});addEventListener('orientationc
 
 // How many sparks the next level costs. The first ones are cheap, because they decide whether you live; from the ninth on the price climbs.
 // A strong night reaches level 60 shortly before the ten minutes are up, an ordinary one stays a little under it.
-const need=l=>Math.floor(3+l*3.2+l**1.4+.12*Math.max(0,l-8)**2);
+const need=l=>Math.floor(3+l*3.6+l**1.55+.18*Math.max(0,l-6)**2+.04*Math.max(0,l-12)**2.4);
 const forged=id=>clamp(save.forge[id]|0,0,5),first=id=>forged(id)>4?2:1; // workshop rank, and the level a tool starts at
 function newRun(hero,from){const map=from?from.map:save.map;prep(PLACES[map]?map:'marsh');
   G={hero,map:P.id,broke:{},vx:0,vy:0,gr:'',barrels:0,t:0,lv:1,xp:0,kills:0,coins:0,weps:[HEROES[hero].wep,HEROES[hero].also].filter(Boolean).map(id=>({id,lv:first(id),cd:.3,mods:{}})),pas:{},by:{},bossN:0,rolls:1+(save.up.roll||0),lives:(save.up.life||0)+(HEROES[hero].lives||0),lamps:{},won:false,owed:0,
