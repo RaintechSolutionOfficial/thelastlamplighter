@@ -17,7 +17,9 @@ const INSET={l:0,r:0,b:0},touch1=()=>matchMedia('(pointer:coarse)').matches;
 function safe1(){const s=getComputedStyle(document.documentElement),v=k=>parseFloat(s.getPropertyValue(k))||0;INSET.l=v('--sl');INSET.r=v('--sr');INSET.b=v('--sb')}
 addEventListener('resize',()=>{safe1();resize()});addEventListener('orientationchange',()=>setTimeout(()=>{safe1();resize()},300));safe1();resize(); // some phones tell their new size only a moment after they are turned
 
-const need=l=>Math.floor(3+l*3.2+l**1.4);
+// How many sparks the next level costs. The first ones are cheap, because they decide whether you live; from the ninth on the price climbs.
+// A strong night reaches level 60 shortly before the ten minutes are up, an ordinary one stays a little under it.
+const need=l=>Math.floor(3+l*3.2+l**1.4+.12*Math.max(0,l-8)**2);
 const forged=id=>clamp(save.forge[id]|0,0,5),first=id=>forged(id)>4?2:1; // workshop rank, and the level a tool starts at
 function newRun(hero,from){const map=from?from.map:save.map;prep(PLACES[map]?map:'marsh');
   G={hero,map:P.id,broke:{},vx:0,vy:0,gr:'',barrels:0,t:0,lv:1,xp:0,kills:0,coins:0,weps:[HEROES[hero].wep,HEROES[hero].also].filter(Boolean).map(id=>({id,lv:first(id),cd:.3,mods:{}})),pas:{},by:{},bossN:0,rolls:1+(save.up.roll||0),lives:(save.up.life||0)+(HEROES[hero].lives||0),lamps:{},won:false,owed:0,
@@ -33,22 +35,28 @@ function newRun(hero,from){const map=from?from.map:save.map;prep(PLACES[map]?map
     if(G.won&&!G.winShown)after(1.6,win);
     // a boss that was on the field when the page reloaded comes back
     if(from.bossUp&&G.bossN>0)G.bossN--}
-  for(const w of G.weps)w.mods||={};Object.assign(G,free(G.x,G.y));stats();retrick(true);G.hp=from?.hp??G.max;hudSlots()}
+  for(const w of G.weps)w.mods=settle(w.id,w.mods||{});Object.assign(G,free(G.x,G.y));stats();retrick(true);G.hp=from?.hp??G.max;hudSlots()}
 // A hero's numbers: who they are, what they carry, what the workshop sold them, and who came along.
 function stats(){const p=G.pas,h=HEROES[G.hero],u=save.up,g=G.gift=MOTT.get(save.mott)?.gift||{},n=k=>p[k]||0,q=k=>g[k]||0,z=k=>G.arts[k]||0,b=G.bless?.id;
-  G.might=(1+n('wick')*.1)*(1+(u.might||0)*.06)*(1+q('might')+(h.might||0)+z('might'));G.cdr=(1-n('bellows')*.08)*(h.cdr||1)*(1-q('cdr')-z('cdr'));G.area=1+n('lens')*.1+(h.area||0)+q('area')+z('area');G.spd=150*h.spd*(1+n('boots')*.08)*(1+(u.spd||0)*.03)*(1+q('spd')+z('spd'));
+  G.might=(1+n('wick')*.1)*(1+(u.might||0)*.06)*(1+q('might')+(h.might||0)+z('might'));G.rush=n('bellows')*.08+(h.cdr?1-h.cdr:0)+q('cdr')+z('cdr');G.area=1+n('lens')*.1+(h.area||0)+q('area')+z('area');G.spd=150*h.spd*(1+n('boots')*.08)*(1+(u.spd||0)*.03)*(1+q('spd')+z('spd'));
   G.armor=n('coat')+q('armor')+z('armor');G.regen=n('salve')*.3+(h.regen||0)+q('regen')+z('regen');G.learn=(h.xp||1)+q('learn')+z('learn');G.max=100+h.hp+n('heart')*20+(u.hp||0)*10+q('hp')+z('hp');G.mag=82*(1+n('lure')*.35+(h.mag||0)+q('mag')+z('mag'));G.twin=n('twin');G.greed=1+(u.greed||0)*.2+(h.coins||0)+q('greed')+z('greed');
-  G.crit=n('whet')*.05+(h.crit||0)+q('crit')+z('crit');G.cruel=n('whet')*.1+z('critDamage');G.element=n('resin')*.12+q('element')+z('element');G.nails=n('nail');G.leech=n('leech')*.006+(h.leech||0)+q('leech')+z('leech');G.leap=n('chain')*.06;G.lucky=(h.luck||0)+q('luck')+z('luck');if(b==='flame')G.might*=1.35;if(b==='hare'){G.spd*=1.25;G.cdr*=.85}if(b==='scales'){G.greed*=2;G.learn*=2}if(b==='moss')G.regen+=2.5}
+  G.crit=n('whet')*.05+(h.crit||0)+q('crit')+z('crit');G.cruel=n('whet')*.1+z('critDamage');G.element=n('resin')*.12+q('element')+z('element');G.nails=n('nail');G.leech=n('leech')*.006+(h.leech||0)+q('leech')+z('leech');G.leap=n('chain')*.06;G.lucky=(h.luck||0)+q('luck')+z('luck');if(b==='flame')G.might*=1.35;if(b==='hare'){G.spd*=1.25;G.rush+=.15}if(b==='scales'){G.greed*=2;G.learn*=2}if(b==='moss')G.regen+=2.5}
 // The tool itself, or the joined one it went into.
 const held=id=>G.weps.find(w=>w.id===id)||G.weps.find(w=>WEAPONS[w.id].from?.includes(id)),rankOf=id=>Math.max(...(WEAPONS[id].from||[id]).map(forged));
 const tier=w=>w.evo?3:w.lv>4?2:w.lv>2?1:0,tierOf=id=>{const w=held(id);return w?tier(w):0};
 const MORE=5; // times an evolved tool can still be improved
+// What makes a tool faster from outside is added up, never multiplied: charm, hero, Mott, relic, blessing, what is hammered in and what combinations give. The first 60% count in full, then half, and more than two and a quarter times as fast it never gets.
+const hurried=r=>1+Math.min(1.25,r<=.6?r:.6+(r-.6)*.5);
+// Size tapers off the same way: every bit still helps, but nothing grows until it covers the road. Whatever is a thing and not a blast grows by the root of it.
+const broad=a=>a<=1.5?a:1.5+(a-1.5)*.4,bulk=s=>Math.sqrt(s.area);
+// What combinations and tricks count as one blow. A tool that acts often hits less hard each time, so its own damage would say nothing about how strong it is.
+const BLOW=[40,52,60,68,76,88],BLOW_EVO=125,BLOW_JOINED=190;
 function wstat(w){const d=WEAPONS[w.id],s={dmg:0,cd:1,n:1,area:1,spd:0,pierce:0,dur:0,...d.base};
   const add=(u,plain)=>{let hasCd=false;for(const k in u){if(k==='cd'){s.cd*=1-u.cd;hasCd=true}else s[k]+=u[k]}if(plain&&!hasCd)s.cd*=.9}; // every level shaves a little waiting; the floor under (0.05s) stops it reaching nothing
   for(let i=0;i<w.lv-1;i++)if(d.ups[i])add(d.ups[i],true);if(w.evo)add(d.evo.add,true);
-  s.dmg*=G.might*(1+.12*(w.plus||0))*(1+.05*rankOf(w.id));s.cd*=1-.03*(w.plus||0);{const own=HEROES[G.hero].wep;if(w.id===own||d.from?.includes(own))s.n+=HEROES[G.hero].plus?.[own]||0}s.cd*=G.cdr;s.area*=G.area;if(w.id!=='hand')s.n+=G.twin;
+  const plain=s.dmg||1;s.dmg*=G.might*(1+.15*(w.plus||0))*(1+.05*rankOf(w.id));{const own=HEROES[G.hero].wep;if(w.id===own||d.from?.includes(own))s.n+=HEROES[G.hero].plus?.[own]||0}s.area*=G.area;
   const a=w.mods||{},b=G.boon[w.id]||{},m=k=>(a[k]||0)+(b[k]||0);
-  s.dmg*=1+m('damage')+(d.el==='steel'?0:G.element)+m('element');s.cd*=1-Math.min(.55,m('speed')+m('cooldown'));s.n+=m('count');s.pierce+=m('pierce')+G.nails;s.area*=1+m('blast');s.crit=Math.min(.75,d.crit+G.crit+m('crit'));s.cm=d.cm+G.cruel+m('critDamage');s.leech=G.leech+m('leech');s.chain=Math.min(.4,G.leap+m('chain'));
+  s.dmg*=1+m('damage')+(d.el==='steel'?0:G.element)+m('element');s.cd/=hurried(G.rush+.03*(w.plus||0)+m('speed')+m('cooldown'));if(TWINS.includes(w.id))s.n+=G.twin+Math.min(TWIN_MOST,m('count'));s.pierce+=m('pierce')+G.nails;s.area*=1+m('blast');s.crit=Math.min(.75,d.crit+G.crit+m('crit'));s.cm=d.cm+G.cruel+m('critDamage');s.leech=G.leech+m('leech');s.chain=Math.min(.4,G.leap+m('chain'));
   if(s.cd<.05)s.cd=.05; // no tool ever fires faster than twenty times a second
-  if(w.id==='ring')s.spd/=s.cd;if(w.id==='glow'&&G.oil>0){s.area*=1.35;s.dmg*=1.4}if(w.id==='ring'&&G.hatch>0)s.n+=2;return s}
+  if(w.id==='ring')s.spd/=s.cd;if(w.id==='glow'&&G.oil>0){s.area*=1.35;s.dmg*=1.4}s.area=broad(s.area);if(w.id==='ring'&&G.hatch>0)s.n+=2;s.blow=(d.from?BLOW_JOINED:w.evo?BLOW_EVO:BLOW[w.lv-1]||BLOW[5])*s.dmg/plain;return s}
 

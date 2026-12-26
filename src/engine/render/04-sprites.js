@@ -1,44 +1,12 @@
 /* ---------- drawing the cast ---------- */
 const P2=(c,d,f,l,w=2)=>shapeP(c,d,f||0,l||0,w),El=(c,x,y,a,b,f,l,w=2,r=0)=>shapeE(c,x,y,a,b,f||0,l||0,w,r);
-const eyes=(c,x,y,d,r,col='#fff')=>{for(const s of[-1,1]){El(c,x+s*d,y,r,r*1.15,col);El(c,x+s*d+r*.3,y+r*.2,r*.45,r*.55,INK)}};
-const ART={
-  moth(c,f,a='#d9c4f2',b='#9c7cc9',e='#ff8f86'){
-    for(const s of[-1,1]){c.save();c.scale(s*(1-.45*f),1);P2(c,'M2 2Q12 14 15 9Q17 3 3 0Z',b,INK);P2(c,'M2 0Q8 -17 18 -13Q22 -4 13 3Q7 5 2 2Z',a,INK);El(c,13,-6,3.2,3.2,e,INK,1.2);c.restore()}
-    P2(c,'M-1 -9Q-4 -16 -8 -16M1 -9Q4 -16 8 -16',0,a,1.6);El(c,0,0,4,9,'#6a4d8c',INK);eyes(c,0,-6,2.4,2.2)},
-  mud(c,f){const h=4*f;P2(c,`M-17 14Q-19 ${-2+h} -8 ${-12+h}Q0 ${-17+h} 9 ${-11+h}Q19 ${-2+h} 17 14Q9 11 4 15Q-3 10 -8 15Q-13 11 -17 14Z`,'#c79374',INK);
-    P2(c,`M-15 11Q-16 ${-2+h} -7 ${-10+h}Q-10 2 -8 12Z`,'#94614f');El(c,6,-7+h,4,2,'#e8c0a0',0,0,.4);eyes(c,2,-1+h,5.5,3.6);P2(c,`M-2 ${7+h}Q3 ${4+h} 8 ${7+h}`,0,INK,2)},
-  bat(c,f){f=Math.round(f*2)/2;for(const s of[-1,1]){c.save();c.scale(s,1);P2(c,['M3 0Q9 -14 21 -13Q17 -6 21 -1Q13 -2 11 4Q7 2 3 5Z','M3 -1Q12 -7 23 -4Q18 0 21 5Q13 1 10 5Q6 3 3 5Z','M3 0Q10 12 20 10Q15 4 19 -1Q11 -5 3 -3Z'][f*2],'#a86fc4',INK);c.restore()}
-    P2(c,'M-7 -6L-6 -14L-1 -8L1 -8L6 -14L7 -6Q8 7 0 8Q-8 7 -7 -6Z','#7f4b9e',INK);eyes(c,0,-2,3,2.3,'#ffdf94');P2(c,'M-2 4L-1 7L0 4L1 7L2 4','#fff')},
-  hollow(c,f){const k=4*f-2;P2(c,`M-12 15Q-15 -6 -8 -14Q0 -22 8 -14Q15 -6 12 15L${7+k} 10L${3+k} 17L${-2+k} 11L${-7+k} 17Z`,'#e6ecdf',INK);
-    P2(c,'M-11 12Q-13 -6 -6 -13Q-9 0 -7 13Z','#a9bdb8');El(c,-3,-6,3,4.5,INK);El(c,5,-6,3,4.5,INK);El(c,1,4,3,2.5+1.5*f,INK)},
-  beetle(c,f){const k=4*f-2;P2(c,`M-14 6L-21 ${10+k}M-15 0L-23 ${-k}M14 6L21 ${10-k}M15 0L23 ${k}`,0,INK,3.5);
-    P2(c,'M-5 -14Q-12 -20 -6 -25Q-6 -19 0 -18Q6 -19 6 -25Q12 -20 5 -14Z','#f2dcb0',INK);El(c,0,-11,9,7,'#2f6a6c',INK);
-    El(c,0,3,16,15,'#48b0a4',INK,2.5);P2(c,'M-14 8Q-14 -9 -2 -12Q-10 2 -4 17Q-12 15 -14 8Z','#2d7f7d');P2(c,'M0 -12V18',0,INK,2);El(c,8,-3,3,5,'#a2ecd9',0,0,-.4);eyes(c,0,-13,4,2.4)},
-  toad(c,f,a='#ef9a4d',b='#b55f35'){const h=3*f;El(c,-13,12,6,5,b,INK);El(c,13,12,6,5,b,INK);
-    P2(c,`M-18 8Q-19 ${-8+h} 0 ${-10+h}Q19 ${-8+h} 18 8Q12 17 0 17Q-12 17 -18 8Z`,a,INK,2.5);El(c,0,10,11,5+h/2,'#ffdcae');
-    for(const s of[-1,1]){El(c,s*9,-10+h,6,6,a,INK);El(c,s*9,-10+h,3.6,3.8,'#fff');El(c,s*9,-10+h,2.6,1.4,INK)}
-    P2(c,`M-13 ${1+h}Q0 ${8+h} 13 ${1+h}`,0,INK,2.2);El(c,-6,-4+h,1.8,1.4,b);El(c,3,-5+h,2.2,1.6,b)},
-  rat(c,f){const k=4*f-2;P2(c,`M-11 6Q-19 ${9+k} -23 ${-3-k}`,0,INK,5);P2(c,`M-11 6Q-19 ${9+k} -23 ${-3-k}`,0,'#e0a09a',2.2);for(const x of[-7,6])El(c,x+k*(x<0?1:-1),12,3.6,2.4,'#e0a09a',INK,1.4);
-    P2(c,'M-14 8Q-14 -7 0 -8Q8 -9 14 -2L22 5Q18 12 8 12H-10Q-14 12 -14 8Z','#a58a9a',INK);P2(c,'M-12 9Q-12 -4 -3 -6Q-8 3 -5 11Z','#755e70');El(c,4,-9,5,5,'#e0a09a',INK,1.8);El(c,12,0,2.4,2.8,'#fff');El(c,12.6,.4,1.2,1.5,INK);El(c,21,5,2,1.8,'#ff8f86')},
-  stump(c,f){const h=3*f;P2(c,`M-11 -1L-21 ${-9+h*2}M11 -1L21 ${-3-h*2}`,0,INK,5.5);P2(c,`M-11 -1L-21 ${-9+h*2}M11 -1L21 ${-3-h*2}`,0,'#8a5b3c',2.6);P2(c,`M-17 15Q-14 6 -12 0V-11H12V0Q14 6 18 15Q9 ${11+h/2} 3 16Q-3 ${11+h/2} -7 16Q-11 12 -17 15Z`,'#8a5b3c',INK,2.5);P2(c,'M-13 13Q-9 6 -9 -9H-4Q-5 6 -7 13Z','#5f3c2a');
-    El(c,0,-11,12.5,4.8,'#e0ba84',INK,2.2);El(c,0,-11,6.5,2.2,0,'#a87848',1.5);P2(c,'M5 -13Q6 -23 15 -23Q15 -14 5 -13Z','#8fc46a',INK,1.6);eyes(c,2,0,5,3.4);P2(c,'M-2 8Q3 5 8 8',0,INK,2)},
-  hound(c,f){const k=5*f-2.5;P2(c,'M-13 -2Q-23 -6 -22 -15Q-15 -13 -9 -6Z','#e8f6fd',INK);for(const[x,q]of[[-9,k],[-4,-k],[6,-k],[11,k]]){P2(c,`M${x} 6L${x+q*.8} 15`,0,INK,6);P2(c,`M${x} 6L${x+q*.8} 15`,0,'#7fb0d0',3)}
-    P2(c,'M-14 4Q-15 -7 -4 -8L8 -9Q14 -6 13 5Q4 10 -8 9Q-13 9 -14 4Z','#a9d4ea',INK);P2(c,'M-12 5Q-13 -4 -5 -6Q-9 2 -5 8Q-11 8 -12 5Z','#6f9fc0');P2(c,'M5 -10L6 -20L11 -14L15 -19L16 -10L23 -4Q20 3 12 2Q5 0 5 -10Z','#c4e6f5',INK);P2(c,'M2 -9L-1 -14L4 -12L4 -17L8 -11',0,'#ffffff',2);El(c,14,-8,1.9,2.2,'#ff8a3d');El(c,22,-4,1.9,1.6,INK)},
-  candle(c,f){const h=2*f;P2(c,`M-6 12L${-8+h*2} 17M6 12L${8-h*2} 17`,0,INK,4);P2(c,'M-9 14V-5Q-5 -9 0 -8Q6 -9 9 -4V14Q0 18 -9 14Z','#efe3c8',INK,2.4);P2(c,'M-9 -3Q-7 5 -5 -2Q-3 9 0 -1Q3 4 5 -3Q7 3 9 -3Q5 -9 0 -8Q-5 -9 -9 -3Z','#fffaf0');P2(c,'M-7 12V2L-4 6V14Z','#c9b795');El(c,-2.5,5,2,2.8,INK);El(c,4.5,5,2,2.8,INK);
-    P2(c,`M0 ${-26-h}Q8 -17 5 -11Q0 -6 -5 -11Q-7 -17 0 ${-26-h}Z`,'#4f8cff',INK,2);P2(c,`M0 ${-19-h}Q4 -14 2 -10H-2Q-4 -14 0 ${-19-h}Z`,'#e0f4ff')},
-  queen(c,f){ART.moth(c,f,'#ffe3ee','#e06b8b','#ffdf94');P2(c,'M-4 -10L-5 -16L-2 -13L0 -17L2 -13L5 -16L4 -10Z','#ffdf94',INK,1)},
-  king(c,f){ART.toad(c,f,'#8fc46a','#4f8548');P2(c,'M-6 -10L-8 -20L-3 -15L0 -22L3 -15L8 -20L6 -10Z','#ffdf94',INK,1.5);El(c,0,-13,1.6,1.6,'#ff6258')},
-  snuffer(c,f){const k=3*f-1.5;P2(c,`M-11 19Q-13 0 -7 -6H7Q13 0 11 19L${6+k} 15L${k} 20L${-6+k} 15Z`,'#3a2947','#f2dcf0',1.2);
-    P2(c,`M-9 0Q-19 ${2+k} -18 ${10+k}M9 0Q19 ${2-k} 18 ${10-k}`,0,'#3a2947',4);El(c,-18,11+k,3,3.5,'#f1e6d6',INK,1);El(c,18,11-k,3,3.5,'#f1e6d6',INK,1);
-    El(c,0,-5,6,5,'#120b16');El(c,-2.4,-4,1.4,1.4,'#ff6258');El(c,2.4,-4,1.4,1.4,'#ff6258');
-    P2(c,'M-10 -7Q-4 -12 -1 -22H1Q4 -12 10 -7Q0 -4 -10 -7Z','#c9a45c',INK,1.4);P2(c,'M-8 -8Q-3 -12 -1 -21Q-2 -12 -3 -7Z','#8b6a38')}
-};
+const ART={}; // filled by the files that draw the creatures, 04a to 04d
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function sprite(fn,k=1,poses=[0,.25,.5,.75,1]){ // frames, white copies for hits, and four steps of crumbling away
-  const p=2*Math.ceil(15*k),o={s:p*2,n:[],f:[],d:[]};
+function sprite(fn,k=1,poses=[0,.25,.5,.75,1],half=15,rest=0){ // frames, white copies for hits, and four steps of crumbling away. `half` is from the middle to the edge, `rest` the frame of standing still
+  const p=2*Math.ceil(half*k),o={s:p*2,n:[],f:[],d:[]};
   // each is drawn when it is first wanted, because all of them together would hold up the start
-  poses.forEach((f,i)=>{later(o.n,i,()=>pix(p,p,.5*k,p/2,p/2,c=>fn(c,f)));later(o.f,i,()=>flat(o.n[i],'#fff'))});
-  for(let i=0;i<4;i++)later(o.d,i,()=>{const a=canvas(p),c=a.getContext('2d');c.drawImage(o.n[0],0,0);for(let y=0;y<p;y++)for(let x=0;x<p;x++)if((BAYER[(y&3)*4+(x&3)]+1)/17<(i+1)/4.6+(.5-y/p)*.5)c.clearRect(x,y,1,1);return a});
+  poses.forEach((f,i)=>{later(o.n,i,()=>pix(p,p,.5*k,p/2,p/2,c=>f.act===undefined?fn(c,f):posed(f,()=>fn(c,f.w))));later(o.f,i,()=>flat(o.n[i],'#fff'))});
+  for(let i=0;i<4;i++)later(o.d,i,()=>{const a=canvas(p),c=a.getContext('2d');c.drawImage(o.n[rest],0,0);for(let y=0;y<p;y++)for(let x=0;x<p;x++)if((BAYER[(y&3)*4+(x&3)]+1)/17<(i+1)/4.6+(.5-y/p)*.5)c.clearRect(x,y,1,1);return a});
   return o}
 // Lights fall off in flat steps, like the rest of the art.
 function glow(col,top,steps){const n=128,a=canvas(n),c=a.getContext('2d');for(let i=1;i<=steps;i++){const r=n/2*(1-(i-1)/steps);c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.beginPath();for(let y=-r;y<r;y++){const h=Math.round(Math.sqrt(r*r-(y+.5)**2));c.rect(n/2-h,n/2+Math.round(y),h*2,1)}c.fill();c.globalCompositeOperation='source-over';c.globalAlpha=top*i/steps;c.fillStyle=col;c.fill()}return a}
@@ -98,7 +66,9 @@ const ICON={
   light:c=>{P2(c,'M10 9Q16 -1 22 9',0,INK,5);P2(c,'M10 9Q16 -1 22 9',0,'#d99a45',2.4);P2(c,'M7 8H25V13H7Z','#d99a45',INK);P2(c,'M8 13H24V25H8Z','#fff2b8',INK);P2(c,'M16 24Q9 19 11 15.500Q14 13 16 16.500Q18 13 21 15.500Q23 19 16 24Z','#ff5248');P2(c,'M6 25H26V30H6Z','#d99a45',INK)},
   star:c=>{P2(c,'M16 1L20 11L31 12L22 19L25 30L16 23L7 30L10 19L1 12L12 11Z','#ffcf5c',INK);P2(c,'M16 7L18.500 14L16 20L13 14Z','#fff')},
   bomb:c=>{El(c,15,19,10,10,'#4b3b63',INK);P2(c,'M20 10Q23 4 27 7',0,'#f6eeda',2);El(c,27,7,3,3,'#ffdf94');El(c,11,15,2.5,2,'#a898c8')},
-  chest:c=>{P2(c,'M3 14Q3 6 11 6H21Q29 6 29 14V27H3Z','#a8623d',INK);P2(c,'M3 14H29V18H3Z','#ffcf5c',INK,1.5);P2(c,'M13 13H19V21H13Z','#ffdf94',INK,1.5)}
+  chest:c=>{P2(c,'M3 14Q3 6 11 6H21Q29 6 29 14V27H3Z','#a8623d',INK);P2(c,'M3 14H29V18H3Z','#ffcf5c',INK,1.5);P2(c,'M13 13H19V21H13Z','#ffdf94',INK,1.5)},
+  book:c=>{P2(c,'M5 5Q5 2 9 2H27V26H9Q5 26 5 29Z','#3f7f86',INK);P2(c,'M5 28Q5 25 9 25H27V30H8Q5 30 5 28Z','#f6eeda',INK,1.5);P2(c,'M9 3V24',0,'#2c5a66',2);P2(c,'M18 7L22 13L18 19L14 13Z','#ffdf94',INK,1.2);P2(c,'M27 11H30V16H27Z','#e0b04a',INK,1.2)},
+  cup:c=>{P2(c,'M8 6H3Q3 15 10 16M24 6H29Q29 15 22 16',0,INK,5);P2(c,'M8 6H3Q3 15 10 16M24 6H29Q29 15 22 16',0,'#e0a03c',2.2);P2(c,'M7 3H25Q25 19 16 20Q7 19 7 3Z','#ffcf5c',INK);P2(c,'M11 5Q11 14 14 17',0,'#fff6d0',2.4);P2(c,'M14 20H18V25H14Z','#e0a03c',INK,1.5);P2(c,'M9 25H23V30H9Z','#8a5b45',INK)}
 };
 const EVOLVED={ember:{'#ff7a4d':'#4fb8ff','#ffdf94':'#ffffff'},pole:{'#ffdf94':'#ff8a3d','#b98a5c':'#ffdf94'},ring:{'#5fd4c4':'#8a6fe0','#ffdf94':'#cdbbff'},glow:{'#ffdf94':'#e8eeff','#ffdf9455':'#b8c8ff66','#ffdf9499':'#d8e0ffaa','#8a5b45':'#6f7cc4'},flask:{'#ff7a4d':'#5fc84a','#7fb9b4':'#d8f0a0'},storm:{'#3f7488':'#c9742a','#b98a5c':'#ffdf94'},moon:{'#e6ecdf':'#ffa04d'},broth:{'#a4e05c':'#e07ad0','#d8ff9a':'#ffd0f4','#5c6672':'#3a2947','#8f9aa6':'#5c4a72'},hand:{'#fff8e0':'#2c2a5a','#ffb02e':'#ffb0e0','#d9a23f':'#b9a0f0'},spark:{'#8a5b3c':'#3a2947','#b9c4cc':'#ff6a6a','#ffdf94':'#ffffff'},thorn:{'#a8dcff':'#7fffe0'},scythe:{'#d8e0e4':'#ff5c6a','#8a5b45':'#2c1d42','#e04a5c':'#ffffff'},snuff:{'#b9a0f0':'#fff2b8','#5c4a8a':'#ffb45c','#c9a45c':'#e6ecdf'},
   rocket:{'#ff5c4d':'#4f8cff','#ffdf94':'#ffffff','#ffb45c':'#8fe8f4'},pipe:{'#8a5b45':'#3a2947','#c7855f':'#6a4d8c','#ff7a4d':'#b06cff','#ffdf94':'#ffe0ff'},coil:{'#e08a4a':'#7fffd0','#5c6672':'#2c4a5a','#9fe8ff':'#fff2b8'},kite:{'#58b7d8':'#ffcf5c','#3f86b0':'#e0801f','#fff2b8':'#ffffff','#ff7a4d':'#9fe8ff'},vane:{'#e0b04a':'#8fa8ff','#ff6258':'#ffdf94'},globe:{'#7fb8d8':'#6a5cb0','#8a5b45':'#dfe8ea','#7a5a4a':'#3a2947'},icicle:{'#a8dcff':'#5fe0c8','#dff4ff':'#d8fff2'},puck:{'#b9c4cc':'#dff4fb','#7f8c98':'#8fb0e0','#ff6258':'#ffcf5c','#58b7d8':'#4f6ac0'},wasp:{'#c9a06a':'#ffcf5c','#8a5b3c':'#b8601f','#ffcf3c':'#ff8a3d'},spore:{'#e8dcc0':'#e08ad8','#d8c49a':'#b06cd0','#f6eeda':'#ffd0f4','#a8834f':'#ffffff'},ivy:{'#5fae5a':'#2f8f7a','#c8f0a0':'#ffdf94','#8a7a4a':'#5a3a2a'},adder:{'#8fae4a':'#e0a63c','#4a5c26':'#a8303d','#ffdf94':'#ffffff'},wish:{'#ffe8a0':'#a8d0ff','#ffdf94':'#dfe8ff'},post:{'#5a4e6c':'#c9a45c','#ffdf94':'#bfe8ff'},beacon:{'#5c6672':'#a8303d','#c9a45c':'#ffdf94','#ffe27a88':'#ffffff99','#fff2b8aa':'#ffffffcc'},rook:{'#4a3f6a':'#241a38','#7a6cb0':'#a8303d','#ffdf94':'#ff6258'},grave:{'#a9bda0':'#c8b0f0','#6a4d3c':'#3a2a52','#9a7452':'#8a6fe0'},bell:{'#e0b04a':'#7fd0c0','#c98a2c':'#3f8f88','#fff2b8':'#ffffff','#8a5b3c':'#ffdf94'},saw:{'#c4ced6':'#ff6a6a','#8f9aa6':'#3a2947'},anchor:{'#8fa8b8':'#ffb45c'}};

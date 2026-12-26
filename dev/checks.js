@@ -14,7 +14,7 @@ window.checks=()=>{save.map='marsh';const out=[],ok=(n,p,d='')=>out.push([p?'ok'
   fresh('posy');G.hp=10;G.regen=0;take({k:'light',x:0,y:0});ok('Posy heals half again',Math.abs(G.hp-40)<.5,G.hp);
   // --- heroes
   for(const k in HEROES){fresh(k);newRun(k);const h=HEROES[k];ok('hero '+k,G.weps[0].id===h.wep&&G.max===100+h.hp+(save.up.hp||0)*10&&!!FACE[k]&&!!WON[k]&&PAGES.some(p=>p.id===k),G.weps.map(w=>w.id)+' hp'+G.max)}
-  newRun('hollis');ok('Hollis has a third firefly',wstat({id:'ring',lv:1}).n===3);newRun('alder');ok('Alder: two tools, one spare life',G.weps.length===2&&G.lives===1+(save.up.life||0));newRun('ines');ok('Ines reaches 15% further',Math.abs(G.area-1.15)<1e-9);newRun('tock');ok('Tock is 14% faster',Math.abs(G.cdr-.86)<1e-9);
+  newRun('hollis');ok('Hollis has a third firefly',wstat({id:'ring',lv:1}).n===3);newRun('alder');ok('Alder: two tools, one spare life',G.weps.length===2&&G.lives===1+(save.up.life||0));newRun('ines');ok('Ines reaches 15% further',Math.abs(G.area-1.15)<1e-9);newRun('tock');ok('Tock is 14% faster',Math.abs(G.rush-.14)<1e-9);
   fresh('fenn');let dodge=0;for(let i=0;i<8000;i++){G.inv=0;const h=G.hp=90;strike(5);dodge+=G.hp===h;G.fx=[];G.bits=[]}ok('Fenn slips past one in eight',dodge>850&&dodge<1150,(dodge/80).toFixed(1)+'%');
   // --- tool powers
   fresh('wren',[{id:'ember',lv:3,cd:0,shot:2}]);dummy(200,0);run(1);ok('ember 3: great ember',G.shots.some(s=>s.r>12));

@@ -36,26 +36,26 @@ function recombine(quiet){const on=activeCombos(kitOf(G.hero,G.weps,G.pas)),befo
   G.boon=comboMods(on);for(const w of G.weps){const f=WEAPONS[w.id].from;if(!f)continue;const o={...G.boon[w.id]},[a,b]=f.map(id=>G.boon[id]||{});for(const k of MOD_IDS){const v=Math.max(a[k]||0,b[k]||0);if(v)o[k]=(o[k]||0)+v}G.boon[w.id]=o}
   const big=fresh.filter(c=>c.tier!=='fitting');if(!big.length)return;const c=big[0],w=own(c.effect.to.find(id=>held(id))||c.effect.to[0]);
   if(big.length>1)badge(w,`${big.length} new combinations`,'Now working',0,big.slice(0,3).map(c=>c.name).join(', '));else badge(w,c.name,{bond:'New bond',triad:'New triad',legend:'Legendary pair',ultimate:'Ultimate form',arcane:'Arcane trio',gift:'New gift',kin:'Kindred tools',pocket:'Shared pocket',colours:'New colours',crown:'Crowned tool',secret:'A secret of '+HEROES[G.hero].name}[c.tier],0,c.text)}
-function comboHit(e,w,S){const l=G.procs[w];if(l)for(const c of l)if(!(G.tc[c.id]>G.t)&&G.sparked<8){const q=c.effect;G.tc[c.id]=G.t+q.gap*rnd(1.25,.85);G.sparked++;const x=e.x,y=e.y,dmg=(12+S.dmg*.5)*q.power*hpK();after(.01,()=>react(q.react,x,y,dmg,'x:'+c.id,q.n))}
-  const g=G.gifts[w];if(g&&Math.random()<.14)afflict(e,STATUS[pick(g).effect.el],S.dmg,'x:'+g[0].id)}
+function comboHit(e,w,S){const l=G.procs[w];if(l)for(const c of l)if(!(G.tc[c.id]>G.t)&&G.sparked<8){const q=c.effect;G.tc[c.id]=G.t+q.gap*rnd(1.25,.85);G.sparked++;const x=e.x,y=e.y,dmg=(12+S.blow*.5)*q.power*hpK();after(.01,()=>react(q.react,x,y,dmg,'x:'+c.id,q.n))}
+  const g=G.gifts[w];if(g&&Math.random()<.14)afflict(e,STATUS[pick(g).effect.el],S.blow,'x:'+g[0].id)}
 const hpK=()=>1+G.t/420; // combinations keep some pace with the night
 function chantStep(){G.sparked=0;for(const c of G.chants){G.tc[c.id]??=G.t+rnd(c.effect.gap,2);if(G.tc[c.id]>G.t||!G.foes.length)continue;const q=c.effect,S=st(q.to.find(held));G.tc[c.id]=G.t+q.gap;const l=closest(12);if(!l.length)continue;
-  for(let i=0;i<Math.min(q.n,l.length);i++){const e=pick(l);after(.05+i*.12,()=>react(q.react,e.x,e.y,(14+S.dmg*.7)*q.power*hpK(),'x:'+c.id,1))}}}
+  for(let i=0;i<Math.min(q.n,l.length);i++){const e=pick(l);after(.05+i*.12,()=>react(q.react,e.x,e.y,(14+S.blow*.7)*q.power*hpK(),'x:'+c.id,1))}}}
 // The thickest crowd in sight.
 function crowd(R=70,reach=1e9){let b=null,m=-1;for(let i=0,l=G.foes;i<12&&l.length;i++){const e=pick(l);if(e.dead||!seen(e)||Math.hypot(e.x-G.x,e.y-G.y)>reach)continue;let n=e.boss?6:e.elite?3:0;near(e.x,e.y,R,()=>{n++});if(n>m){m=n;b=e}}return b}
 
 Object.assign(FIRE,{
-  broth(w,s){let ok=false;for(let i=0;i<s.n;i++){const e=crowd(60,420);if(!e)break;ok=true;G.shots.push({k:'ladle',x:G.x,y:G.y,x0:G.x,y0:G.y,x1:e.x+rnd(16,-16),y1:e.y+rnd(12,-12),t:.6,s,w,src:w.id,evo:w.evo,lv:w.lv,c:tier(w)})}if(!ok)return false;sfx('toss');act('attack',Math.atan2(G.shots.at(-1).y1-G.y,G.shots.at(-1).x1-G.x))},
+  broth(w,s){let ok=false;for(let i=0;i<s.n;i++){const e=crowd(60,420);if(!e)break;ok=true;G.shots.push({k:'ladle',x:G.x,y:G.y,x0:G.x,y0:G.y,x1:e.x+rnd(16,-16),y1:e.y+rnd(12,-12),t:.6,s,w,src:w.id,evo:w.evo,lv:w.lv,c:tier(w)})}if(!ok)return false;sfx('pour',.1);act('attack',Math.atan2(G.shots.at(-1).y1-G.y,G.shots.at(-1).x1-G.x))},
   hand(w,s){w.h=(w.h||0)+1;const c=tier(w),L=230*s.area,[A]=HUE.hand[c],turn=w.h%12===0,go=(a,k=1)=>{ray(G.x,G.y,a,L,10*k,A,.2);along(G.x,G.y,a,L,12,(e,q,z)=>{hurt(e,s.dmg*k,'hand',q,z,40);if(w.lv>4)e.slow=Math.max(e.slow,.5)})};
     for(let i=0;i<s.n;i++)go(-Math.PI/2+(w.h/12+i/s.n)*TAU);if(w.h%3===0)sfx('tick',.05);
     if(turn){if(w.evo){for(let i=0;i<12;i++)go(i/12*TAU,1.4);sfx('bell',.3)}else if(w.lv>2){G.fx.push({k:'ring',x:G.x,y:G.y,r:150*s.area,t:.4,m:.4,col:A});near(G.x,G.y,150*s.area,(e,dx,dy)=>hurt(e,s.dmg*1.4,'hand',dx,dy,90));sfx('bell',.3)}}
-    return s.cd/s.spd},
+    return s.cd/12/s.spd}, // twelve strokes to a turn
   spark(w,s){const t=aimed(1)[0];if(!t||Math.hypot(t.x-G.x,t.y-G.y)>430)return false;w.mag=(w.mag||0)+1;const last=w.mag%6===0,a=Math.atan2(t.y-G.y,t.x-G.x),c=tier(w);act('attack',a);sfx('shot',.05);G.fx.push({k:'flare',t:.08,m:.08});
-    for(let i=0;i<s.n;i++){const b=a+(i-(s.n-1)/2)*.11+rnd(.04,-.04);G.shots.push({k:'pellet',x:G.x+Math.cos(a)*14,y:G.y-4+Math.sin(a)*14,vx:Math.cos(b)*s.spd,vy:Math.sin(b)*s.spd,r:6*s.area,dmg:s.dmg,p:s.pierce,t:.55,hit:new Set(),src:'spark',c,sure:last&&w.lv>2,evo:w.evo})}
-    if(last){after(.1,()=>sfx('reload',.1));return s.cd*7.5}},
-  thorn(w,s){const l=aimed(Math.max(1,s.n));if(!l.length)return false;sfx('ice',.1);const a0=Math.atan2(l[0].y-G.y,l[0].x-G.x),R=20*s.area,row=(x,y,a,n)=>{for(let i=0;i<n;i++)after(i*.045,()=>{const q=46*(i+1),px=x+Math.cos(a)*q,py=y+Math.sin(a)*q,big=w.lv>2&&i===n-1,r=big?R*1.8:R;G.fx.push({k:'spike',x:px+rnd(5,-5),y:py+rnd(5,-5),r,c:tier(w),t:.4,m:.4});near(px,py,r,(e,dx,dy)=>{hurt(e,s.dmg*(big?1.6:1),'thorn',dx,dy,70);if(big)chill(e,1);else e.slow=Math.max(e.slow,.5)})})};
+    for(let i=0;i<s.n;i++){const b=a+(i-(s.n-1)/2)*.11+rnd(.04,-.04);G.shots.push({k:'pellet',x:G.x+Math.cos(a)*14,y:G.y-4+Math.sin(a)*14,vx:Math.cos(b)*s.spd,vy:Math.sin(b)*s.spd,r:6*bulk(s),dmg:s.dmg,p:s.pierce,t:.55,hit:new Set(),src:'spark',c,sure:last&&w.lv>2,evo:w.evo})}
+    if(last)after(.1,()=>sfx('reload',.1));return s.cd*(last?.65:.07)}, // six quick shots and the reload are one round
+  thorn(w,s){const l=aimed(Math.max(1,s.n));if(!l.length)return false;sfx('thorn',.1);const a0=Math.atan2(l[0].y-G.y,l[0].x-G.x),R=20*s.area,row=(x,y,a,n)=>{for(let i=0;i<n;i++)after(i*.045,()=>{const q=46*(i+1),px=x+Math.cos(a)*q,py=y+Math.sin(a)*q,big=w.lv>2&&i===n-1,r=big?R*1.8:R;G.fx.push({k:'spike',x:px+rnd(5,-5),y:py+rnd(5,-5),r,c:tier(w),t:.4,m:.4});near(px,py,r,(e,dx,dy)=>{hurt(e,s.dmg*(big?1.6:1),'thorn',dx,dy,70);if(big)chill(e,1);else e.slow=Math.max(e.slow,.5)})})};
     act('cast',a0);const rows=s.n+(w.evo?2:0);for(let i=0;i<rows;i++){const e=l[i%l.length],a=w.evo?a0+i/rows*TAU:Math.atan2(e.y-G.y,e.x-G.x)+(i>=l.length?.35*i:0);row(G.x,G.y+8,a,6);if(w.evo)after(.16,()=>{for(const o of[-.7,.7])row(G.x+Math.cos(a)*120,G.y+8+Math.sin(a)*120,a+o,3)})}},
-  scythe(w,s){sfx('swing',.05);act('attack',FACING[G.dir]);const a=FACING[G.dir];for(let i=0;i<s.n;i++)G.shots.push({k:'scythe',x:G.x,y:G.y,a:a+i/s.n*TAU,q:26,reach:290*s.area,r:22*s.area,dmg:s.dmg,p:1e9,t:2.6/s.spd,sp:s.spd,hc:.4,hit:new Set(),src:'scythe',c:tier(w)})},
+  scythe(w,s){sfx('scythe',.05);act('attack',FACING[G.dir]);const a=FACING[G.dir];for(let i=0;i<s.n;i++)G.shots.push({k:'scythe',x:G.x,y:G.y,a:a+i/s.n*TAU,q:26,reach:290*s.area,r:22*bulk(s),dmg:s.dmg,p:1e9,t:2.6/s.spd,sp:s.spd,hc:.4,hit:new Set(),src:'scythe',c:tier(w)})},
   snuff(w,s){let ok=false;for(let i=0;i<s.n;i++){const e=crowd(90,460);if(!e)break;ok=true;const z=well(e.x,e.y,80*s.area,s.dmg,s.dur,'snuff',{lv:w.lv,evo:w.evo,c:tier(w)});if(i===0)act('cast',Math.atan2(z.y-G.y,z.x-G.x))}if(!ok)return false;sfx('snuff',.2)}
 });
 const WHEN={scythe:e=>!e.boss&&!e.elite&&e.hp<e.max*(G.weps.find(w=>w.id==='scythe')?.evo?.33:.166)}; // who can be cut down at once

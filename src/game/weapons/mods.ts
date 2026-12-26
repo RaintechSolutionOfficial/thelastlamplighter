@@ -13,7 +13,7 @@ export const MODS: Readonly<Record<ModId, ModInfo>> = {
   count: { name: 'Twinned', step: 1, whole: true, text: v => `+${v} thrown or called each time`, icon: 'twin' },
   pierce: { name: 'Nailed', step: 1, whole: true, text: v => `passes through ${v} more`, icon: 'nail' },
   blast: { name: 'Swollen', step: .08, text: v => `+${pc(v)} reach and blast size`, icon: 'lens' },
-  cooldown: { name: 'Eager', step: .06, text: v => `${pc(v)} less waiting`, icon: 'bellows' },
+  cooldown: { name: 'Eager', step: .06, text: v => `comes round ${pc(v)} more often`, icon: 'bellows' },
   leech: { name: 'Thirsty', step: .01, text: v => `heals you for ${pc(v)} of its damage`, icon: 'leech' },
   chain: { name: 'Leaping', step: .08, text: v => `${pc(v)} chance to leap to another creature`, icon: 'chain' },
 };
@@ -34,9 +34,19 @@ export function modValue(id: ModId, r: Rarity): number {
   const m = MODS[id];
   return m.whole ? Math.max(1, Math.round(rank(r) / 2)) : Math.round(m.step * RARITY[r].power * 200) / 200;
 }
+/** The tools a second flame is for: they throw or call small things one at a time, so one more is one more. With anything larger, that goes round you or lies on the ground, one more would only fill the picture. */
+export const TWINS: readonly ToolId[] = ['ember', 'flask', 'storm', 'moon', 'spark', 'icicle', 'rocket', 'wish', 'rook', 'post', 'festival', 'hail', 'eye'];
+/** The most that can be hammered into one tool. */
+export const TWIN_MOST = 2;
 /** Whether a modification does anything for a weapon. Everything but these goes through, or works on the ground. */
 const PIERCING: readonly ToolId[] = ['ember', 'spark', 'coil', 'icicle', 'wasp', 'post', 'hail', 'hive'];
-export const fits = (w: ToolId, m: ModId): boolean => m === 'pierce' ? PIERCING.includes(w) : m !== 'count' || w !== 'glow';
+export const fits = (w: ToolId, m: ModId): boolean => m === 'pierce' ? PIERCING.includes(w) : m !== 'count' || TWINS.includes(w);
+/** A second flame hammered into a tool that has no use for it any more, from an older night or from one of the two tools that were joined, becomes damage. */
+export function settle(w: ToolId, m: Mods): Mods {
+  if (!m.count) return m;
+  const { count, ...rest } = m, spare = fits(w, 'count') ? Math.max(0, count - TWIN_MOST) : count;
+  return { ...rest, ...(count > spare ? { count: count - spare } : {}), ...(spare ? { damage: Math.round(((m.damage ?? 0) + spare * .15) * 1000) / 1000 } : {}) };
+}
 
 export function addMods(a: Mods, b: Mods): Mods {
   const o: Mods = { ...a };

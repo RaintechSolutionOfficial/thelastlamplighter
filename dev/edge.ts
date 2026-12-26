@@ -24,7 +24,7 @@ async function launch() {
   const dir = await mkdtemp(tmpdir() + '/lamplighter-edge-');
   const proc = Bun.spawn([EXE, '--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--disable-sync', '--allow-browser-signin=false', '--disable-features=msImplicitSignin', '--mute-audio', '--hide-scrollbars', 'about:blank'], { stdout: 'ignore', stderr: 'ignore' });
   process.on('exit', () => proc.kill());
-  let at = ''; for (let i = 0; i < 100 && !at; i++) { await Bun.sleep(100); at = await readFile(dir + '/DevToolsActivePort', 'utf8').catch(() => ''); }
+  let at = ''; for (let i = 0; i < 300 && !at; i++) { await Bun.sleep(100); at = await readFile(dir + '/DevToolsActivePort', 'utf8').catch(() => ''); }
   const port = at.split('\n')[0], list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as { type: string; webSocketDebuggerUrl: string }[];
   return { proc, port, dir, url: list.find(t => t.type === 'page')!.webSocketDebuggerUrl };
 }

@@ -3,7 +3,82 @@
 History of the changes made to the system, newest first. Entries are grouped by date and
 release. See `DEVLOG.md` for the developer-facing notes (files touched, commands, decisions).
 
+## 2026-12-27
+
+### New: the main menu
+- One big button starts the night, or takes up the one you left, and shows who goes where. Below it six tiles with a picture:
+  lamplighters, Motts, weapons, maps, collections and the leaderboard, with a bar for how much you have found.
+- The name is lit like a lantern, the moon, mist and lamplight end in fine dots, and nothing in the picture is stretched.
+- On the title your lamplighter faces the enemy, with the lantern held out and the weapon pointed at him. All twelve do.
+- The arrow keys go to the button above, below or beside. On a phone everything has its place, large letters included.
+
+### New: the way into a night
+- When a night begins, or goes on, the lamplighter runs, the lamp goes out behind them, and the enemy roars. It takes under three
+  seconds; any key or a touch ends it early. With "Less movement" nothing shakes, with "Less flashing" nothing flickers.
+
+### New: every creature drawn again
+- All fifty-two creatures and bosses have new drawings in eighteen poses: eight for walking or flying, four for standing and
+  breathing, two for drawing back, three for striking and one for being hit. Elites and the creatures of the later places too.
+- Skeleton archer, bog mage, wyvern, zombie, goblin and troll look and act like what they are: the archer draws a bow, the
+  mage lifts a staff, the troll carries a club.
+- What creatures shoot has a shape of its own: arrow, hex, star, slime, ice, ember or wisp. All of it has the same pink in it.
+- The health bar of an elite sits above its head instead of across its face.
+
+### Changed: how creatures move
+- Feet keep pace with the ground. Toads and mudlings only travel while they are in the air, wings beat and lift the body, and
+  heavy ones put their feet down with dust. All of it works with "Less movement" on as well.
+- You can see an attack coming: creatures draw back before they lunge, and a troll lifts his club only over a ring on the ground.
+- The goblin stabs and runs off again, the wyvern circles, climbs, dives and climbs away, the archer stands still to shoot,
+  and the mage keeps away from you.
+
+### Changed: slower levels
+- The first eight levels cost what they did. After that the price climbs: a strong night reaches level 60 shortly before the
+  ten minutes are up, an ordinary one is at about 55. It used to be 67, and up to 80 in good nights.
+- In return, the last boss hits less hard: one touch no longer costs a hundred health.
+
+### Changed: the maps
+- "Set out" is in the bottom row, next to "Done", and stays in sight on a phone.
+
+### New: devlogs
+- Six new entries on the site, two of them with pictures of the whole cast and one with the enemy roaring.
+
+### Fixed: the top bar of the site on a phone
+- The links lay on top of each other. They now stand side by side and can be pushed along with a finger.
+
 ## 2026-12-26
+
+### Changed: balanced weapons
+- Every weapon was measured in the game and set again. At level six the strongest used to do sixteen times as much damage
+  as the weakest; now it is less than three times. In the first two minutes all twelve heroes get on about equally well.
+- Weapons act more often and hit less hard each time. The long waits of up to fifteen seconds are gone; the longest is six.
+- Speed is added up from charm, hero, Mott, relic and modifications, and tapers off: at most two and a quarter times as fast.
+- Size tapers off too, so that late in the night nothing covers the whole road.
+- The pause screen and the weapon pages say how long a weapon really waits, to a tenth of a second.
+- Combinations are equally strong whether their weapons hit often or hit hard. The best set of five used to do six times
+  as much with its combinations as the worst; now it is three times.
+
+### Changed: Twin flame is for certain weapons
+- One more each time now goes only to weapons that throw or call small things: Ember, Oil flask, Storm jar,
+  Crescent, Sparklock, Icicle, Festival rocket, Wishing stars, Rooks, Spare lamp post, and the joined Festival night,
+  Hail battery and The eye of the storm.
+- "Twinned" can be hammered in at most twice, and only into those. In a night saved earlier it becomes damage for the others.
+
+### New: effects drawn in pixels
+- Explosions flash, burn, tear open and turn to smoke. Fire, poison and frost on the ground have ragged edges and can be
+  seen through. Beams, lightning and sparks are made of the same pixels as everything else.
+- What a hit looks and sounds like tells its element: flame, spark, ice, splash, star, claw or cut.
+- Embers, stones, saws, scythes, crescents, icicles and ice spikes have drawings of their own instead of enlarged menu pictures,
+  and what slides along the road passes behind and in front of you.
+- Many hits in one moment add up to one number.
+- "Less flashing" leaves out the white moment of an explosion and keeps lightning still.
+
+### New: sounds
+- Thirty-two new weapon sounds, seven hits by element, and quieter crowds so that being hurt can still be heard.
+
+### Changed: the wasp and the fairy are small lights, and Bram walks properly
+- The wasp and the fairy are now small round lights that float, amber and pink, instead of large figures.
+- Bram has a real side view: his face, his boots stepping, the oar over his shoulder and the lantern held out in front.
+- Every hero turns through the front for a moment when they go from east to west, instead of flipping over.
 
 ### Fixed: words that stayed on the screen
 - The name of an ultimate, such as "I told you so", stayed in the middle of the screen for the rest of the night

@@ -6,7 +6,7 @@ import { E, INK, P, TAU, at, limb, type Ctx } from './pixel.ts';
 
 /** West is east, mirrored when it is put on the screen. */
 export type Facing = 's' | 'n' | 'e';
-export type Anim = 'idle' | 'walk' | 'run' | 'attack' | 'cast' | 'hurt' | 'death' | 'victory';
+export type Anim = 'idle' | 'walk' | 'run' | 'attack' | 'cast' | 'hurt' | 'death' | 'victory' | 'dare';
 export const ANIMS: Readonly<Record<Anim, { frames: number; fps: number; loop: boolean }>> = {
   idle: { frames: 24, fps: 8, loop: true },
   walk: { frames: 12, fps: 20, loop: true },
@@ -16,6 +16,7 @@ export const ANIMS: Readonly<Record<Anim, { frames: number; fps: number; loop: b
   hurt: { frames: 2, fps: 9, loop: false },
   death: { frames: 14, fps: 12, loop: false },
   victory: { frames: 12, fps: 16, loop: true },
+  dare: { frames: 24, fps: 8, loop: true },
 };
 
 /** Size of one hero frame, and where the feet are in it. */
@@ -46,6 +47,8 @@ export function poseAt(anim: Anim, frame: number): Pose {
     case 'hurt': p.turn = f ? -.12 : -.24; p.arm = 1.2; p.off = 1.4; p.shut = true; p.a = [2, 0]; p.b = [-3, 0]; p.bob = f ? 0 : 1; p.sway = -2; break;
     case 'death': { const t = f / (n - 1) * 6, k = Math.round(t); p.shut = true; p.turn = between([-.22, .1, .2, .75, 1.45, 1.52, 1.52], t); p.bob = between([0, 3, 5, 3, 0, 0, 0], t); p.sy = between([1, .92, .86, .95, 1, 1, 1], t); p.slide = between([0, 0, 0, -6, -13, -14, -14], t); p.arm = between([1.6, .8, .3, .2, .2, .1, .1], t); p.wep = between([.6, .9, 1.4, 1.2, .2, .1, .1], t); p.off = between([1.5, .7, .4, .6, .3, .2, .2], t); p.lamp = k < 5; p.shout = k === 0; break; }
     case 'victory': p.off = 2.95; p.arm = 2.5 + s * .25; p.wep = -.5 + s * .3; p.bob = -Math.max(0, s) * 4; p.a = [1, Math.max(0, s) * 1.5]; p.b = [-1, Math.max(0, s) * 1.5]; p.sway = 2 + c * 2; p.shout = true; break;
+    // standing up to somebody much bigger: feet apart, the lantern held out and the weapon pointed. Breathes like 'idle'
+    case 'dare': { const w = u * 2 * TAU, late = Math.sin(w - .9); p.bob = .7 - Math.cos(w) * .7; p.turn = .05; p.a = [3.4, 0]; p.b = [-3.2, 0]; p.off = 1.6 + late * .06; p.arm = 1.5 - late * .05; p.wep = .62 + late * .04; p.sway = 1.8 + late * 1.2; p.shut = f === 21 || f === 22; break; }
   }
   return p;
 }
@@ -67,6 +70,9 @@ export interface Look {
   arm: number; cape?: Tone; capeLen?: number;
   behind?: Part; body?: Part; hairBack?: Part; face?: Part; hat?: Part; eyes?: string;
   weapon: (c: Ctx, p: Pose) => void; lantern?: Tone; bend?: number;
+  /** Seen from the side, for a wide body: how narrow it gets, how far the coat hangs, how much longer the steps are, how far out the lantern is held,
+   *  and the weapon carried over the shoulder (its angle, and how far below the middle the hand is). */
+  side?: { tw: number; hem: number; stride: number; reach: number; carry: number; hold: number };
 }
 
 /** Three tones for cloth. */
@@ -93,10 +99,11 @@ export const LOOKS = {
   },
   /* The ferryman: a barrel of a man, oilskin hat, rope, oar. */
   bram: {
-    skin: '#d99a6c', blush: '#b8704c', leg: 5, tw: 9, th: 10.5, hw: 6.8, hh: 6, coat: cloth('#c98f35', '#85571f', '#efc05f'), sleeve: '#4f6b78', legs: '#3f4a5a', boots: '#2f2a35', hem: 2.5, flare: 0, arm: 8,
-    body(c, m) { if (m.d === 'n') { P(c, `M-7 ${m.top + 1}L6 ${m.top + 10}`, 0, '#e8d8b0', 2); return; } P(c, `M${ahead(m, .4)} ${m.top + 1}V${-m.leg}`, 0, '#85571f', 1.1); for (const y of [4, 7.500]) E(c, ahead(m, .4) + 2, m.top + y, .8, .8, BRASSL); P(c, `M-8 ${m.top + 2}Q0 ${m.top + 9} 8 ${m.top + 9}`, 0, INK, 3.4); P(c, `M-8 ${m.top + 2}Q0 ${m.top + 9} 8 ${m.top + 9}`, 0, '#e8d8b0', 1.7); },
-    face(c, m) { if (m.d === 'n') return; const x = ahead(m, .3), y = m.hy; P(c, `M${x - 6.4} ${y}Q${x - 3} ${y + 2.6} ${x} ${y + 1.8}Q${x + 3} ${y + 2.6} ${x + (m.d === 'e' ? 4.6 : 6.4)} ${y}Q${x + 7} ${y + 7} ${x + 1} ${y + 11}Q${x - 7} ${y + 8} ${x - 6.4} ${y}Z`, '#8a4a26', INK, 1.1); P(c, `M${x - 3} ${y + 5}L${x - 1.500} ${y + 8}M${x + 2.4} ${y + 5}L${x + 1.4} ${y + 8}`, 0, '#b8693a', 1); P(c, `M${x - 1.600} ${y + 3.9}H${x + 1.600}`, 0, INK, 1); },
-    hat(c, m) { const { hy, hw, hh } = m, y = hy - hh + 2.6, b = m.d === 'e' ? -3 : 0; P(c, `M${-hw - 3 + b} ${y + 3}Q${-hw} ${y} 0 ${y - .6}Q${hw} ${y} ${hw + 2.4} ${y + 1.6}Q${hw} ${y + 3} 0 ${y + 2.4}Q${-hw} ${y + 4} ${-hw - 3 + b} ${y + 3}Z`, '#efc05f', INK, 1.2); P(c, `M${-hw + .6} ${y + .6}Q${-hw + 1} ${y - 7} 0 ${y - 7.4}Q${hw - 1} ${y - 7} ${hw - .6} ${y + .4}Q0 ${y - 1.6} ${-hw + .6} ${y + .6}Z`, '#c98f35', INK, 1.2); P(c, `M${-hw + 1.6} ${y - 1}Q${-hw + 2} ${y - 6} -1 ${y - 6.4}Q-3 ${y - 4} -3 ${y - 1.200}Z`, '#85571f'); },
+    skin: '#d99a6c', blush: '#b8704c', leg: 5, tw: 9, th: 10.5, hw: 6.8, hh: 6, coat: cloth('#c98f35', '#85571f', '#efc05f'), sleeve: '#4f6b78', legs: '#3f4a5a', boots: '#6b4a36', hem: 2.5, flare: 0, arm: 8,
+    side: { tw: .7, hem: .4, stride: 1.25, reach: 3.4, carry: -.74, hold: 10 },
+    body(c, m) { if (m.d === 'e') { for (const y of [3.6, 6.800]) E(c, 4.6, m.top + y, .8, .8, BRASSL); P(c, `M-4.6 ${m.top + 2}Q-1 ${m.top + 7.500} 5.4 ${m.top + 9}`, 0, INK, 3.2); P(c, `M-4.6 ${m.top + 2}Q-1 ${m.top + 7.500} 5.4 ${m.top + 9}`, 0, '#e8d8b0', 1.6); return; } if (m.d === 'n') { P(c, `M-7 ${m.top + 1}L6 ${m.top + 10}`, 0, '#e8d8b0', 2); return; } P(c, `M${ahead(m, .4)} ${m.top + 1}V${-m.leg}`, 0, '#85571f', 1.1); for (const y of [4, 7.500]) E(c, ahead(m, .4) + 2, m.top + y, .8, .8, BRASSL); P(c, `M-8 ${m.top + 2}Q0 ${m.top + 9} 8 ${m.top + 9}`, 0, INK, 3.4); P(c, `M-8 ${m.top + 2}Q0 ${m.top + 9} 8 ${m.top + 9}`, 0, '#e8d8b0', 1.7); },
+    face(c, m) { if (m.d === 'n') return; if (m.d === 'e') { const y = m.hy; P(c, `M-3.4 ${y - 1.500}Q-1.6 ${y + 1.500} 1.4 ${y + 2.6}Q4.6 ${y + 1.8} 7.2 ${y + 3}Q8.6 ${y + 7} 5.4 ${y + 10.500}Q-1 ${y + 9.500} -3.8 ${y + 3}Z`, '#8a4a26', INK, 1.1); P(c, `M1 ${y + 5}L2.6 ${y + 8}M4.6 ${y + 5}L5 ${y + 8}`, 0, '#b8693a', 1); return; } const x = ahead(m, .3), y = m.hy; P(c, `M${x - 6.4} ${y}Q${x - 3} ${y + 2.6} ${x} ${y + 1.8}Q${x + 3} ${y + 2.6} ${x + 6.4} ${y}Q${x + 7} ${y + 7} ${x + 1} ${y + 11}Q${x - 7} ${y + 8} ${x - 6.4} ${y}Z`, '#8a4a26', INK, 1.1); P(c, `M${x - 3} ${y + 5}L${x - 1.500} ${y + 8}M${x + 2.4} ${y + 5}L${x + 1.4} ${y + 8}`, 0, '#b8693a', 1); P(c, `M${x - 1.600} ${y + 3.9}H${x + 1.600}`, 0, INK, 1); },
+    hat(c, m) { const { hy, hw, hh } = m, y = hy - hh + (m.d === 'e' ? 1 : 2.6), b = m.d === 'e' ? -2 : 0; P(c, `M${-hw - 3 + b} ${y + 3}Q${-hw} ${y} 0 ${y - .6}Q${hw} ${y} ${hw + 2.4} ${y + 1.6}Q${hw} ${y + 3} 0 ${y + 2.4}Q${-hw} ${y + 4} ${-hw - 3 + b} ${y + 3}Z`, '#efc05f', INK, 1.2); P(c, `M${-hw + .6} ${y + .6}Q${-hw + 1} ${y - 7} 0 ${y - 7.4}Q${hw - 1} ${y - 7} ${hw - .6} ${y + .4}Q0 ${y - 1.6} ${-hw + .6} ${y + .6}Z`, '#c98f35', INK, 1.2); P(c, `M${-hw + 1.6} ${y - 1}Q${-hw + 2} ${y - 6} -1 ${y - 6.4}Q-3 ${y - 4} -3 ${y - 1.200}Z`, '#85571f'); },
     weapon(c) { limb(c, 0, 13, 0, -15, 1.8, WOOD); P(c, 'M-2.600 -14Q-3.600 -23 0 -25Q3.600 -23 2.600 -14Z', '#b98a5c', INK, 1.2); P(c, 'M0 -16V-23', 0, WOODD, 1); },
   },
   /* The firefly keeper: long and thin, wide straw hat, leaf poncho, a jar of light on the back. */
@@ -198,15 +205,19 @@ function lantern(c: Ctx, tone: Tone, on: boolean): void {
   P(c, 'M-3 9.400H3', 0, tone[1], 1.400);
 }
 
+/** Whether the weapon rests on the shoulder. */
+const carried = (d: Facing, anim: Anim, s?: Look['side']): boolean => d === 'e' && !!s && (anim === 'idle' || anim === 'walk' || anim === 'run');
+
 /** Seen from the side the lantern leads the way and the weapon trails, so the face stays clear. */
-function held(p: Pose, d: Facing, anim: Anim): Pose {
+function held(p: Pose, d: Facing, anim: Anim, s?: Look['side']): Pose {
+  if (d === 'e' && s) { p.a[0] *= s.stride; p.b[0] *= s.stride; if (carried(d, anim, s)) { p.arm = .62 + (p.arm - .5) * .3; p.wep = s.carry + (p.wep - .16) * .25; p.off += .4; return p; } }
   if (d === 'e' && (anim === 'idle' || anim === 'walk' || anim === 'run')) { p.arm = -.95 + (p.arm - .5) * .6; p.wep = anim === 'run' ? -.75 : -.42; p.off += .1; }
   return p;
 }
 
 /** Draws a hero standing on (0, 0). */
 export function drawHero(c: Ctx, id: HeroId, d: Facing, anim: Anim = 'idle', frame = 0, armed = true): void {
-  const L: Look = LOOKS[id], p = held(poseAt(anim, frame), d, anim), float = L.stand === 'none' ? 3 + Math.sin(frame / ANIMS[anim].frames * TAU) * 1.500 : 0;
+  const L: Look = LOOKS[id], S = d === 'e' ? L.side : undefined, p = held(poseAt(anim, frame), d, anim, S), float = L.stand === 'none' ? 3 + Math.sin(frame / ANIMS[anim].frames * TAU) * 1.500 : 0;
   c.save();
   c.translate(p.slide, 0);
   if (anim === 'death' && d !== 'e') { c.rotate(p.turn * (d === 's' ? 1 : -1)); } else if (d === 'e' || anim === 'hurt') c.rotate(p.turn);
@@ -214,7 +225,7 @@ export function drawHero(c: Ctx, id: HeroId, d: Facing, anim: Anim = 'idle', fra
   c.scale(p.sx, p.sy);
   const legs = Math.max(1.500, L.leg - Math.max(0, p.bob) * .5), up = p.bob - float;
   const m: M = { d, leg: L.leg, tw: L.tw, hw: L.hw, hh: L.hh, top: -(L.leg + L.th), hy: -(L.leg + L.th + L.hh - 1.500), sway: p.sway, p };
-  const { tw } = m, side = d === 'e', torso = side ? tw * .78 : tw;
+  const { tw } = m, side = d === 'e', torso = side ? tw * (S?.tw ?? .78) : tw, hemLen = S?.hem ?? L.hem, reach = -torso * .1 + (S?.reach ?? 0) + (anim === 'dare' ? 4.5 : 0), rests = carried(d, anim, S);
 
   // legs
   const leg = (f: [number, number], x: number, dark: boolean): void => {
@@ -250,7 +261,7 @@ export function drawHero(c: Ctx, id: HeroId, d: Facing, anim: Anim = 'idle', fra
   c.save();
   c.translate(0, up);
   if (d !== 'n') { L.behind?.(c, m); cape(false); }
-  if (side) arm(-torso * .1, p.off, 1, 2.300, lamp(-torso * .1, 1), true);
+  if (side) arm(reach, p.off, 1, 2.300, lamp(reach, 1), true);
   if (d === 'n') { arm(tw - .6, p.arm, 1, 2.500, weapon(tw - .6, 1), true); arm(-tw + .6, p.off, -1, 2.500, lamp(-tw + .6, -1), true); }
   c.restore();
 
@@ -261,7 +272,7 @@ export function drawHero(c: Ctx, id: HeroId, d: Facing, anim: Anim = 'idle', fra
   c.translate(0, up);
   if (d === 's') L.hairBack?.(c, m);
   // torso
-  const y0 = m.top, y1 = -L.leg + 1.500, y2 = y1 + L.hem, w1 = torso, w2 = torso + L.flare, k = side ? -p.sway * .5 : 0;
+  const y0 = m.top, y1 = -L.leg + 1.500, y2 = y1 + hemLen, w1 = torso, w2 = torso + L.flare, k = side ? -p.sway * .5 : 0;
   const hem = L.stand === 'none' ? `L${w2} ${y2 - 1}L${w2 * .62} ${y2 + 3}L${w2 * .3} ${y2}L0 ${y2 + 5}L${-w2 * .34} ${y2 + .600}L${-w2 * .66} ${y2 + 4}L${-w2 + k} ${y2 - 1}` : `L${w2} ${y2}Q0 ${y2 + 1.700} ${-w2 + k} ${y2}`;
   P(c, `M${-w1 + 1.500} ${y0}Q0 ${y0 - 1.600} ${w1 - 1.500} ${y0}Q${w1 + .8} ${y0 + 2} ${w1} ${y1 - 1.500}${hem}L${-w1} ${y1 - 1.500}Q${-w1 - .8} ${y0 + 2} ${-w1 + 1.500} ${y0}Z`, L.coat[0], INK, 1.300);
   P(c, `M${-w1 + 1.600} ${y0 + 1.200}Q${-w1 + .4} ${y0 + 3} ${-w1 + .8} ${y1 - 1.500}L${-w2 + 1 + k} ${y2 - .6}L${-w2 * .45 + k} ${y2}L${-w1 * .5} ${y1 - 1}Q${-w1 * .6} ${y0 + 3} ${-w1 + 1.600} ${y0 + 1.200}Z`, L.coat[1]);
@@ -269,6 +280,7 @@ export function drawHero(c: Ctx, id: HeroId, d: Facing, anim: Anim = 'idle', fra
   L.body?.(c, m);
   if (d === 's') arm(tw - .6, p.off, 1, 2.500, lamp(tw - .6, 1));
   if (d === 'n') { L.behind?.(c, m); cape(true); }
+  if (rests && armed) { const [x, y] = handAt(torso * .15, p.arm, 1); at(c, x, y, p.wep, () => { c.translate(0, -(S?.hold ?? 0)); L.weapon(c, p); }); } // over the shoulder: in front of the coat and behind the head
   // head
   c.save();
   if (p.shut && anim !== 'cast') c.translate(side ? 1 : 0, 1);
@@ -287,7 +299,7 @@ export function drawHero(c: Ctx, id: HeroId, d: Facing, anim: Anim = 'idle', fra
   L.hat?.(c, m);
   c.restore();
   if (d === 's') arm(-tw + .600, p.arm, -1, 2.500, weapon(-tw + .600, -1));
-  if (side) arm(torso * .15, p.arm, 1, 2.500, weapon(torso * .15, 1));
+  if (side) arm(torso * .15, p.arm, 1, 2.500, rests ? undefined : weapon(torso * .15, 1));
   c.restore();
   c.restore();
 }
@@ -302,6 +314,6 @@ function shade(hex: string): string {
 
 /** Where the lantern hangs, in art pixels from the ground point, so the light can sit on it. */
 export function lampAt(id: HeroId, d: Facing, anim: Anim, frame: number): [number, number] {
-  const L: Look = LOOKS[id], p = held(poseAt(anim, frame), d, anim), a = p.off, sy = -(L.leg + L.th) + 2.200 + p.bob, out = d === 'n' ? -1 : 1, sx = d === 'e' ? 0 : (L.tw - .6) * out;
+  const L: Look = LOOKS[id], p = held(poseAt(anim, frame), d, anim, L.side), a = p.off, sy = -(L.leg + L.th) + 2.200 + p.bob, out = d === 'n' ? -1 : 1, sx = d === 'e' ? L.side?.reach ?? 0 : (L.tw - .6) * out;
   return [sx + Math.sin(a) * L.arm * out, sy + Math.cos(a) * L.arm + 6];
 }

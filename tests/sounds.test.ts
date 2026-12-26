@@ -10,6 +10,11 @@ describe('the sounds', () => {
   test('every creature that is not a boss has a sound for when it falls', () => {
     expect(FOE_IDS.filter(k => !FOES[k].boss && !FOES[k].mini && !sounds.has(k))).toEqual([]);
   });
+  test('every weapon has a voice of its own, and every element its own kind of hit', () => {
+    const weapons = 'stone clack thorn icicle rocket firework coil thunder gust globe wasps pop vine adder star starhit plant mote rook grave saw chew anchor scythe whirl steam serpent splash pour toll spiral flare'.split(' ');
+    const hits = 'hitfire hitstorm hitfrost hitvenom hitlight hitshadow hitsteel'.split(' ');
+    expect([...weapons, ...hits].filter(k => !sounds.has(k))).toEqual([]);
+  });
   test('every sound the game asks for by name exists', () => {
     // also the ones behind a choice or a default: sfx(b.desc?'trick':'medal'), sfx(o.s||'boom')
     const asked = new Set([...engine.matchAll(/\bsfx\(([^,)]*)/g)].flatMap(m => [...m[1]!.matchAll(/(?:^|[?:]|\|\|)'(\w+)'/g)].map(q => q[1]!)).concat([...engine.matchAll(/\bSFX\.(\w+)\(/g)].map(m => m[1]!)));

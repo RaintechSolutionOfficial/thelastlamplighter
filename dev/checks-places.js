@@ -32,7 +32,7 @@ window.checkPlaces=()=>{const out=[],ok=(n,p,d='')=>out.push([p?'ok':'FAIL',n,d]
   fresh('shore');let v=null;for(let i=-4;i<4&&!v;i++)for(let j=-4;j<4&&!v;j++)v=square(i,j).vents[0];G.x=v.x+20;G.y=v.y;G.hp=G.max;const sh=foe('mud',v.x-30,v.y);sh.hp=sh.max=9999;sh.spd=0;let hit=0,burnt=0;for(let i=0;i<GAS*60+10;i++){G.inv=0;const a=G.hp;G.x=v.x+20;G.y=v.y;sh.x=v.x-40;sh.y=v.y;step(1/60);if(G.hp<a)hit++}ok('marsh gas burns you once a cycle',hit>=1&&sh.hp<9999,`hits ${hit}`);
   fresh('shore');G.x=0;G.y=0;G.hp=G.max;const ca=foe('candle',90,0);ca.hp=1e5;for(let i=0;i<240;i++){G.inv=0;step(1/60)}ok('a corpse candle burns down and hurts',ca.dead&&G.hp<G.max&&G.pts===0,G.hp);
   fresh('wood');const st=foe('stump',300,0);kill(st,'ember');ok('two moths fly out of a stump',G.foes.filter(e=>e.kind==='moth').length===2&&G.pts===Math.round(55*1.4),G.pts);
-  fresh('ice');const ho=foe('hound',200,0);ho.cd=0;const hx=ho.x;run(20);ok('hounds lunge',hx-ho.x>60,(hx-ho.x).toFixed(0));
+  fresh('ice');const ho=foe('hound',200,0);ho.cd=0;const hx=ho.x;run(45);ok('hounds draw back and lunge',hx-ho.x>60,(hx-ho.x).toFixed(0));
   // --- opening the map, old saves
   // with the sound running, as it is for a player: these checks are silent otherwise, and once hid that three places froze on arrival
   for(const m of ROUTE){let err='',won='',over='';try{fresh(m);rig(new OfflineAudioContext(2,48000,48000));Object.defineProperty(AC,'state',{value:'running'});airNext=0;ambience();run(30);render();for(const w of P.waves)for(const k in w){G.foes.length=0;const e=foe(k,G.x+120,G.y);step(1/60);render();if(!isFinite(e.x+e.y+e.hp))throw Error(k+' is lost')}

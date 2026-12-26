@@ -85,7 +85,8 @@ export async function frontPage(): Promise<string> {
   return page.replace(/<!--(\w+)-->|\/\*(\w+)\*\//g, (all, a: string, b: string) => fill[a ?? b] ?? all);
 }
 export async function devlogsPage(): Promise<string> {
-  const css = minCSS(await Bun.file('src/web/site.css').text()), js = await Bun.file('src/web/site.js').text();
+  // The front page's script looks for the heroes, the window and the install button, none of which are here. The entries open and close without one.
+  const css = minCSS(await Bun.file('src/web/site.css').text()), js = `if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));`;
   const page = await Bun.file('src/web/devlogs.html').text();
   const fill: Record<string, string> = {
     head: head(TITLE.devlogs, '/devlogs', [SITE_SCHEMA]),

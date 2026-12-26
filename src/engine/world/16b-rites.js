@@ -25,11 +25,11 @@ function riteGround(r){const u=r.t/r.dur,open=clamp((u-.5)/.12,0,1)*clamp((1-u)/
 function riteSky(r){const u=r.t/r.dur,k=clamp((u-.35)/.2,0,1)*clamp((1-u)/.25,0,1);if(k<=0)return;const w=R(r.r*.55*k),x=R(r.x),y=R(r.y);X.globalAlpha=.2*k;X.fillStyle=r.col;X.fillRect(x-w,y-VH,w*2,VH);X.globalAlpha=.24*k;X.fillStyle=r.hot;X.fillRect(x-R(w*.55),y-VH,R(w*.55)*2,VH);X.globalAlpha=.4*k;X.fillStyle='#fff';X.fillRect(x-R(w*.18),y-VH,R(w*.18)*2,VH);X.globalAlpha=1}
 
 /* ---- how creatures fall ---- */
-const DEATH={moth:'drop',bat:'drop',orrery:'drop',mud:'melt',toad:'melt',hollow:'float',mourner:'float',shade:'float',singer:'float',beetle:'flip',rat:'flip',hound:'flip',stump:'flip'};
-function falling(f,k){const sp=spr(f.kind),u=1-k,x=f.x+f.vx*u*.5,y=f.y+f.vy*u*.5,st=DEATH[f.kind],gone=sp.d[Math.min(3,Math.max(0,(u-.4)/.15|0))],w=sp.s;if(u<.14){blit(sp,0,x,y,f.flip,true,4,-6);return}
-  if(st==='drop'){const q=(u-.14)/.86;draw1(u<.55?sp.n[(u*24|0)%3]:gone,w,x+Math.sin(u*14)*9,y+q*q*26,(u*12|0)%2===0,-4*q,-6*q)}
-  else if(st==='melt'){const q=(u-.14)/.86;draw1(u<.5?sp.n[0]:gone,w,x,y,f.flip,14*q,-w*.72*q)}
-  else if(st==='float'){const q=(u-.14)/.86;X.globalAlpha=1-q*.8;draw1(u<.55?sp.n[(u*9|0)%3]:gone,w,x+Math.sin(u*9)*5,y-q*46,f.flip,-5*q,10*q);X.globalAlpha=1}
-  else if(st==='flip'){const hop=Math.sin(Math.min(1,u*1.7)*Math.PI)*22,im=u<.55?sp.n[0]:gone;X.save();X.translate(R(x),R(y-hop));X.scale(f.flip?-1:1,-1);X.drawImage(im,-w/2,-w/2+R(w*.12),w,w);X.restore()}
+const DEATH={moth:'drop',bat:'drop',orrery:'drop',mud:'melt',reedling:'melt',frostling:'melt',toad:'melt',mirefrog:'melt',brambletoad:'melt',frostspitter:'melt',cinderimp:'drop',rimebat:'drop',duskbat:'drop',starspitter:'drop',wyvern:'drop',graveimp:'float',gloomspitter:'float',mage:'float',ashfang:'flip',goblin:'flip',thornling:'flip',hollow:'float',mourner:'float',shade:'float',singer:'float',beetle:'flip',rat:'flip',hound:'flip',stump:'flip'};
+function falling(f,k){const sp=spr(f.kind),u=1-k,x=f.x+f.vx*u*.5,y=f.y+f.vy*u*.5,st=DEATH[f.kind],gone=sp.d[Math.min(3,Math.max(0,(u-.4)/.15|0))],w=sp.s;if(u<.14){blit(sp,HURT,x,y,f.flip,true,4,-6);return}
+  if(st==='drop'){const q=(u-.14)/.86;draw1(u<.55?sp.n[HURT]:gone,w,x+Math.sin(u*14)*9,y+q*q*26,(u*12|0)%2===0,-4*q,-6*q)}
+  else if(st==='melt'){const q=(u-.14)/.86;draw1(u<.5?sp.n[HURT]:gone,w,x,y,f.flip,14*q,-w*.72*q)}
+  else if(st==='float'){const q=(u-.14)/.86;X.globalAlpha=1-q*.8;draw1(u<.55?sp.n[HURT]:gone,w,x+Math.sin(u*9)*5,y-q*46,f.flip,-5*q,10*q);X.globalAlpha=1}
+  else if(st==='flip'){const hop=Math.sin(Math.min(1,u*1.7)*Math.PI)*22,im=u<.55?sp.n[HURT]:gone;X.save();X.translate(R(x),R(y-hop));X.scale(f.flip?-1:1,-1);X.drawImage(im,-w/2,-w/2+R(w*.12),w,w);X.restore()}
   else draw1(gone,w,x,y,f.flip,-2*u,8*u)}
 
