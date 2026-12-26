@@ -59,15 +59,15 @@ They put your save back when they finish, but use a browser profile you do not m
 
 ## Adding things
 
-- **A hero:** an entry in `src/game/characters/heroes.ts` with its `unlock` goals, a drawing in `src/game/art/heroArt.ts`, an ultimate in `src/engine/15b-powers.js`.
+- **A hero:** an entry in `src/game/characters/heroes.ts` with its `unlock` goals, a drawing in `src/game/art/heroArt.ts`, an ultimate in `src/engine/combat/15b-powers.js`.
 - **A Mott:** an entry in `motts.ts` and a body in `mottArt.ts`.
 - **A goal:** any counter that `src/game/achievements/progress.ts` keeps. Screens, progress bars and the arrival scene follow by themselves.
 - **A setting:** an entry in `src/services/settings.ts`. Read it as `save.set.name`. If it must act at once, add it to `ON_SET` in `21d-settings.js`.
-- **The Very Boss and the endless night:** the third boss of `P.bosses` arrives in a ring of fire (`G.arena` of type `very`) and wins the night when it falls. After that `G.endless` makes creatures stronger every minute. All their numbers are in `HARD` in `src/engine/16-creatures.js`, and `dev/checks-endless.js` checks the whole way through.
-- **How much of the road shows:** `WIDER` in `src/engine/10-run.js`, 0 for the first, narrower view. Tools and creatures still aim as far as they did in that view, so the nights stay equally hard. Run `dev/size.ts` and `checks-view` after changing it.
-- **How big the hero is on the road:** `HERO_SCALE` in `src/engine/04b-figures.js`. Menus always show the full drawing.
+- **The Very Boss and the endless night:** the third boss of `P.bosses` arrives in a ring of fire (`G.arena` of type `very`) and wins the night when it falls. After that `G.endless` makes creatures stronger every minute. All their numbers are in `HARD` in `src/engine/combat/16-creatures.js`, and `dev/checks-endless.js` checks the whole way through.
+- **How much of the road shows:** `WIDER` in `src/engine/run/10-run.js`, 0 for the first, narrower view. Tools and creatures still aim as far as they did in that view, so the nights stay equally hard. Run `dev/size.ts` and `checks-view` after changing it.
+- **How big the hero is on the road:** `HERO_SCALE` in `src/engine/render/04b-figures.js`. Menus always show the full drawing.
 - **Phones and tablets:** the rules for small screens are at the end of `src/styles.css`. `--st`, `--sr`, `--sb` and `--sl` say how far a notch or the bar at the foot reaches into the page; use them for everything that sits at an edge. `dev/checks-phones.js` opens every screen and reports what is over the edge, on top of something else, cut off or too small to tap; `bun dev/checks-all.ts phone` runs it on five sizes. A new screen needs a line in `phoneScreens`.
-- **How heavy a picture is:** nothing outside the picture is drawn (`outside` in `src/engine/18-picture.js`), and circles that are used often are kept as small pictures in `OVALS`, up to its limit `full`.
+- **How heavy a picture is:** nothing outside the picture is drawn (`outside` in `src/engine/render/18-picture.js`), and circles that are used often are kept as small pictures in `OVALS`, up to its limit `full`.
 - **Saves** are plain JSON with a version, a time stamp and counters that only grow. `mergeSaves` joins two of them, which is what the cloud copy uses.
 - **Cloud saves and the shared board:** sign in with Google or with an email and password (Firebase Auth) and the save is kept at `users/{uid}` in Firestore, merged with `mergeSaves` on every device. The board reads `scores` live. Until `FIREBASE_CONFIG` in `src/services/cloud.ts` holds a real project's values, both stay quiet and the game falls back to the claude.ai host board or this browser only. Setup: create the project, enable Google sign-in, add `thelastlamplighter.vercel.app` as an authorised domain, fill in the config, then `firebase deploy --only firestore:rules`. For local work run `firebase emulators:start` and open the game with `?emu`. The mid-night save (`RUN_KEY`) never leaves the device.
 

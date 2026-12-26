@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { FOES, FOE_IDS } from '../src/game/enemies/enemies.ts';
 
-const files = readdirSync('src/engine').filter(f => f.endsWith('.js')), engine = files.map(f => readFileSync(`src/engine/${f}`, 'utf8')).join('\n');
+const manifest = JSON.parse(readFileSync('src/engine/manifest.json','utf8')) as string[]; const engine = manifest.map(f => readFileSync(`src/engine/${f}`, 'utf8')).join('\n');
 const table = /const SFX=\{([\s\S]*?)\n\};/.exec(engine)![1]!, sounds = new Set([...table.matchAll(/^ {2}(\w+):/gm)].map(m => m[1]!));
 
 describe('the sounds', () => {

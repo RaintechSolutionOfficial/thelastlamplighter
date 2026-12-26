@@ -60,8 +60,9 @@ const word = (n: number): string => WORDS[n] ?? String(n), Word = (n: number): s
 const when = (iso: string): string => { const d = new Date(iso); const mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'), yy = d.getFullYear(); let h = d.getHours(); const am = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; const mi = String(d.getMinutes()).padStart(2, '0'); return `${mm}/${dd}/${yy} ${String(h).padStart(2, '0')}:${mi} ${am}`; };
 const devlogItem = (d: typeof DEVLOGS[number], open = false): string => `<details class="devlog"${open ? ' open' : ''}><summary><div class="devtop"><time datetime="${d.at}">${when(d.at)}</time><span class="tag">${d.tag}</span></div><h3>${d.title}</h3><span class="chev" aria-hidden="true"></span></summary><div class="devbody">${d.img ? `<img src="/img/${d.img}.webp" width="960" height="600" loading="lazy" alt="">` : ''}${d.body.map(p => `<p>${p}</p>`).join('')}</div></details>`;
 
+const minCSS = (code: string): string => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').replace(/;}/g, '}').trim();
 export async function frontPage(): Promise<string> {
-  const art = await Bun.file('src/web/art.json').json().catch(() => ({})) as Record<string, string>, css = await Bun.file('src/web/site.css').text(), js = await Bun.file('src/web/site.js').text();
+  const art = await Bun.file('src/web/art.json').json().catch(() => ({})) as Record<string, string>, css = minCSS(await Bun.file('src/web/site.css').text()), js = await Bun.file('src/web/site.js').text();
   const pic = (k: string, n: number): string => `<img src="${art[k] ?? ''}" width="${n}" height="${n}" alt="">`, maps = Object.keys(PLACES) as MapId[];
   const lamp = `<i class="lamp" aria-hidden="true">${LOGO}</i>`, section = (id: string, title: string, body: string): string => `<section id="${id}"><div class="top">${lamp}<h2>${title}</h2></div>${body}</section>`;
   const page = await Bun.file('src/web/front.html').text(), fill: Record<string, string> = {
@@ -83,7 +84,7 @@ export async function frontPage(): Promise<string> {
   return page.replace(/<!--(\w+)-->|\/\*(\w+)\*\//g, (all, a: string, b: string) => fill[a ?? b] ?? all);
 }
 export async function devlogsPage(): Promise<string> {
-  const css = await Bun.file('src/web/site.css').text(), js = await Bun.file('src/web/site.js').text();
+  const css = minCSS(await Bun.file('src/web/site.css').text()), js = await Bun.file('src/web/site.js').text();
   const page = await Bun.file('src/web/devlogs.html').text();
   const fill: Record<string, string> = {
     head: head(TITLE.devlogs, '/devlogs', [SITE_SCHEMA]),

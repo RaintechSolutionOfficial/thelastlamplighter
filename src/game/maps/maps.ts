@@ -40,7 +40,7 @@ export interface MapInfo {
   readonly secret: { readonly id: string; readonly name: string; readonly hint: string; readonly found: string };
   /** Who comes when the circle is fed. */
   readonly ritual: BossId;
-  readonly trouble: { readonly id: 'wisps' | 'cart' | 'boughs' | 'hands' | 'cracks' | 'stars' | 'gas' | 'ashfall' | 'tide'; readonly text: string };
+  readonly trouble: { readonly id: 'wisps' | 'cart' | 'boughs' | 'hands' | 'cracks' | 'stars' | 'gas' | 'ashfall' | 'tide' | 'shatter'; readonly text: string };
   readonly reward: string;
 }
 const g = (stat: string, goal: number, text: string): Goal => ({ stat, goal, text });
@@ -82,17 +82,17 @@ export const MAPS: Readonly<Record<MapId, MapInfo>> = {
     secret: { id: 'dome', name: 'Under the dome', hint: 'One of the telescopes is pointing down.', found: 'The dome is below the water, and the stars on it are moving.' },
   },
   cinder: {
-    open: [g('won.vault', 1, 'Win a night at the drowned observatory'), g('best.vault', 900, 'Last 15:00 in the drowned observatory'), g('secrets', 7, 'Find all seven hidden places')], ritual: 'cinder', trouble: { id: 'ashfall', text: 'Ash is falling, and catching' }, reward: 'Ashen lace, and the kiln-heart',
+    open: [g('won.vault', 1, 'Win a night at the drowned observatory'), g('best.vault', 900, 'Last 15:00 in the drowned observatory'), g('secrets', 7, 'Find all seven hidden places')], ritual: 'cinder', trouble: { id: 'ashfall', text: 'Ash is falling, and it catches fire' }, reward: 'Ashen lace, and the kiln-heart',
     tasks: [t('c1', 'Put down 40 cinder imps', 'kill:cinderimp', 40), t('c2', 'Light 4 street lamps', 'lamp', 4), t('c3', 'Put down 3 large ones', 'elite', 3)],
     secret: { id: 'kiln', name: 'The kiln under the ash', hint: 'Behind a burnt hut the ground is warm, and hollow-sounding.', found: 'Under the fen a kiln is still lit, banked down with forty years of coals.' },
   },
   glass: {
-    open: [g('won.cinder', 1, 'Win a night in the Cinder Fen'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('boss.astrarch.vault', 1, 'Defeat the Last Astrarch at the observatory'), g('unhurt', 480, 'Go 8:00 without being hit')], ritual: 'astrarch', trouble: { id: 'cracks', text: 'The glass is cracking underfoot' }, reward: 'The starchain, and a mirror heart',
+    open: [g('won.cinder', 1, 'Win a night in the Cinder Fen'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('boss.astrarch.vault', 1, 'Defeat the Last Astrarch at the observatory'), g('unhurt', 480, 'Go 8:00 without being hit')], ritual: 'astrarch', trouble: { id: 'shatter', text: 'The glass is shattering' }, reward: 'The starchain, and a mirror heart',
     tasks: [t('g1', 'Bring down 40 loose orreries', 'kill:orrery', 40), t('g2', 'Gather 25 pieces of lamp glass', 'salvage', 25), t('g3', 'Bring down 2 large ones', 'miniboss', 2)],
     secret: { id: 'lensbed', name: 'The lens bed', hint: 'One armillary in the wastes is polished by hands that are not yours.', found: 'Under the glass lies a bed of lenses, and every one of them shows a different year.' },
   },
   throne: {
-    open: [g('won.glass', 1, 'Win a night in the Glass Wastes'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('best.glass', 900, 'Last 15:00 in the Glass Wastes'), g('secrets', 9, 'Find nine hidden places')], ritual: 'snuffer', trouble: { id: 'tide', text: 'The tide is coming in, and it brought friends' }, reward: 'The drowned crown, and the throne key',
+    open: [g('won.glass', 1, 'Win a night in the Glass Wastes'), g('best.cinder', 900, 'Last 15:00 in the Cinder Fen'), g('best.glass', 900, 'Last 15:00 in the Glass Wastes'), g('secrets', 9, 'Find nine hidden places')], ritual: 'snuffer', trouble: { id: 'tide', text: 'The tide surges in, and it brought company' }, reward: 'The drowned crown, and the throne key',
     tasks: [t('h1', 'Put down 5 large ones', 'elite', 5), t('h2', 'Quiet 15 singers', 'kill:singer', 15), t('h3', 'Light 5 street lamps', 'lamp', 5)],
     secret: { id: 'vestry', name: 'The drowned vestry', hint: 'Behind the abbey the water is warm, and the bells are muffled.', found: 'The vestry is dry. Forty lanterns hang here, lit, waiting for their bearers.' },
   },

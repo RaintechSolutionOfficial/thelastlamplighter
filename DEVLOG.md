@@ -16,10 +16,10 @@ vercel deploy --cwd dist --prod --yes
 
 ## 2026-12-26 — Sounds for the newer creatures
 
-- Cause: `kill()` (`src/engine/15-combat.js`) plays `sfx(e.kind)`, and `SFX` had no entry for the
+- Cause: `kill()` (`src/engine/combat/15-combat.js`) plays `sfx(e.kind)`, and `SFX` had no entry for the
   15 creatures of 4b91faa: `SFX[k] is not a function`, so the rest of that step was skipped: the
   spark, an elite's chest, and the picture of that frame.
-- `src/engine/05-sound.js`: an entry for each of them, and `SFX[k]?.(…)`, so a missing sound is
+- `src/engine/audio/05-sound.js`: an entry for each of them, and `SFX[k]?.(…)`, so a missing sound is
   only silent.
 - It hit muted players too: the sound is set up on the first button press, muted or not. The checks
   never set it up, so they never noticed. New: `tests/sounds.test.ts` (every creature and
@@ -29,9 +29,9 @@ vercel deploy --cwd dist --prod --yes
 
 ## 2026-12-26 — Lighter drawing, phones and tablets
 
-- `src/engine/18-picture.js`: `viewAt`/`outside` skip what lies outside the picture, `mirrored`
+- `src/engine/render/18-picture.js`: `viewAt`/`outside` skip what lies outside the picture, `mirrored`
   keeps mirrored copies, `OVALS`/`ovalOf` keep circles that were used 12 times (limit `full`).
-- `src/engine/10-run.js`: `INSET` (how far a notch reaches in) and `hudSize`, the largest text size
+- `src/engine/run/10-run.js`: `INSET` (how far a notch reaches in) and `hudSize`, the largest text size
   that fits a night on this screen (`--hud`; dialogs keep `--ui`).
 - `src/styles.css`: small-screen rules are together at the end; `--st --sr --sb --sl` are the safe
   edges.
@@ -154,7 +154,7 @@ vercel deploy --cwd dist --prod --yes
   - `MOVES` three-phase rotations for the five new bosses, and queen/king updated to lead
     with their signature moves (`dust` for Mother Moth, `croak` for the Toad King).
   - `RAGE` lines for the new bosses.
-- `src/engine/16-creatures.js`:
+- `src/engine/combat/16-creatures.js`:
   - `BOSS_KINDS` computed from `FOES` (all `cls:'boss'`) and used by the endless director's
     boss pick instead of a hard-coded list of five.
   - `kin` entries for each new boss (needed by `brood` on phase change).
@@ -164,13 +164,13 @@ vercel deploy --cwd dist --prod --yes
     that leave fire zones via `fire()`), `tide` (lanes closing on the player), `muster` (bat
     flock in a cone), `bog` (mires + ring of shots).
   - All moves respect `after()` timers and `e.dead` checks like the existing ones.
-- `src/engine/08-places.js` boss slots: Tallowmere `chorister` (6:00), drowned wood
+- `src/engine/world/08-places.js` boss slots: Tallowmere `chorister` (6:00), drowned wood
   `harrower` (3:00), frozen mere `cinder` (3:00), cemetery `gloam` (6:00), far shore
   `drowned` (6:00). Ten-minute bosses (last slot of each map) untouched — win condition
   reads `P.bosses[2][1]`.
-- `src/engine/04a-beasts.js`: `ART` functions and `BIG` scale for the five bosses.
-- `src/engine/15-combat.js` `TINT`, `src/engine/12-points.js` `WORTH`,
-  `src/engine/16b-rites.js` `EPITHET`, `src/engine/11-story.js` `TALES`/`LINES`/`FALLS`
+- `src/engine/render/04a-beasts.js`: `ART` functions and `BIG` scale for the five bosses.
+- `src/engine/combat/15-combat.js` `TINT`, `src/engine/run/12-points.js` `WORTH`,
+  `src/engine/world/16b-rites.js` `EPITHET`, `src/engine/run/11-story.js` `TALES`/`LINES`/`FALLS`
   all gained the new keys.
 - Tests: `tests/bosses.test.ts` asserts 10 bosses, 3 phases each, 2 rage lines each,
   signature move presence, map placement (reads `08-places.js`), ten-minute boss still
@@ -192,7 +192,7 @@ vercel deploy --cwd dist --prod --yes
 - **Rename / SEO**: Vercel project `the-last-lamplighter` → `thelastlamplighter`; removed old
   domain via API, added new one; `src/web/site.ts` HOME updated; JSON-LD `VideoGame` and
   `WebSite`, sitemap, robots; titles placeholder in `src/page.html`, `src/web/front.html`.
-- **View**: `WIDER` in `src/engine/10-run.js` 0.28 → 0.40; `view` slider (10–100) in
+- **View**: `WIDER` in `src/engine/run/10-run.js` 0.28 → 0.40; `view` slider (10–100) in
   `src/services/settings.ts`; `resize()` multiplies `PX` by `save.set.view/100`; view checks
   updated to bound `WIDE` at 2.1.
 - **Grim balance**: `DIFFICULTY.grim` hp 1.3 → 1.6, dmg 1.3 → 1.5 in settings.ts.

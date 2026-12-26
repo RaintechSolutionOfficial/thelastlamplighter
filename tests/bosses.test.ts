@@ -4,7 +4,7 @@ import type { BossId } from '../src/game/types/index.ts';
 
 const bosses = (FOE_IDS as readonly string[]).filter(k => FOES[k as BossId]?.cls === 'boss') as BossId[];
 const NEW = ['chorister', 'cinder', 'drowned', 'harrower', 'gloam'] as const;
-const places = await Bun.file('src/engine/08-places.js').text();
+const places = await Bun.file('src/engine/world/08-places.js').text();
 const lists = [...places.matchAll(/bosses:(?:BOSSES|(\[\[[^\n}]*\]\]))/g)].map(m => m[1] ?? "[[180,'queen'],[360,'king'],[600,'snuffer']]");
 
 describe('the bosses', () => {

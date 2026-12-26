@@ -7,7 +7,7 @@ import { frontPage, HEAD, placeNotes } from '../src/web/site.ts';
 
 describe('the front page', () => {
   test('tells the places by the names they have in the game', async () => {
-    const drawn = await Bun.file('src/engine/08-places.js').text();
+    const drawn = await Bun.file('src/engine/world/08-places.js').text();
     expect(Object.keys(placeNotes).sort()).toEqual(Object.keys(MAPS).sort());
     for (const [k, [name, note]] of Object.entries(placeNotes)) { const said = new RegExp(`  ${k}:\\{name:'([^']+)',at:[^']+'[^']+',note:'([^']+)'`).exec(drawn); expect([k, said?.[1], said?.[2]]).toEqual([k, name, note]); }
   });
