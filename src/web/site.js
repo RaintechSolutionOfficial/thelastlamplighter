@@ -22,3 +22,12 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;add.hidden
 add.addEventListener('click',async()=>{if(!offer)return;offer.prompt();const r=await offer.userChoice;offer=null;add.hidden=true;how.textContent=r.outcome==='accepted'?'Look for the lantern among your apps.':'Another time, then. It is in your browser’s menu whenever you want it.'});
 addEventListener('appinstalled',()=>{add.hidden=true;how.textContent='Look for the lantern among your apps.'});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+// Embers drifting up behind the first screen. Still air for people who asked for calm or save data.
+const ec=$('#embers');
+if(ec&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData){const c=ec.getContext('2d');let W=0,H=0,parts=[],run=true;
+  const size=()=>{W=ec.width=ec.clientWidth||1;H=ec.height=ec.clientHeight||1;const n=Math.min(54,Math.max(14,Math.round(W*H/28000)));parts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.1,v:.14+Math.random()*.42,ph:Math.random()*6.28,c:Math.random()<.68?'#ffdf94':'#ff9a4d'}))};
+  size();addEventListener('resize',size);
+  new IntersectionObserver(l=>{run=l[0].isIntersecting&&!document.hidden}).observe(ec);
+  document.addEventListener('visibilitychange',()=>{run=!document.hidden});
+  let last=performance.now();
+  (function tick(now){requestAnimationFrame(tick);const dt=Math.min(50,now-last)/16.7;last=now;if(!run||!W)return;c.clearRect(0,0,W,H);for(const p of parts){p.y-=p.v*dt;p.x+=Math.sin(now/900+p.ph)*.3*dt;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}c.globalAlpha=.22+.42*Math.abs(Math.sin(now/720+p.ph));c.fillStyle=p.c;c.fillRect(p.x,p.y,p.r*2,p.r*2)}c.globalAlpha=1})(performance.now())}

@@ -10,6 +10,13 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
   the creature left no spark, an elite one left no chest, and the picture stuttered. Each now
   falls with the voice of the older creature it is related to, and one sound of its own on top.
 
+### Front page opening animation
+- The site now opens with staggered entrances (title block, game window, pickers), a breathing
+  lantern glow on the logo, drifting embers behind the first screen (canvas, paused offscreen
+  and for reduced-motion/save-data visitors), a blur-dissolve reveal for the self-playing game
+  window, and gentle image zoom on place cards. All new animation respects
+  `prefers-reduced-motion`.
+
 ### Fluid fire and ice motions (Old Smoky, Glacier's Tooth)
 - Dragon Pipe breath now ticks fast while breathing (0.28 s) so the flame jet is continuous
   instead of flashing every 2 s; breath lengthened to 6–8 ticks, rest unchanged in shape.

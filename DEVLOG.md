@@ -40,6 +40,16 @@ vercel deploy --cwd dist --prod --yes
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
 
+## 2026-12-26 — Front page opening animation
+
+- `src/web/site.css`: `riseIn`/`winIn` entrance keyframes (staggered via nth-child delays on
+  `.say`, `#now`, `.pickrow`), `lampPulse` breathing glow on the header logo, `#window iframe`
+  blur-dissolve reveal, `.place:hover img` zoom with overflow clipping; reduced-motion block
+  now also disables animations. `header` is `position:relative` with `#embers` layered behind.
+- `src/web/front.html`: `#embers` canvas as the header's first child.
+- `src/web/site.js`: ember drift loop (≤54 motes, sine sway, twinkle), sized to the header,
+  paused offscreen/hidden, skipped for reduced-motion or save-data connections.
+
 ## 2026-12-26 — Fluid pipe breath and icicle flight
 
 - `pipe()` in `15c-arms.js`: breath ticks at a fixed 0.28 s while `br > 0` (6/8 ticks by level),
