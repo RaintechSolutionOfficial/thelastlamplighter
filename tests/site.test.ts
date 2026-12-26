@@ -3,7 +3,7 @@ import { HEROES } from '../src/game/characters/heroes.ts';
 import { MAPS } from '../src/game/maps/maps.ts';
 import { appIcon, LOGO, rows } from '../src/web/logo.ts';
 import { DEVLOGS } from '../src/web/devlogs.ts';
-import { frontPage, HEAD, placeNotes } from '../src/web/site.ts';
+import { frontPage, HEAD, minCSS, placeNotes } from '../src/web/site.ts';
 
 describe('the front page', () => {
   test('tells the places by the names they have in the game', async () => {
@@ -37,3 +37,7 @@ describe('the front page', () => {
   });
 });
 test('the logo is a clean grid of 24 by 24', () => { expect(rows.length).toBe(24); for (const r of rows) expect(r).toMatch(/^[.kmMhgrow]{24}$/); expect(LOGO.startsWith('<svg')).toBe(true); expect(appIcon(8)).toContain('viewBox="0 0 40 40"'); });
+test('making a style sheet smaller does not change what it says', async () => {
+  expect(minCSS('a { right: calc(20px + var(--s)); }\nb :is(i, u) > s { color : red; }')).toBe('a{right:calc(20px + var(--s))}b :is(i,u)>s{color :red}');
+  for (const f of ['src/styles.css', 'src/web/site.css']) { const raw = (await Bun.file(f).text()).replace(/\/\*[\s\S]*?\*\//g, ''); for (const what of [/ \+ /g, /\S :(?=is|has|not|where)/g]) expect((minCSS(raw).match(what) ?? []).length).toBe((raw.match(what) ?? []).length); }
+});

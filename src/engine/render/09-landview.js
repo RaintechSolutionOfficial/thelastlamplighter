@@ -14,7 +14,7 @@ const litHome=s=>s.home&&!s.gone&&(s.on||(s.site?G.used[s.site]:s.c.lamp&&G.lamp
 function thing(s){if(s.gone){if(!s.brk)put(rubble((s.r||s.w)>30?1:0),s.x,s.y);return}const t=THINGS[s.a],im=look(s.a,litHome(s)?1:0),x=s.x-t.ox,y=s.y-t.oy;
   const hide=t.H>60&&G.y+10<s.y&&G.y+34>y&&G.x>x-8&&G.x<x+t.W+8,to=hide?.4:1;s.f=calm?to:Math.abs(to-s.f)<.03?to:s.f+(to-s.f)*.16;X.globalAlpha=s.f;X.drawImage(im,R(x),R(y),t.W,t.H);X.globalAlpha=1}
 // What drifts through the air: fireflies, drizzle, leaves, snow or ash.
-function air(cx,cy){const m=(v,n)=>((v%n)+n)%n,k=P.id,t=clock,n=Math.round({marsh:18,town:46,wood:22,ice:60,shore:30,yard:26,vault:40}[k]*({low:.3,medium:.6}[save.set.particles]||1));
+function air(cx,cy){const m=(v,n)=>((v%n)+n)%n,k=P.id,t=clock,n=Math.round({marsh:18,town:46,wood:22,ice:60,shore:30,yard:26,vault:40,cinder:44,glass:34,throne:30}[k]*({low:.3,medium:.6}[save.set.particles]||1));
   for(let i=0;i<n;i++){const a=hash(i,1)*4000,b=hash(i,2)*4000,f=hash(i,3);let x,y,w=2,h=2,c=P.sky,o=.75;
     if(k==='marsh'){if(Math.sin(t*1.8+i*1.7)<=.1)continue;x=a+Math.sin(t*.5+i)*40;y=b+Math.cos(t*.4+i*2)*30;if(i%3===0)c='#ffdf94'}
     else if(k==='town'){x=a-t*70;y=b+t*(420+f*160);h=10;o=.28}
@@ -22,6 +22,9 @@ function air(cx,cy){const m=(v,n)=>((v%n)+n)%n,k=P.id,t=clock,n=Math.round({mars
     else if(k==='ice'){x=a+Math.sin(t*.7+i)*24-t*22;y=b+t*(50+f*50);w=h=f>.7?4:2}
     else if(k==='yard'){x=a+Math.sin(t*.3+i)*60+t*(8+f*8);y=b+Math.sin(t*.5+i*2)*12;w=R(26+f*40);h=4+R(f*4);o=.09+.05*Math.sin(t+i)}
     else if(k==='vault'){x=a+Math.sin(t*.4+i)*20;y=b-t*(8+f*14);w=h=f>.75?4:2;o=.35+.5*Math.abs(Math.sin(t*1.5+i*2.1));if(i%4===0)c='#9fe8ff'}
+    else if(k==='cinder'){const hot=i%4===0;x=a+Math.sin(t*.6+i)*34+t*16;y=b+(hot?-1:1)*t*(22+f*30);w=h=f>.6?4:2;c=hot?'#ff9a5c':'#9a8a80';o=hot?.85:.4}
+    else if(k==='glass'){x=a+t*(34+f*30);y=b+Math.sin(t*.7+i)*14+t*6;w=h=f>.8?4:2;c=i%3?'#cfe8ff':'#ffffff';o=.15+.6*Math.abs(Math.sin(t*1.9+i*2.3))}
+    else if(k==='throne'){x=a+Math.sin(t*1.1+i)*16;y=b-t*(24+f*30);w=h=f>.6?4:2;c=i%3?'#7fd4e8':'#cfd8e2';o=.4}
     else{x=a+Math.sin(t*.8+i)*30+t*10;y=b-t*(18+f*26);w=h=f>.6?4:2;c=i%3?'#8d82a6':'#ff8f6a';o=i%3?.5:.85}
     X.fillStyle=c;X.globalAlpha=o;X.fillRect(R(cx+m(x-cx,VW)),R(cy+m(y-cy,VH)),w,h)}X.globalAlpha=1}
 // The small map: one dot is 40 steps of the world.

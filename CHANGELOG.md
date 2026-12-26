@@ -5,6 +5,15 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### Fixed: the game did not start, and three places froze
+- The game stopped before its first screen, because of a mistake in the drawing of the goblin.
+- The Cinder Fen, the Glass Wastes and the Sunken Throne froze as soon as sound was running. They
+  now have their own air: wind and small sounds, ash, glass dust and bubbles, and an ending for
+  a night won there, which used to read "undefined".
+- On phones the ultimate button and other parts of the screen had slipped into the top left corner.
+- The skeleton archer, bog mage, wyvern, zombie, goblin and troll make a sound when they fall.
+- One wave in the Sunken Throne sent fewer shades than it was meant to.
+
 ### Fixed: newer creatures left nothing behind when they fell
 - The 15 newer creatures had no sound for falling. That was an error, even with the sound muted:
   the creature left no spark, an elite one left no chest, and the picture stuttered. Each now

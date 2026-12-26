@@ -34,6 +34,9 @@ window.checkPlaces=()=>{const out=[],ok=(n,p,d='')=>out.push([p?'ok':'FAIL',n,d]
   fresh('wood');const st=foe('stump',300,0);kill(st,'ember');ok('two moths fly out of a stump',G.foes.filter(e=>e.kind==='moth').length===2&&G.pts===Math.round(55*1.4),G.pts);
   fresh('ice');const ho=foe('hound',200,0);ho.cd=0;const hx=ho.x;run(20);ok('hounds lunge',hx-ho.x>60,(hx-ho.x).toFixed(0));
   // --- opening the map, old saves
+  // with the sound running, as it is for a player: these checks are silent otherwise, and once hid that three places froze on arrival
+  for(const m of ROUTE){let err='',won='',over='';try{fresh(m);rig(new OfflineAudioContext(2,48000,48000));Object.defineProperty(AC,'state',{value:'running'});airNext=0;ambience();run(30);render();for(const w of P.waves)for(const k in w){G.foes.length=0;const e=foe(k,G.x+120,G.y);step(1/60);render();if(!isFinite(e.x+e.y+e.hp))throw Error(k+' is lost')}
+    G.won=true;win();won=$('#panel').textContent;finish();over=$('#panel').textContent}catch(x){err=x.message}AC=null;$('#veil').hidden=true;ok(m+': can be heard, walked, won and ended',!err&&!/undefined|NaN/.test(won+over)&&won.length>60&&over.length>60,err||won.slice(0,160)+' / '+over.slice(0,80))}
   const s0=save.maps,n0=save.n,g=MAPS.town.open[0];save.maps={};save.n={[g.stat]:g.goal-1};ok('Tallowmere stays shut one short of its goal',!opened('town'));save.n[g.stat]=g.goal;ok('and opens when it is met',opened('town')&&!opened('wood'));save.maps=s0;save.n=n0;
   fresh('ice');G.x=700;G.y=300;const sn={hero:'wren',map:'ice',t:50,x:700,y:300,broke:{'1,0,2':1},drops:[{k:'food',x:1,y:1,t:0}],hp:44};newRun('wren',sn);ok('a night in progress comes back in its own place',G.map==='ice'&&G.broke['1,0,2']===1&&G.hp===44&&G.drops[0].k==='light');
   newRun('wren',{hero:'wren',t:50,x:0,y:0,hp:44});ok('a night from the old version comes back on the causeway',G.map==='marsh');

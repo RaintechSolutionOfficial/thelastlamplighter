@@ -30,7 +30,7 @@ describe('earning heroes', () => {
     record(p, { t: 'boss', kind: 'astrarch', map: 'vault', clean: true, tools: 1 }); // the Glass Wastes ask for this one by name
     for (const kind of ['moth', 'mud', 'hollow'] as const) for (let i = 0; i < 2000; i++) record(p, { t: 'kill', kind, elite: i < 60, map: 'yard' });
     for (let i = 0; i < 200; i++) for (const t of ['shrine', 'lamp', 'barrel', 'light', 'night', 'ultimate'] as const) record(p, { t });
-    for (let i = 0; i < 40; i++) { record(p, { t: 'chest', rarity: 'rare' }); record(p, { t: 'combo', id: 'c' + i, tier: 'bond' }); record(p, { t: 'page', id: 'p' + i }); record(p, { t: 'relic', id: 'r' + i }); }
+    for (let i = 0; i < 40; i++) { record(p, { t: 'chest', rarity: 'rare' }); record(p, { t: 'combo', id: 'c' + i, tier: 'bond' }); record(p, { t: 'page', id: 'p' + i }); record(p, { t: 'evolve', id: ('w' + i) as never }); record(p, { t: 'join', id: ('j' + i) as never }); record(p, { t: 'relic', id: 'r' + i }); }
     for (const id of ['clock', 'garden', 'dome', 'cellar', 'hollowoak', 'wreck', 'belfry', 'kiln', 'lensbed']) record(p, { t: 'secret', id });
     for (const x of [...HERO_IDS.map(h => HEROES[h]), ...MOTTS]) for (const g of x.unlock) expect(`${x.id} ${g.stat} ${(p[g.stat] ?? 0) > 0}`).toBe(`${x.id} ${g.stat} true`);
     for (const [id, info] of Object.entries(MAPS)) expect(`${id} open ${met(info.open, p)}`).toBe(`${id} open true`); // every place's locks are counters this game writes
@@ -39,7 +39,7 @@ describe('earning heroes', () => {
   test('finding the same place twice counts once', () => { const p: Progress = {}; record(p, { t: 'secret', id: 'clock' }); record(p, { t: 'secret', id: 'clock' }); expect(p.secrets).toBe(1); });
   test('a hidden goal shows only its hint until it is done', () => { const g = HEROES.tock.unlock[1]!; expect(goalState(g, {}).text).toBe(g.hint!); expect(goalState(g, { 'secret.clock': 1 }).text).toBe(g.text); });
   test('progress over several goals is averaged', () => expect(share(HEROES.bram.unlock, { lamps: 10, 'best.marsh': 90 })).toBeCloseTo(.5));
-  test('motts have their own names, homes and goals', () => { expect(new Set(MOTTS.map(m => m.name)).size).toBe(24); expect(new Set(MOTTS.map(m => m.id)).size).toBe(24); for (const m of MOTTS) { expect(m.unlock.length).toBeGreaterThan(0); expect(Object.keys(m.gift).length).toBeGreaterThan(0); } });
+  test('motts have their own names, homes and goals', () => { expect(new Set(MOTTS.map(m => m.name)).size).toBe(30); expect(new Set(MOTTS.map(m => m.id)).size).toBe(30); for (const m of MOTTS) { expect(m.unlock.length).toBeGreaterThan(0); expect(Object.keys(m.gift).length).toBeGreaterThan(0); } });
 });
 describe('the saved game', () => {
   const old = { coins: 512, best: 640, wins: 2, own: ['wren', 'bram', 'odile'], sel: 'odile', mute: true, music: false, up: { might: 2 }, st: { kills: { moth: 900, queen: 3 }, lamps: 44, chests: 9, wins: { bram: 1 }, evos: { ember: 1 } }, pages: { lamps: 2 }, tricks: { hot: 1 }, runs: [{ id: 1, pts: 5, t: 640, lv: 31, hero: 'bram' }], maps: { town: { best: 320 } } };

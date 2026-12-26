@@ -60,7 +60,8 @@ const word = (n: number): string => WORDS[n] ?? String(n), Word = (n: number): s
 const when = (iso: string): string => { const d = new Date(iso); const mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'), yy = d.getFullYear(); let h = d.getHours(); const am = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; const mi = String(d.getMinutes()).padStart(2, '0'); return `${mm}/${dd}/${yy} ${String(h).padStart(2, '0')}:${mi} ${am}`; };
 const devlogItem = (d: typeof DEVLOGS[number], open = false): string => `<details class="devlog"${open ? ' open' : ''}><summary><div class="devtop"><time datetime="${d.at}">${when(d.at)}</time><span class="tag">${d.tag}</span></div><h3>${d.title}</h3><span class="chev" aria-hidden="true"></span></summary><div class="devbody">${d.img ? `<img src="/img/${d.img}.webp" width="960" height="600" loading="lazy" alt="">` : ''}${d.body.map(p => `<p>${p}</p>`).join('')}</div></details>`;
 
-const minCSS = (code: string): string => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').replace(/;}/g, '}').trim();
+/** Makes a style sheet smaller. The spaces round + stay, because calc(1px+2px) is not valid, and so does one before a colon, because `body :is(b)` is not `body:is(b)`. */
+export const minCSS = (code: string): string => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};,>~])\s*/g, '$1').replace(/: /g, ':').replace(/;}/g, '}').trim();
 export async function frontPage(): Promise<string> {
   const art = await Bun.file('src/web/art.json').json().catch(() => ({})) as Record<string, string>, css = minCSS(await Bun.file('src/web/site.css').text()), js = await Bun.file('src/web/site.js').text();
   const pic = (k: string, n: number): string => `<img src="${art[k] ?? ''}" width="${n}" height="${n}" alt="">`, maps = Object.keys(PLACES) as MapId[];

@@ -14,6 +14,18 @@ firebase deploy --only firestore:rules,firestore:indexes
 vercel deploy --cwd dist --prod --yes
 ```
 
+## 2026-12-26 — Start-up crash, frozen places, lost positions
+
+- `goblin()` (`render/04a-beasts.js`) used an undefined `h`. Sprites are drawn while the script loads,
+  so everything after it never ran.
+- `AIR`, `WONAT`, `LITUP` and the particle counts had no `cinder`, `glass` or `throne`. `ambience()` runs in
+  every frame once audio runs, so it threw before the picture was drawn. The in-page checks are silent
+  and missed it: `checks-places.js` now walks, wins and ends a night in every place with sound running.
+- `minCSS` removed the spaces round `+`, and `calc(20px+var(--sr))` is not valid CSS. It also joined
+  `a :is(b)`. There is now one `minCSS`, in `src/web/site.ts`, with a test.
+- `checks-endless.js` forces a boss move with `nextMove`, because moves now come from a shuffled bag.
+- Run `bun run check` **and** `bun dev/checks-all.ts` before every deploy: either would have stopped this one.
+
 ## 2026-12-26 — Sounds for the newer creatures
 
 - Cause: `kill()` (`src/engine/combat/15-combat.js`) plays `sfx(e.kind)`, and `SFX` had no entry for the

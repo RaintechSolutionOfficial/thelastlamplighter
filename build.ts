@@ -1,11 +1,11 @@
-﻿/**
+/**
  * Builds the game into one self-contained page, index.html, and into dist, the site with its front page: bun build.ts
  * src/game and src/services are TypeScript modules, bundled and handed to the engine as named constants.
  * src/engine holds the engine: plain JavaScript files that share one scope, joined in manifest order.
  */
 import { cp, mkdir, readdir } from 'node:fs/promises';
 import { LOGO } from './src/web/logo.ts';
-import { HEAD, TITLE, devlogsPage, frontPage, robots, sitemap, worker } from './src/web/site.ts';
+import { HEAD, TITLE, devlogsPage, frontPage, minCSS, robots, sitemap, worker } from './src/web/site.ts';
 
 const bundle = await Bun.build({ entrypoints: ['src/index.ts'], target: 'browser', format: 'iife', minify: { syntax: true, whitespace: true } });
 if (!bundle.success) { for (const m of bundle.logs) console.error(m); process.exit(1); }
@@ -26,7 +26,6 @@ const twice = [...seen].filter(([, n]) => n > 1).map(([n]) => n);
 if (twice.length) { console.error('Declared twice in the engine: ' + twice.join(', ')); process.exit(1); }
 
 const minJS = (code: string): string => new Bun.Transpiler({ loader: 'js', minifyWhitespace: true, minifySyntax: true } as any).transformSync(code);
-const minCSS = (code: string): string => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').replace(/;}/g, '}').trim();
 const css = minCSS(await Bun.file('src/styles.css').text()), shell = await Bun.file('src/page.html').text();
 function page(web: boolean): string {
   const last = parts.length - 1, body = web ? [...parts.slice(0, last), show, parts[last]] : parts;

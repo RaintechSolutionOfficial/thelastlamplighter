@@ -46,6 +46,6 @@ describe('the bosses', () => {
       expect(FOES[k as keyof typeof FOES].note.length).toBeGreaterThan(10);
     }
     for (const k of ranged) expect(FOES[k as keyof typeof FOES].shoot).toBeGreaterThan(0);
-    expect(FOE_IDS.filter(k => FOES[k].cls === 'ranged').length).toBe(8);
+    expect(FOE_IDS.filter(k => FOES[k].cls === 'ranged').length).toBe(10);
   });
 });
