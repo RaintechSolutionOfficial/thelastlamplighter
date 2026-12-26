@@ -67,6 +67,13 @@ vercel deploy --cwd dist --prod --yes
 - `src/web/site.js`: ember drift loop (≤54 motes, sine sway, twinkle), sized to the header,
   paused offscreen/hidden, skipped for reduced-motion or save-data connections.
 
+## 2026-12-26 — Per-minute health step (`foe()` in `16-creatures.js`)
+
+- `HARD.minHp = 1.07`; `foe()` computes `minF = HARD.minHp ** floor(G.t/60)` before the
+  endless night and multiplies it into hp for every creature (regulars, elites, minibosses,
+  bosses — the `o.hp` override path included). In endless, `minF` is 1 so the tier system
+  remains the only multiplier. Damage scaling was already continuous (quadratic late term).
+
 ## 2026-12-26 — Fluid pipe breath and icicle flight
 
 - `pipe()` in `15c-arms.js`: breath ticks at a fixed 0.28 s while `br > 0` (6/8 ticks by level),

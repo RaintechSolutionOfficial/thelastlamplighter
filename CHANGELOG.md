@@ -30,6 +30,12 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
   window, and gentle image zoom on place cards. All new animation respects
   `prefers-reduced-motion`.
 
+### Enemies grow tougher every minute (health step)
+- Before the victory, every creature's health now steps up **+7% per completed minute**
+  (compounding, `HARD.minHp` in `16-creatures.js`), bosses included — on top of the smooth
+  cubic time curve. Damage already grew continuously with time. After choosing to continue,
+  the endless tier system (+20% health/minute) takes over as before, with no double-stacking.
+
 ### Fluid fire and ice motions (Old Smoky, Glacier's Tooth)
 - Dragon Pipe breath now ticks fast while breathing (0.28 s) so the flame jet is continuous
   instead of flashing every 2 s; breath lengthened to 6–8 ticks, rest unchanged in shape.

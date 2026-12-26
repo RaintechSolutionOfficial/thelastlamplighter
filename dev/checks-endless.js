@@ -10,7 +10,7 @@ window.checkEndless=()=>{const out=[],ok=(n,v,x='')=>out.push([v?'ok':'FAILED',n
     night();const said=[];const T=toast;go(2);ok('a warning comes before the Very Boss',G.veryWarned===1);
     go(30,()=>!(G.boss&&!G.rite));const b=G.boss;ok('the Very Boss comes at ten minutes, in a ring of fire',b&&b.very&&G.bossN===3&&G.arena?.type==='very',[b?.kind,b?.very,G.bossN,G.arena?.type]);
     ok('it is not one of those that are called from a circle',b&&!b.called);
-    ok('it is stronger than the boss of ten minutes used to be',b&&Math.abs(b.max/(HARD.last*(1+Math.max(0,b.at-600)/200)*harsh(P.hp)*grim().hp)-HARD.veryHp)<.03&&HARD.veryHp>1.05,[Math.round(b.max),HARD.last]);
+    ok('it is stronger than the boss of ten minutes used to be',b&&Math.abs(b.max/(HARD.last*(1+Math.max(0,b.at-600)/200)*harsh(P.hp)*grim().hp*(HARD.minHp**Math.floor(b.at/60)))-HARD.veryHp)<.03&&HARD.veryHp>1.05,[Math.round(b.max),HARD.last]);
     const wins=save.wins;fell1();ok('beating it wins the night',G.won===true&&save.wins===wins+1);ok('and gives no relic of a circle',!G.drops.some(d=>d.k==='relic'));
     go(6);ok('the victory screen comes, with a way on and a way home',mode==='win'&&!!button('stay')&&!!button('home'),mode);
     {const r=checkRun(JSON.parse(JSON.stringify(runNow())));ok('a page closed on the victory screen shows it again',r&&r.won===true&&r.winShown===false&&!r.bossUp,[r?.won,r?.winShown,r?.bossUp])}
