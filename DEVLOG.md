@@ -37,6 +37,10 @@ vercel deploy --cwd dist --prod --yes
 - Display: pause screen rounds cooldown to whole seconds (`Every Xs`), Weapons sheet shows
   base → level-6-evolved in whole seconds; level-up cards unchanged (percent faster).
 - Verified by `checks-arms` DPS thresholds and the endless suite's cooldown monotonicity.
+- Refinement to finer tiers (4/5/6/7/8/9/10/15/20/30s by weapon power, heavier hitters
+  waiting longer) followed in the same session: damage rescaled again by tier ratio.
+  Continuous-sweep weapons keep a 2 s cadence (Minute Hand beam would flicker at 4 s;
+  Dragon pipe breath and Bog ivy tendrils likewise tick internally).
 
 ## 2026-12-26 — Fifteen new creatures and the cooldown pass
 

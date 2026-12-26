@@ -5,14 +5,18 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
-### Cooldown tiers: 2s / 5s / 10s for every weapon
-- Every weapon's base cooldown now sits on a clean tier — **2 s, 5 s or 10 s** — instead of
-  fractions like 0.78 s or 0.4 s, so no tool out-paces the others by ticking constantly.
-  Damage (base, level-ups and evolution alike) was rescaled by the same factor the cooldown
-  grew by, keeping each weapon's damage-per-second band where the balance pass put it.
-- The Dragon pipe's breath cycle was shortened to match (2–3 ticks, then a 2× rest).
+### Cooldown tiers: 4–30 seconds by weapon power
+- Every weapon's base cooldown now sits on a clean tier — **4, 5, 6, 7, 8, 9, 10, 15, 20 or
+  30 seconds** — instead of fractions like 0.78 s or 0.4 s. Heavier, harder-hitting weapons
+  wait longer (the strongest fusions sit at 10 s, the slowest utility tools at 15–20 s);
+  damage was rescaled by the same factor the cooldown grew by, so each weapon keeps the
+  damage-per-second band the balance pass set — no weapon gains or loses power, fast
+  tickers simply hit on a round beat instead of constantly.
+- Continuous effects keep a 2 s cadence where a longer wait would break them (Minute Hand's
+  sweeping beam, Dragon pipe's breath, Bog ivy's tendrils); pulsing weapons (Lantern Glow,
+  Sparklock) sit on the 4 s floor tier.
 - Cooldown text is shown in whole seconds: level-up cards, the Weapons sheet
-  ("Every 2s → 1s at level 6 evolved"), and the pause screen's current "Every Xs".
+  ("Every 4s → 2s at level 6 evolved"), and the pause screen's current "Every Xs".
 
 ### New creatures
 - **15 new enemies**: ten small ones (Cinder Imp, Mire Frog, Rime Bat, Ashfang, Thornling,

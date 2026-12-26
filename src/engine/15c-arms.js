@@ -50,7 +50,7 @@ function starfall(w,s,x,y,k){G.fx.push({k:'meteor',x,y,z:k,c:tier(w),t:.42,m:.42
   if(w.lv>4&&k===1&&(w.st=(w.st||0)+1)%5===0)gem(x,y,1);if(w.evo&&k===1)for(const q of[-1,1])after(.12,()=>starfall(w,s,x+q*rnd(70,40),y+rnd(40,-40),.6))})}
 function heave(w,s,x,y,x0,y0,more){lob('anchor','anchor',x,y,.6,()=>{const R=60*s.area;pop(x,y,R,s.dmg,'anchor',hue('anchor'),200,e=>stun(e,.5));sfx('land',.1);G.shake=Math.max(G.shake,.12);if(w.lv>2){G.fx.push({k:'ring',x,y,r:R*1.6,t:.4,m:.4,col:'#c9b48a'});near(x,y,R*1.6,e=>slowed(e,1.6))}
   if(more)heave(w,s,x+(G.x-x)*.42,y+(G.y-y)*.42,x,y,more-1);else sling('haul','anchor',{x,y,r:17*s.area,dmg:s.dmg*(w.lv>4?.9:.45),t:3,v:120,pow:w.lv>4?320:70})},{x0,y0,x:x0,y:y0,h:110})}
-const plant=(x,y,s,src,o)=>{const z={arm:'spore',x,y,r:22,r0:22,t:9,m:9,b:G.t,tick:0,src,c:tierOf(src),dmg:s.dmg,R:58*s.area,...o};G.zones.push(z);return z};
+const plant=(x,y,s,src,o)=>{const z={arm:'spore',x,y,r:30,r0:30,t:9,m:9,b:G.t,tick:0,src,c:tierOf(src),dmg:s.dmg,R:58*s.area,...o};G.zones.push(z);return z};
 const thin1=(arm,src,cap)=>{const l=G.zones.filter(z=>z.arm===arm&&z.src===src&&z.t>0);for(let i=0;i<l.length-cap;i++)l[i].t=0;return l.length}; // the oldest make room
 
 Object.assign(FIRE,{
