@@ -27,6 +27,18 @@ vercel deploy --cwd dist --prod --yes
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
 
+## 2026-12-26 — Balance scan (all 50 weapons)
+
+- Method: theoretical DPS sim (base/ups/evo with the 10% plain-level shave and 0.05 s floor,
+  crit-weighted) cross-checked against the `arms()` crowd-flow thresholds in `checks-arms`.
+- Head (evo DPS): Sparklock ~2000, Bog Ivy ~1770, Minute Hand ~1230, Hail ~590,
+  Dynamo ~570, Great Kettle ~670 — trimmed damage ×0.65–0.8 (cooldowns untouched).
+- Tail: Snow Globe ~40, Spare Lamp Post ~48, Adder ~56, Oil Flask ~68, Saw ~70, Broth ~78
+  — lifted damage ×1.3–1.6. Zone/tower fusions (Lighthouse, Basilisk, Gale, Open Grave)
+  measure >800 DPS in the crowd harness despite low naive numbers, so they were left alone.
+- Applied as one-off per-id damage multipliers across base/ups/evo in `weapons.ts` /
+  `fusions.ts`; conversion script deleted afterwards.
+
 ## 2026-12-26 — Cooldown tiers (2s / 5s / 10s)
 
 - Every weapon's base `cd` moved onto tiers (≤2.4s → 2, ≤3.2s → 5, else 10) with `dmg`

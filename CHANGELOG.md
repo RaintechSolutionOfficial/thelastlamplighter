@@ -5,6 +5,14 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
 
 ## 2026-12-26
 
+### Balance scan and adjustment
+- A full weapon scan (theoretical DPS at level 1/6/evolved under the current cooldown rules)
+  found a long tail and a heavy head. Trimmed the outliers by damage only — Sparklock,
+  Bog Ivy, Minute Hand, Hail Battery, Great Kettle, Dynamo, Milky Way (−20…35%) — and lifted
+  the weakest tools (Snow Globe +60%, Spare Lamp Post +45%, Adder +40%, Saw/Broth +35%,
+  Oil Flask +30%). Cooldown tiers and cadences unchanged; zone/tower weapons that measured
+  strong in crowds (Lighthouse, Basilisk, Gale, Open Grave) were left alone.
+
 ### Cooldown tiers: 4–30 seconds by weapon power
 - Every weapon's base cooldown now sits on a clean tier — **4, 5, 6, 7, 8, 9, 10, 15, 20 or
   30 seconds** — instead of fractions like 0.78 s or 0.4 s. Heavier, harder-hitting weapons

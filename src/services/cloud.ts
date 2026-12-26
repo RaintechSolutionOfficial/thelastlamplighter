@@ -68,7 +68,7 @@ function ensureSdk(): Promise<void> {
   sdkReady = (async () => {
     const fb = (): any => (window as any).firebase;
     const parts: [string, unknown][] = [['app', fb()?.initializeApp], ['auth', fb()?.auth], ['firestore', fb()?.firestore]];
-    await Promise.all(parts.filter(([, there]) => !there).map(([name]) => insist(() => loadScript(`${SDK}firebase-${name}-compat.js`))));
+    for (const [name, there] of parts) if (!there) await insist(() => loadScript(`${SDK}firebase-${name}-compat.js`)); // in order: a half-loaded SDK throws inside itself
     const f = fb();
     if (!f?.auth || !f.firestore) throw { code: 'auth/network-request-failed' };
     if (!f.apps.length) {
