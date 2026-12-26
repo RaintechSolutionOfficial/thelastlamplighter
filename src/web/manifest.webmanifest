@@ -19,6 +19,5 @@
   "screenshots": [
     { "src": "/img/title.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "The main menu" },
     { "src": "/img/phone.webp", "sizes": "780x1600", "type": "image/webp", "form_factor": "narrow", "label": "A night on the causeway" }
-  ],
-  "shortcuts": [{ "name": "Demo with everything open", "url": "/play?demo", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] }]
+  ]
 }

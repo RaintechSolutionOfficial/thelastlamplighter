@@ -10,6 +10,11 @@ release. See `DEVLOG.md` for the developer-facing notes (files touched, commands
   the creature left no spark, an elite one left no chest, and the picture stuttered. Each now
   falls with the voice of the older creature it is related to, and one sound of its own on top.
 
+### Demo mode is a developer option
+- "Try it with everything open" is no longer shown anywhere in production: the front-page
+  button and the installed-app shortcut were removed. The demo itself is unchanged and still
+  reachable by URL (`/play?demo`) for developers — it just isn't advertised to players.
+
 ### Landing page polish and optimization
 - Sections now **reveal as you scroll** (fade + rise, tied to the existing lamp-lighting
   observer) and skip off-screen rendering with `content-visibility`. The header leans

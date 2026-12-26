@@ -40,6 +40,12 @@ vercel deploy --cwd dist --prod --yes
 - `dev/checks-all.ts` picks a free port, so two runs at once no longer block each other.
 - Not checked: a real phone.
 
+## 2026-12-26 — Demo mode hidden from production UI
+
+- Removed the `/play?demo` hero button from `src/web/front.html` and the demo shortcut from
+  `manifest.webmanifest`. The demo engine path (`?demo`, separate save slot) is untouched and
+  still used by `checks-site`; it is simply no longer linked anywhere players can see.
+
 ## 2026-12-26 — Landing page polish and optimization
 
 - `site.css`: `.js section` starts dimmed/shifted and transitions in when the lamps
